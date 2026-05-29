@@ -1,11 +1,11 @@
 <odoo>
 
-    <!-- Root app -->
-    <menuitem
-        id="smart_inventory_root"
-        name="Smart Inventory"
-        sequence="25"
-    />
+    <!-- Root app: must not reference deleted ir.actions.client (was breaking load_menus). -->
+    <record id="smart_inventory_root" model="ir.ui.menu">
+        <field name="name">Smart Inventory</field>
+        <field name="sequence">25</field>
+        <field name="action" ref="action_smart_overview"/>
+    </record>
 
     <!-- Overview -->
     <menuitem

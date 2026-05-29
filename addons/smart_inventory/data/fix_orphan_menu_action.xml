@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <record id="smart_inventory_root" model="ir.ui.menu">
+        <field name="action" ref="action_smart_overview"/>
+    </record>
+
+</odoo>
