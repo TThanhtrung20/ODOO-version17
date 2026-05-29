@@ -14,7 +14,7 @@
                 <field name="amount_total"/>
                 <field name="state" widget="badge"
                     decoration-info="state == 'draft'"
-                    decoration-warning="state in ('submitted', 'dept_approved')"
+                    decoration-warning="state in ('submitted', 'dept_approved', 'director_approved')"
                     decoration-success="state in ('approved', 'po_created', 'done')"
                     decoration-danger="state == 'rejected'"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -33,8 +33,13 @@
                     <button name="action_dept_approve" type="object" string="Dept. Approve"
                         class="btn-primary" invisible="state != 'submitted'"
                         groups="smart_procurement.group_smart_dept_manager"/>
+                    <button name="action_director_approve" type="object" string="Director Approve"
+                        class="btn-primary"
+                        invisible="state != 'dept_approved' or request_type != 'equipment'"
+                        groups="smart_procurement.group_smart_director"/>
                     <button name="action_approve" type="object" string="Approve (Purchasing)"
-                        class="btn-primary" invisible="state not in ('submitted', 'dept_approved')"
+                        class="btn-primary"
+                        invisible="(request_type == 'equipment' and state != 'director_approved') or (request_type != 'equipment' and state != 'dept_approved')"
                         groups="smart_procurement.group_smart_purchaser"/>
                     <button name="action_create_purchase_order" type="object" string="Create PO"
                         class="btn-primary" invisible="state != 'approved'"
@@ -45,13 +50,13 @@
                         invisible="not purchase_order_id"/>
                     <button name="action_reject" type="object" string="Reject"
                         invisible="state in ('draft', 'rejected', 'done', 'cancelled', 'po_created')"
-                        groups="smart_procurement.group_smart_dept_manager,smart_procurement.group_smart_purchaser"/>
+                        groups="smart_procurement.group_smart_dept_manager,smart_procurement.group_smart_director,smart_procurement.group_smart_purchaser"/>
                     <button name="action_reset_draft" type="object" string="Reset to Draft"
                         invisible="state != 'rejected'"/>
                     <button name="action_cancel" type="object" string="Cancel"
                         invisible="state in ('done', 'cancelled', 'po_created')"/>
                     <field name="state" widget="statusbar"
-                        statusbar_visible="draft,submitted,dept_approved,approved,po_created,done"/>
+                        statusbar_visible="draft,submitted,dept_approved,director_approved,approved,po_created,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -59,6 +64,11 @@
                             class="oe_stat_button" icon="fa-shopping-cart"
                             invisible="not purchase_order_id">
                             <field name="purchase_order_id" widget="statinfo" string="Purchase Order"/>
+                        </button>
+                        <button name="action_view_equipment" type="object"
+                            class="oe_stat_button" icon="fa-cogs"
+                            invisible="equipment_count == 0">
+                            <field name="equipment_count" widget="statinfo" string="Equipment"/>
                         </button>
                     </div>
                     <div class="oe_title">
@@ -117,7 +127,7 @@
                 <field name="requester_id"/>
                 <field name="vendor_id"/>
                 <filter string="My Requests" name="my_requests" domain="[('requester_id', '=', uid)]"/>
-                <filter string="To Approve" name="to_approve" domain="[('state', 'in', ('submitted', 'dept_approved'))]"/>
+                <filter string="To Approve" name="to_approve" domain="[('state', 'in', ('submitted', 'dept_approved', 'director_approved'))]"/>
                 <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
                 <separator/>
                 <filter string="Materials" name="material" domain="[('request_type', '=', 'material')]"/>
@@ -141,7 +151,7 @@
                 Create a purchase or equipment request (UC-PUR-01).
             </p>
             <p>
-                Workflow: Draft → Submit → Dept. approve → Purchasing approve → Create PO → Receipt.
+                Workflow: Draft → Submit → Dept. approve → [Director for equipment] → Purchasing approve → Create PO → Receipt → Done.
             </p>
         </field>
     </record>
