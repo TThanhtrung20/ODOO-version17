@@ -1,0 +1,146 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_manufacturing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-05-29 14:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_manufacturing
+#: model:ir.module.category,name:smart_manufacturing.module_category_smart_manufacturing
+msgid "Smart Manufacturing"
+msgstr "Sản xuất thông minh"
+
+#. module: smart_manufacturing
+#: model:res.groups,name:smart_manufacturing.group_smart_production_user
+msgid "Production Operator"
+msgstr "Công nhân sản xuất"
+
+#. module: smart_manufacturing
+#: model:res.groups,name:smart_manufacturing.group_smart_production_manager
+msgid "Production Manager"
+msgstr "Quản đốc sản xuất"
+
+#. module: smart_manufacturing
+#: model:res.groups,name:smart_manufacturing.group_smart_maintenance_user
+msgid "Maintenance Technician"
+msgstr "Kỹ thuật bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_manufacturing
+msgid "Manufacturing"
+msgstr "Sản xuất"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_mrp_orders
+msgid "Manufacturing Orders"
+msgstr "Lệnh sản xuất"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_mrp_workorders
+msgid "Work Orders"
+msgstr "Lệnh công việc"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_mrp_bom
+msgid "Bills of Materials"
+msgstr "Định mức (BOM)"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_mrp_unbuild
+msgid "Unbuild Orders"
+msgstr "Lệnh tháo dỡ"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_maintenance
+msgid "Maintenance"
+msgstr "Bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_maintenance_dashboard
+msgid "Dashboard"
+msgstr "Bảng điều khiển"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_maintenance_requests
+msgid "Maintenance Requests"
+msgstr "Yêu cầu bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_maintenance_calendar
+msgid "Maintenance Calendar"
+msgstr "Lịch bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_equipment
+msgid "Equipment"
+msgstr "Thiết bị"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_equipment_categories
+msgid "Equipment Categories"
+msgstr "Loại thiết bị"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_mrp_workorder_report
+msgid "Work Orders Analysis"
+msgstr "Phân tích lệnh công việc"
+
+#. module: smart_manufacturing
+#: model:ir.ui.menu,name:smart_manufacturing.menu_smart_maintenance_report
+msgid "Maintenance Analysis"
+msgstr "Phân tích bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields,field_description:smart_manufacturing.field_maintenance_equipment__smart_equipment_status
+msgid "Equipment Status"
+msgstr "Tình trạng thiết bị"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields,field_description:smart_manufacturing.field_maintenance_equipment__smart_asset_code
+msgid "Asset Code"
+msgstr "Mã tài sản"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields,field_description:smart_manufacturing.field_maintenance_equipment__smart_purchase_request_id
+msgid "Purchase Request"
+msgstr "Đề xuất mua"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields,help:smart_manufacturing.field_maintenance_equipment__smart_equipment_status
+msgid "Operational status for UC-EQP-03 tracking."
+msgstr "Tình trạng vận hành theo UC-EQP-03."
+
+#. module: smart_manufacturing
+#: model:ir.model.fields,help:smart_manufacturing.field_maintenance_equipment__smart_asset_code
+msgid "Internal asset identifier (UC-EQP-02)."
+msgstr "Mã tài sản nội bộ (UC-EQP-02)."
+
+#. module: smart_manufacturing
+#: model:ir.model.fields.selection,name:smart_manufacturing.selection__maintenance_equipment__smart_equipment_status__active
+msgid "In Operation"
+msgstr "Đang hoạt động"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields.selection,name:smart_manufacturing.selection__maintenance_equipment__smart_equipment_status__maintenance
+msgid "Under Maintenance"
+msgstr "Đang bảo trì"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields.selection,name:smart_manufacturing.selection__maintenance_equipment__smart_equipment_status__broken
+msgid "Out of Order"
+msgstr "Hư hỏng"
+
+#. module: smart_manufacturing
+#: model:ir.model.fields.selection,name:smart_manufacturing.selection__maintenance_equipment__smart_equipment_status__disposed
+msgid "Disposed"
+msgstr "Thanh lý"

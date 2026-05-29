@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="module_category_smart_manufacturing" model="ir.module.category">
+        <field name="name">Smart Manufacturing</field>
+        <field name="sequence">26</field>
+    </record>
+
+    <record id="group_smart_production_user" model="res.groups">
+        <field name="name">Production Operator</field>
+        <field name="category_id" ref="module_category_smart_manufacturing"/>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="group_smart_production_manager" model="res.groups">
+        <field name="name">Production Manager</field>
+        <field name="category_id" ref="module_category_smart_manufacturing"/>
+        <field name="implied_ids" eval="[(4, ref('group_smart_production_user')), (4, ref('mrp.group_mrp_manager'))]"/>
+    </record>
+
+    <record id="group_smart_maintenance_user" model="res.groups">
+        <field name="name">Maintenance Technician</field>
+        <field name="category_id" ref="module_category_smart_manufacturing"/>
+        <field name="implied_ids" eval="[(4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+
+</odoo>
