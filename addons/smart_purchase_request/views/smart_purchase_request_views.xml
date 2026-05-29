@@ -132,7 +132,9 @@
                 <separator/>
                 <filter string="Materials" name="material" domain="[('request_type', '=', 'material')]"/>
                 <filter string="Equipment" name="equipment" domain="[('request_type', '=', 'equipment')]"/>
+                <filter string="NVLSX Import" name="nvlsx" domain="[('nvlsx_import_key', '!=', False)]"/>
                 <group expand="0" string="Group By">
+                    <filter string="NVLSX Sheet" name="group_nvlsx_sheet" context="{'group_by': 'nvlsx_sheet'}"/>
                     <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Requester" name="group_requester" context="{'group_by': 'requester_id'}"/>
                     <filter string="Type" name="group_type" context="{'group_by': 'request_type'}"/>
