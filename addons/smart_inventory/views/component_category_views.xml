@@ -1,0 +1,109 @@
+<odoo>
+
+    <record id="smart_component_category_list_view" model="ir.ui.view">
+        <field name="name">smart.component.category.list</field>
+        <field name="model">smart.component.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="complete_name"/>
+                <field name="code"/>
+                <field name="component_count"/>
+                <field name="qty_on_hand_total"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_component_category_form_view" model="ir.ui.view">
+        <field name="name">smart.component.category.form</field>
+        <field name="model">smart.component.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_components"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-cubes">
+                            <field name="component_count" widget="statinfo" string="Components"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Sanitary Supplies"/>
+                            <field name="code" placeholder="VS"/>
+                            <field name="parent_id" options="{'no_create': True}"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                            <field name="qty_on_hand_total" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Category description, storage rules..."/>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="component_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="qty_on_hand"/>
+                                    <field name="package_count"/>
+                                    <field name="uom"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Child Categories" name="children" invisible="not child_ids and not parent_id">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="component_count"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="smart_component_category_search_view" model="ir.ui.view">
+        <field name="name">smart.component.category.search</field>
+        <field name="model">smart.component.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="parent_id"/>
+                <filter string="Root Categories" name="root" domain="[('parent_id', '=', False)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Parent Category" name="group_parent" context="{'group_by': 'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_component_category" model="ir.actions.act_window">
+        <field name="name">Component Categories</field>
+        <field name="res_model">smart.component.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_root': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first component category
+            </p>
+            <p>
+                Group components by type (sanitary, electrical, plumbing...) for easier search and stock reporting.
+            </p>
+        </field>
+    </record>
+
+</odoo>

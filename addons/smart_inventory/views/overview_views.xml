@@ -1,0 +1,18 @@
+<odoo>
+
+    <record id="action_smart_overview" model="ir.actions.act_window">
+        <field name="name">Warehouse Overview</field>
+        <field name="res_model">stock.picking.type</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="stock.stock_picking_type_kanban"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No warehouse operation types yet
+            </p>
+            <p>
+                Overview of receipts, deliveries, internal transfers, and other warehouse operations.
+            </p>
+        </field>
+    </record>
+
+</odoo>

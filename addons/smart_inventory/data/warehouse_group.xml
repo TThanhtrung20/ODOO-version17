@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="base.group_user" model="res.groups">
+    <field name="implied_ids" eval="[(4, ref('stock.group_stock_multi_warehouses'))]"/>
+  </record>
+
+  <function model="res.users" name="_smart_inventory_enable_multi_warehouse"/>
+  <function model="res.users" name="_smart_inventory_assign_default_warehouse"/>
+  <function model="smart.component" name="_smart_inventory_assign_warehouse"/>
+</odoo>

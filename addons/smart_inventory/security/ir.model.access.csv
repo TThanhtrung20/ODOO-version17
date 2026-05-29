@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_smart_component_category_user,smart.component.category.user,model_smart_component_category,base.group_user,1,1,1,1
+access_smart_component_user,smart.component.user,model_smart_component,base.group_user,1,1,1,1
+access_smart_component_line_user,smart.product.component.line.user,model_smart_product_component_line,base.group_user,1,1,1,1
+access_smart_component_usage_user,smart.component.usage.user,model_smart_component_usage,base.group_user,1,0,0,0
+access_smart_component_unit_user,smart.component.unit.user,model_smart_component_unit,base.group_user,1,1,1,1

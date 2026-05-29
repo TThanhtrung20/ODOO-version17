@@ -1,0 +1,290 @@
+<odoo>
+
+    <record id="smart_component_kanban_view" model="ir.ui.view">
+        <field name="name">smart.component.kanban</field>
+        <field name="model">smart.component</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1" default_group_by="category_id">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="warehouse_id"/>
+                <field name="category_id"/>
+                <field name="use_unit_tracking"/>
+                <field name="unit_in_stock_count"/>
+                <field name="qty_on_hand"/>
+                <field name="package_count"/>
+                <field name="uom"/>
+                <field name="usage_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb-2">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="text-muted small" invisible="not warehouse_id">
+                                    <field name="warehouse_id"/>
+                                </div>
+                                <div class="text-muted small" invisible="not category_id">
+                                    <field name="category_id"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div invisible="use_unit_tracking">Stock: <field name="qty_on_hand"/> <field name="uom"/></div>
+                                <div invisible="not use_unit_tracking">In stock: <field name="unit_in_stock_count"/> / <field name="unit_count"/> units</div>
+                                <div>Packages left: <field name="package_count"/></div>
+                                <div>Used: <field name="usage_count"/> times</div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="smart_component_list_view" model="ir.ui.view">
+        <field name="name">smart.component.list</field>
+        <field name="model">smart.component</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="warehouse_id" optional="show"/>
+                <field name="category_id"/>
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="use_unit_tracking" optional="hide"/>
+                <field name="unit_in_stock_count" optional="show"/>
+                <field name="unit_used_count" optional="hide"/>
+                <field name="uom"/>
+                <field name="qty_per_package" optional="show"/>
+                <field name="active"/>
+                <field name="usage_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_component_stock_list_view" model="ir.ui.view">
+        <field name="name">smart.component.stock.list</field>
+        <field name="model">smart.component</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="warehouse_id"/>
+                <field name="category_id"/>
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="use_unit_tracking" column_invisible="1"/>
+                <field name="unit_in_stock_count" string="In Stock"
+                       decoration-danger="unit_in_stock_count &lt;= 0 and use_unit_tracking"
+                       decoration-warning="unit_in_stock_count &gt; 0 and package_count &lt;= 1"/>
+                <field name="qty_on_hand" optional="hide"
+                       decoration-danger="qty_on_hand &lt;= 0 and not use_unit_tracking"/>
+                <field name="uom"/>
+                <field name="qty_per_package" optional="hide"/>
+                <field name="package_count" decoration-danger="package_count &lt;= 0"/>
+                <field name="usage_count" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_component_form_view" model="ir.ui.view">
+        <field name="name">smart.component.form</field>
+        <field name="model">smart.component</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_units"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-barcode"
+                                invisible="not use_unit_tracking">
+                            <field name="unit_in_stock_count" widget="statinfo" string="In Stock"/>
+                        </button>
+                        <button name="action_view_usage"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-history">
+                            <field name="usage_count" widget="statinfo" string="Picks"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="warehouse_id" options="{'no_create': True}"/>
+                            <field name="category_id" options="{'no_create_edit': False}"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="use_unit_tracking"/>
+                            <field name="uom"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Stock">
+                            <field name="unit_count" invisible="not use_unit_tracking"/>
+                            <field name="unit_in_stock_count" invisible="not use_unit_tracking"/>
+                            <field name="unit_used_count" invisible="not use_unit_tracking"/>
+                            <field name="qty_on_hand" invisible="use_unit_tracking"/>
+                            <field name="qty_per_package" invisible="use_unit_tracking"/>
+                            <field name="package_count" invisible="use_unit_tracking"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Component notes..."/>
+                    </group>
+                    <notebook>
+                        <page string="Unit Codes" name="units" invisible="not use_unit_tracking">
+                            <field name="unit_ids" context="{'default_component_id': id}">
+                                <list editable="bottom">
+                                    <field name="model_code" optional="show"/>
+                                    <field name="unit_code"/>
+                                    <field name="state"/>
+                                    <field name="product_tmpl_id" optional="show" readonly="1"/>
+                                    <field name="product_id" optional="hide" readonly="1"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Usage History" name="usage_history">
+                            <field name="usage_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="product_tmpl_id"/>
+                                    <field name="unit_codes_display"/>
+                                    <field name="quantity"/>
+                                    <field name="package_count"/>
+                                    <field name="qty_on_hand_after"/>
+                                    <field name="package_count_after"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="smart_component_search_view" model="ir.ui.view">
+        <field name="name">smart.component.search</field>
+        <field name="model">smart.component</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="warehouse_id"/>
+                <field name="category_id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <separator/>
+                <filter string="Out of Stock" name="out_of_stock" domain="[('qty_on_hand', '&lt;=', 0)]"/>
+                <filter string="In Stock" name="in_stock" domain="[('qty_on_hand', '>', 0)]"/>
+                <filter string="Low Packages" name="low_package" domain="[('package_count', '&lt;=', 1), ('qty_on_hand', '>', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Component Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_component_master" model="ir.actions.act_window">
+        <field name="name">Components</field>
+        <field name="res_model">smart.component</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_list_view')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first component
+            </p>
+            <p>
+                Define name, code, unit of measure, and quantity per package for your component catalog.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_smart_component_stock" model="ir.actions.act_window">
+        <field name="name">Component Stock</field>
+        <field name="res_model">smart.component</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('smart_component_kanban_view')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_stock_list_view')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
+        <field name="context">{'search_default_in_stock': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No components yet
+            </p>
+            <p>
+                Track on-hand quantity and remaining packages for each component.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_smart_alerts" model="ir.actions.act_window">
+        <field name="name">Stock Alerts</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[
+            ('is_storable', '=', True),
+            ('smart_stock_status', 'in', ['low', 'out', 'over']),
+        ]</field>
+        <field name="context">{'search_default_smart_low_stock': 1}</field>
+    </record>
+
+    <record id="smart_component_usage_list_view" model="ir.ui.view">
+        <field name="name">smart.component.usage.list</field>
+        <field name="model">smart.component.usage</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="component_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="product_id"/>
+                <field name="unit_codes_display"/>
+                <field name="quantity"/>
+                <field name="package_count"/>
+                <field name="qty_on_hand_after"/>
+                <field name="package_count_after"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_component_usage_search_view" model="ir.ui.view">
+        <field name="name">smart.component.usage.search</field>
+        <field name="model">smart.component.usage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="warehouse_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="component_id"/>
+                <field name="product_id"/>
+                <filter string="By Component" name="group_component" context="{'group_by': 'component_id'}"/>
+                <filter string="By Product Template" name="group_template" context="{'group_by': 'product_tmpl_id'}"/>
+                <filter string="By Variant" name="group_variant" context="{'group_by': 'product_id'}"/>
+                <filter string="Today" name="today"
+                        domain="[('date', '&gt;=', (context_today()).strftime('%Y-%m-%d 00:00:00'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_component_usage" model="ir.actions.act_window">
+        <field name="name">Component Usage</field>
+        <field name="res_model">smart.component.usage</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No usage history yet
+            </p>
+            <p>
+                Records components picked for products, quantities used, and stock left after each pick.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_smart_components" model="ir.actions.act_window">
+        <field name="name">Components</field>
+        <field name="res_model">smart.component</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

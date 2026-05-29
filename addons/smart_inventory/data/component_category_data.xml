@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="component_category_sanitary" model="smart.component.category">
+            <field name="name">Sanitary Supplies</field>
+            <field name="code">VS</field>
+            <field name="sequence">10</field>
+            <field name="color">4</field>
+            <field name="description">Toilet paper, soap, hand wash, towels...</field>
+        </record>
+
+        <record id="component_category_electric" model="smart.component.category">
+            <field name="name">Electrical &amp; Lighting</field>
+            <field name="code">ELEC</field>
+            <field name="sequence">20</field>
+            <field name="color">3</field>
+            <field name="description">Bulbs, switches, sockets, cables...</field>
+        </record>
+
+        <record id="component_category_plumbing" model="smart.component.category">
+            <field name="name">Plumbing &amp; Valves</field>
+            <field name="code">PLUMB</field>
+            <field name="sequence">30</field>
+            <field name="color">7</field>
+            <field name="description">Valves, pipes, fittings...</field>
+        </record>
+
+        <record id="component_category_general" model="smart.component.category">
+            <field name="name">General Supplies</field>
+            <field name="code">GEN</field>
+            <field name="sequence">90</field>
+            <field name="color">0</field>
+            <field name="description">Other uncategorized components.</field>
+        </record>
+
+    </data>
+</odoo>

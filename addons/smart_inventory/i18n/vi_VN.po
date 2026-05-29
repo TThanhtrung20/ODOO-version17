@@ -1,0 +1,446 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_inventory
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-29 12:00+0000\n"
+"PO-Revision-Date: 2026-05-29 12:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_component
+msgid "Component"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_component_category
+msgid "Component Category"
+msgstr "Loại linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_component_usage
+msgid "Component Usage History"
+msgstr "Lịch sử sử dụng linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_product_component_line
+msgid "Product Component Line"
+msgstr "Dòng linh kiện sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__warehouse_id
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_warehouse_id
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_warehouse_id
+msgid "Warehouse"
+msgstr "Kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_qty_available
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_qty_available
+msgid "On Hand (Warehouse)"
+msgstr "Tồn tại kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_res_users__smart_default_warehouse_id
+msgid "Default Warehouse (Smart Inventory)"
+msgstr "Kho mặc định (Kho thông minh)"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__name
+msgid "Component Name"
+msgstr "Tên linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__code
+msgid "Component Code"
+msgstr "Mã linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__category_id
+msgid "Component Category"
+msgstr "Loại linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__category_complete_name
+msgid "Category"
+msgstr "Loại"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_on_hand
+msgid "Quantity On Hand"
+msgstr "Số lượng tồn"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_per_package
+msgid "Qty per Package"
+msgstr "Số lượng mỗi bao"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__package_count
+msgid "Packages Left"
+msgstr "Số bao còn lại"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__uom
+msgid "Unit of Measure"
+msgstr "Đơn vị tính"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__note
+msgid "Notes"
+msgstr "Ghi chú"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__usage_ids
+msgid "Usage History"
+msgstr "Lịch sử sử dụng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__name
+msgid "Category Name"
+msgstr "Tên loại"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__code
+msgid "Category Code"
+msgstr "Mã loại"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__parent_id
+msgid "Parent Category"
+msgstr "Loại cha"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__child_ids
+msgid "Child Categories"
+msgstr "Loại con"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__description
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__color
+msgid "Color"
+msgstr "Màu"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__component_ids
+msgid "Components"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_category__qty_on_hand_total
+msgid "Total On Hand"
+msgstr "Tổng tồn"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_min_qty
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_min_qty
+msgid "Min Quantity"
+msgstr "Số lượng tối thiểu"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_max_qty
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_max_qty
+msgid "Max Quantity"
+msgstr "Số lượng tối đa"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_is_critical
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_is_critical
+msgid "Critical Item"
+msgstr "Hàng quan trọng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_stock_status
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_stock_status
+msgid "Stock Status"
+msgstr "Trạng thái tồn"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_note
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_note
+msgid "Inventory Note"
+msgstr "Ghi chú kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_template__smart_component_line_ids
+msgid "Shared Components"
+msgstr "Linh kiện chung"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_component_line_ids
+msgid "Variant Components"
+msgstr "Linh kiện biến thể"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_template__smart_stock_status__ok
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_product__smart_stock_status__ok
+msgid "OK"
+msgstr "Đủ hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_template__smart_stock_status__low
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_product__smart_stock_status__low
+msgid "Low Stock"
+msgstr "Tồn thấp"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_template__smart_stock_status__out
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_product__smart_stock_status__out
+msgid "Out of Stock"
+msgstr "Hết hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_template__smart_stock_status__over
+#: model:ir.model.fields.selection,name:smart_inventory.selection__product_product__smart_stock_status__over
+msgid "Overstock"
+msgstr "Tồn vượt ngưỡng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__product_tmpl_id
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__product_tmpl_id
+msgid "Product Template"
+msgstr "Mẫu sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__product_id
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__product_id
+msgid "Product Variant"
+msgstr "Biến thể sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__component_id
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__component_id
+msgid "Component"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__quantity
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__is_consumed
+msgid "Picked"
+msgstr "Đã lấy"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_product_component_line__component_qty_on_hand
+msgid "Current Stock"
+msgstr "Tồn hiện tại"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__quantity
+msgid "Quantity Used"
+msgstr "Số lượng đã dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__package_count
+msgid "Packages Used"
+msgstr "Số bao đã dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__qty_on_hand_after
+msgid "Qty On Hand After"
+msgstr "Tồn sau khi dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__package_count_after
+msgid "Packages Left After"
+msgstr "Bao còn lại sau khi dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__date
+msgid "Date"
+msgstr "Ngày"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_master
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_components
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_master
+msgid "Components"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_category
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_categories
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_categories_ops
+msgid "Component Categories"
+msgstr "Loại linh kiện"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_stock
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_stock
+msgid "Component Stock"
+msgstr "Tồn linh kiện"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_usage
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_usage
+msgid "Component Usage"
+msgstr "Linh kiện đã sử dụng"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_alerts
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_alerts
+msgid "Stock Alerts"
+msgstr "Cảnh báo tồn"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_product_variants
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_product_variants
+msgid "Product Variants"
+msgstr "Biến thể sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_overview
+msgid "Warehouse Overview"
+msgstr "Tổng quan kho"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.smart_inventory_root
+msgid "Smart Inventory"
+msgstr "Kho thông minh"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_stock_on_hand
+msgid "Product Stock"
+msgstr "Tồn sản phẩm"
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_component.py:0
+msgid "Usage History"
+msgstr "Lịch sử sử dụng"
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_component.py:0
+msgid "Component quantity must be greater than zero."
+msgstr "Số lượng linh kiện phải lớn hơn 0."
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_component.py:0
+msgid "%(name)s: not enough stock (available %(qty)s, need %(need)s)."
+msgstr "%(name)s: không đủ tồn (còn %(qty)s, cần %(need)s)."
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_product_component_line.py:0
+msgid "The variant does not belong to the selected product template."
+msgstr "Biến thể không thuộc mẫu sản phẩm đã chọn."
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_product_component_line.py:0
+msgid "Please select a product variant for this component line."
+msgstr "Vui lòng chọn biến thể sản phẩm cho dòng linh kiện này."
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Variants &amp; Components"
+msgstr "Biến thể &amp; linh kiện"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Create Variants (Attributes)"
+msgstr "Tạo biến thể (thuộc tính)"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Components by Variant"
+msgstr "Linh kiện theo biến thể"
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/product_template.py:0
+#: code:addons/smart_inventory/models/product_product.py:0
+msgid "Component Usage"
+msgstr "Linh kiện đã sử dụng"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Smart Inventory"
+msgstr "Kho thông minh"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Shared Components"
+msgstr "Linh kiện chung"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "View Component Usage"
+msgstr "Xem linh kiện đã dùng"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Components for single-variant products (no variants)."
+msgstr "Linh kiện áp dụng cho sản phẩm đơn (không có biến thể)."
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Variant Components"
+msgstr "Linh kiện biến thể"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "This product has multiple variants — configure components on each variant."
+msgstr "Sản phẩm có nhiều biến thể — cấu hình linh kiện trên từng biến thể."
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Open Variants"
+msgstr "Mở biến thể"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_product_form_smart_inventory
+msgid "Copy Thresholds from Template"
+msgstr "Lấy ngưỡng từ mẫu SP"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_kanban_view
+msgid "Stock:"
+msgstr "Tồn:"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_kanban_view
+msgid "Packages left:"
+msgstr "Bao còn:"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_kanban_view
+msgid "Used:"
+msgstr "Đã dùng:"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_kanban_view
+msgid "times"
+msgstr "lần"
+
+#. module: smart_inventory
+#: model:smart.component.category,name:smart_inventory.component_category_sanitary
+msgid "Sanitary Supplies"
+msgstr "Vật tư vệ sinh"
+
+#. module: smart_inventory
+#: model:smart.component.category,name:smart_inventory.component_category_electric
+msgid "Electrical & Lighting"
+msgstr "Điện & chiếu sáng"
+
+#. module: smart_inventory
+#: model:smart.component.category,name:smart_inventory.component_category_plumbing
+msgid "Plumbing & Valves"
+msgstr "Ống nước & van"
+
+#. module: smart_inventory
+#: model:smart.component.category,name:smart_inventory.component_category_general
+msgid "General Supplies"
+msgstr "Vật tư chung"

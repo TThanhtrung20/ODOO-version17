@@ -1,0 +1,342 @@
+<odoo>
+
+    <!-- Root app -->
+    <menuitem
+        id="smart_inventory_root"
+        name="Smart Inventory"
+        sequence="25"
+    />
+
+    <!-- Overview -->
+    <menuitem
+        id="menu_smart_overview"
+        name="Overview"
+        parent="smart_inventory_root"
+        action="action_smart_overview"
+        sequence="0"
+    />
+
+    <!-- Operations -->
+    <menuitem
+        id="menu_smart_operations"
+        name="Operations"
+        parent="smart_inventory_root"
+        sequence="2"
+    />
+
+    <menuitem
+        id="menu_smart_transfers"
+        name="Transfers"
+        parent="menu_smart_operations"
+        sequence="1"
+    />
+
+    <menuitem
+        id="menu_smart_receipts"
+        name="Receipts"
+        parent="menu_smart_transfers"
+        action="stock.method_action_picking_tree_incoming"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_smart_deliveries"
+        name="Deliveries"
+        parent="menu_smart_transfers"
+        action="stock.method_action_picking_tree_outgoing"
+        sequence="21"
+    />
+
+    <menuitem
+        id="menu_smart_internal"
+        name="Internal"
+        parent="menu_smart_transfers"
+        action="stock.method_action_picking_tree_internal"
+        sequence="22"
+    />
+
+    <menuitem
+        id="menu_smart_adjustments"
+        name="Adjustments"
+        parent="menu_smart_operations"
+        sequence="3"
+    />
+
+    <menuitem
+        id="menu_smart_physical_inventory"
+        name="Physical Inventory"
+        parent="menu_smart_adjustments"
+        action="stock.action_view_inventory_tree"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_scrap"
+        name="Scrap"
+        parent="menu_smart_adjustments"
+        action="stock.action_stock_scrap"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_smart_procurement"
+        name="Procurement"
+        parent="menu_smart_operations"
+        sequence="4"
+    />
+
+    <menuitem
+        id="menu_smart_replenishment"
+        name="Replenishment"
+        parent="menu_smart_procurement"
+        action="stock.action_replenishment"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_component_ops"
+        name="Components"
+        parent="menu_smart_operations"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_component_categories_ops"
+        name="Component Categories"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_category"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_component_usage"
+        name="Component Usage"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_usage"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_component_stock"
+        name="Component Stock"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_stock"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_smart_component_units"
+        name="Component Units"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_unit"
+        sequence="25"
+    />
+
+    <!-- Products -->
+    <menuitem
+        id="menu_smart_products_root"
+        name="Products"
+        parent="smart_inventory_root"
+        sequence="4"
+    />
+
+    <menuitem
+        id="menu_smart_products"
+        name="Products"
+        parent="menu_smart_products_root"
+        action="stock.product_template_action_product"
+        sequence="1"
+    />
+
+    <record id="menu_smart_product_variants" model="ir.ui.menu">
+        <field name="name">Product Variants</field>
+        <field name="parent_id" ref="menu_smart_products_root"/>
+        <field name="action" ref="action_smart_product_variants"/>
+        <field name="sequence">2</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+    </record>
+
+    <menuitem
+        id="menu_smart_lots"
+        name="Lots/Serial Numbers"
+        parent="menu_smart_products_root"
+        action="stock.action_production_lot_form"
+        sequence="3"
+        groups="stock.group_production_lot"
+    />
+
+    <menuitem
+        id="menu_smart_component_categories"
+        name="Component Categories"
+        parent="menu_smart_products_root"
+        action="action_smart_component_category"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_component_master"
+        name="Components"
+        parent="menu_smart_products_root"
+        action="action_smart_component_master"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_stock_on_hand"
+        name="Product Stock"
+        parent="menu_smart_products_root"
+        action="stock.action_product_stock_view"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_smart_alerts"
+        name="Stock Alerts"
+        parent="menu_smart_products_root"
+        action="action_smart_alerts"
+        sequence="30"
+    />
+
+    <!-- Reporting -->
+    <menuitem
+        id="menu_smart_reporting"
+        name="Reporting"
+        parent="smart_inventory_root"
+        sequence="99"
+        groups="stock.group_stock_manager"
+    />
+
+    <menuitem
+        id="menu_smart_moves_analysis"
+        name="Moves Analysis"
+        parent="menu_smart_reporting"
+        action="stock.stock_move_action"
+        sequence="230"
+    />
+
+    <!-- Configuration -->
+    <menuitem
+        id="menu_smart_configuration"
+        name="Configuration"
+        parent="smart_inventory_root"
+        sequence="100"
+        groups="stock.group_stock_manager"
+    />
+
+    <menuitem
+        id="menu_smart_warehouse_config"
+        name="Warehouse Management"
+        parent="menu_smart_configuration"
+        sequence="1"
+    />
+
+    <menuitem
+        id="menu_smart_warehouses"
+        name="Warehouses"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_warehouse_form"
+        sequence="1"
+    />
+
+    <menuitem
+        id="menu_smart_locations"
+        name="Locations"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_location_form"
+        sequence="3"
+        groups="stock.group_stock_multi_locations"
+    />
+
+    <menuitem
+        id="menu_smart_routes"
+        name="Routes"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_routes_form"
+        sequence="4"
+        groups="stock.group_adv_location"
+    />
+
+    <menuitem
+        id="menu_smart_rules"
+        name="Rules"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_rules_form"
+        sequence="5"
+        groups="stock.group_adv_location"
+    />
+
+    <menuitem
+        id="menu_smart_operation_types"
+        name="Operations Types"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_picking_type_list"
+        sequence="2"
+    />
+
+    <menuitem
+        id="menu_smart_storage_categories"
+        name="Storage Categories"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_storage_category"
+        sequence="6"
+        groups="stock.group_stock_multi_locations"
+    />
+
+    <menuitem
+        id="menu_smart_putaway"
+        name="Putaway Rules"
+        parent="menu_smart_warehouse_config"
+        action="stock.action_putaway_tree"
+        sequence="7"
+        groups="stock.group_stock_multi_locations"
+    />
+
+    <menuitem
+        id="menu_smart_product_config"
+        name="Products"
+        parent="menu_smart_configuration"
+        sequence="4"
+    />
+
+    <menuitem
+        id="menu_smart_product_categories"
+        name="Product Categories"
+        parent="menu_smart_product_config"
+        action="product.product_category_action_form"
+        sequence="2"
+    />
+
+    <menuitem
+        id="menu_smart_product_attributes"
+        name="Attributes"
+        parent="menu_smart_product_config"
+        action="product.attribute_action"
+        sequence="4"
+        groups="product.group_product_variant"
+    />
+
+    <menuitem
+        id="menu_smart_reordering_rules"
+        name="Reordering Rules"
+        parent="menu_smart_product_config"
+        action="stock.action_orderpoint"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_uom"
+        name="Units of Measures"
+        parent="menu_smart_configuration"
+        sequence="5"
+        groups="uom.group_uom"
+    />
+
+    <menuitem
+        id="menu_smart_uom_categories"
+        name="UoM Categories"
+        parent="menu_smart_uom"
+        action="uom.product_uom_categ_form_action"
+        sequence="5"
+    />
+
+</odoo>

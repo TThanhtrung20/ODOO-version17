@@ -1,0 +1,226 @@
+<odoo>
+
+    <record id="action_smart_product_variants" model="ir.actions.act_window">
+        <field name="name">Product Variants</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_storable', '=', True)]</field>
+        <field name="context">{'default_is_storable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a product variant
+            </p>
+            <p>
+                Each variant has its own stock, alert thresholds, and component list.
+            </p>
+        </field>
+    </record>
+
+    <!-- Product template form (Smart Inventory → Products uses this view via stock). -->
+    <record id="product_template_only_form_smart_inventory" model="ir.ui.view">
+        <field name="name">product.template.only.form.smart.inventory</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='%(product.product_variant_action)d']" position="before">
+                <button name="action_view_variants"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-cubes"
+                        invisible="product_variant_count &lt;= 1">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Smart Variants</span>
+                        <field name="product_variant_count" class="o_stat_value"/>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='inventory']" position="inside">
+                <group string="Smart Inventory">
+                    <group>
+                        <field name="smart_warehouse_id"
+                               options="{'no_create': True}"
+                               domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                        <field name="smart_qty_available" readonly="1"/>
+                        <field name="smart_stock_status" widget="badge"
+                               decoration-success="smart_stock_status == 'ok'"
+                               decoration-warning="smart_stock_status == 'low'"
+                               decoration-danger="smart_stock_status in ('out', 'over')"/>
+                        <field name="smart_is_critical"/>
+                        <field name="smart_min_qty"/>
+                        <field name="smart_max_qty"/>
+                    </group>
+                    <group>
+                        <field name="smart_note" placeholder="Notes for warehouse team..."/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='variants']" position="after">
+                <page string="Components" name="smart_variants" invisible="not is_storable">
+                    <field name="product_variant_count" invisible="1"/>
+                    <field name="smart_component_usage_count" invisible="1"/>
+
+                    <group string="Components" invisible="product_variant_count &gt; 1">
+                        <group invisible="smart_component_usage_count == 0">
+                            <button type="action"
+                                    name="%(smart_inventory.action_smart_component_usage)d"
+                                    string="View Component Usage"
+                                    class="btn-secondary"
+                                    context="{'search_default_product_tmpl_id': id}"/>
+                        </group>
+                        <field name="smart_component_line_ids"
+                               context="{'default_product_tmpl_id': id}">
+                            <list editable="bottom">
+                                <field name="component_use_unit_tracking" column_invisible="1"/>
+                                <field name="component_id"/>
+                                <field name="unit_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       invisible="not component_use_unit_tracking"/>
+                                <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
+                                <field name="component_qty_on_hand" readonly="1"/>
+                                <field name="component_package_count" readonly="1"/>
+                                <field name="is_consumed" readonly="1"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Components by Variant" invisible="product_variant_count &lt;= 1">
+                        <p class="text-muted" colspan="2">
+                            Select a variant for each component line. Configure attributes on the tab above to create variants.
+                        </p>
+                        <group invisible="smart_component_usage_count == 0">
+                            <button type="action"
+                                    name="%(smart_inventory.action_smart_component_usage)d"
+                                    string="View Component Usage"
+                                    class="btn-secondary"
+                                    context="{'search_default_product_tmpl_id': id}"/>
+                            <button type="object"
+                                    name="action_view_variants"
+                                    string="Open All Variants"
+                                    class="btn-secondary"/>
+                        </group>
+                        <field name="product_variant_ids" invisible="1"/>
+                        <field name="smart_variant_component_line_ids"
+                               context="{'default_product_tmpl_id': id}">
+                            <list editable="bottom">
+                                <field name="product_id"
+                                       string="Variant"
+                                       domain="[('product_tmpl_id', '=', parent.id)]"
+                                       options="{'no_create': True}"
+                                       required="parent.product_variant_count &gt; 1"/>
+                                <field name="component_use_unit_tracking" column_invisible="1"/>
+                                <field name="component_id"/>
+                                <field name="unit_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       invisible="not component_use_unit_tracking"/>
+                                <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
+                                <field name="component_qty_on_hand" readonly="1"/>
+                                <field name="component_package_count" readonly="1"/>
+                                <field name="is_consumed" readonly="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Product variant form (product.product). -->
+    <record id="product_product_form_smart_inventory" model="ir.ui.view">
+        <field name="name">product.product.form.smart.inventory</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='inventory']" position="inside">
+                <group string="Smart Inventory">
+                    <group>
+                        <field name="smart_warehouse_id"
+                               options="{'no_create': True}"
+                               domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                        <field name="smart_qty_available" readonly="1"/>
+                        <field name="smart_stock_status" widget="badge"
+                               decoration-success="smart_stock_status == 'ok'"
+                               decoration-warning="smart_stock_status == 'low'"
+                               decoration-danger="smart_stock_status in ('out', 'over')"/>
+                        <field name="smart_is_critical"/>
+                        <field name="smart_min_qty"/>
+                        <field name="smart_max_qty"/>
+                    </group>
+                    <group>
+                        <button name="action_apply_template_smart_defaults"
+                                type="object"
+                                string="Copy Thresholds from Template"
+                                class="btn-secondary"/>
+                        <field name="smart_note" placeholder="Variant notes..."/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Components" name="smart_components_variant">
+                    <field name="product_tmpl_id" invisible="1"/>
+                    <field name="smart_component_usage_count" invisible="1"/>
+                    <group>
+                        <label for="product_tmpl_id" string="Product Template"/>
+                        <field name="product_tmpl_id" readonly="1" nolabel="1"/>
+                    </group>
+                    <group invisible="smart_component_usage_count == 0">
+                        <button type="action"
+                                name="%(smart_inventory.action_smart_component_usage)d"
+                                string="View Component Usage"
+                                class="btn-secondary"
+                                context="{'search_default_product_id': id}"/>
+                    </group>
+                    <field name="smart_component_line_ids" context="{'default_product_id': id, 'default_product_tmpl_id': product_tmpl_id}">
+                        <list editable="bottom">
+                            <field name="component_use_unit_tracking" column_invisible="1"/>
+                            <field name="component_id"/>
+                            <field name="unit_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   invisible="not component_use_unit_tracking"/>
+                            <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
+                            <field name="component_qty_on_hand" readonly="1"/>
+                            <field name="component_package_count" readonly="1"/>
+                            <field name="is_consumed" readonly="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_list_smart_inventory" model="ir.ui.view">
+        <field name="name">product.product.list.smart.inventory</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='qty_available']" position="after">
+                <field name="product_tmpl_id" optional="hide"/>
+                <field name="smart_stock_status" widget="badge" optional="show"
+                       decoration-success="smart_stock_status == 'ok'"
+                       decoration-warning="smart_stock_status == 'low'"
+                       decoration-danger="smart_stock_status in ('out', 'over')"/>
+                <field name="smart_is_critical" optional="hide"/>
+                <field name="smart_min_qty" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_search_smart_inventory" model="ir.ui.view">
+        <field name="name">product.product.search.smart.inventory</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_search_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Low Stock" name="smart_low_stock"
+                        domain="[('smart_stock_status', '=', 'low')]"/>
+                <filter string="Out of Stock" name="smart_out_stock"
+                        domain="[('smart_stock_status', '=', 'out')]"/>
+                <filter string="Critical Items" name="smart_critical"
+                        domain="[('smart_is_critical', '=', True)]"/>
+                <filter string="Overstock" name="smart_overstock"
+                        domain="[('smart_stock_status', '=', 'over')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

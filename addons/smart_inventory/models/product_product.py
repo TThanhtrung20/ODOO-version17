@@ -1,0 +1,126 @@
+from odoo import _, api, fields, models
+
+
+class ProductProduct(models.Model):
+    _inherit = "product.product"
+
+    smart_min_qty = fields.Float(string="Min Quantity", default=0)
+    smart_max_qty = fields.Float(string="Max Quantity", default=0)
+    smart_is_critical = fields.Boolean(string="Critical Item", default=False)
+    smart_warehouse_id = fields.Many2one(
+        "stock.warehouse",
+        string="Warehouse",
+        default=lambda self: self._default_smart_warehouse_id(),
+        check_company=True,
+    )
+
+    @api.model
+    def _default_smart_warehouse_id(self):
+        company_id = self.env.context.get("default_company_id") or self.env.company.id
+        warehouse = self.env["res.users"]._get_smart_inventory_warehouse(company_id=company_id)
+        return warehouse.id if warehouse else False
+    smart_qty_available = fields.Float(
+        string="On Hand (Warehouse)",
+        compute="_compute_smart_qty_available",
+    )
+    smart_stock_status = fields.Selection(
+        selection=[
+            ("ok", "OK"),
+            ("low", "Low Stock"),
+            ("out", "Out of Stock"),
+            ("over", "Overstock"),
+        ],
+        string="Stock Status",
+        compute="_compute_smart_stock_status",
+        search="_search_smart_stock_status",
+    )
+    smart_note = fields.Text(string="Inventory Note", translate=True)
+    smart_component_line_ids = fields.One2many(
+        "smart.product.component.line",
+        "product_id",
+        string="Variant Components",
+    )
+    smart_component_usage_count = fields.Integer(compute="_compute_smart_component_usage_count")
+
+    @api.depends("smart_component_line_ids", "smart_component_line_ids.usage_id")
+    def _compute_smart_component_usage_count(self):
+        for product in self:
+            product.smart_component_usage_count = len(
+                product.smart_component_line_ids.filtered("is_consumed")
+            )
+
+    def _get_smart_qty_available(self):
+        self.ensure_one()
+        if self.smart_warehouse_id:
+            return self.with_context(warehouse_id=self.smart_warehouse_id.id).qty_available
+        return self.qty_available
+
+    @api.depends("smart_warehouse_id", "qty_available")
+    def _compute_smart_qty_available(self):
+        for product in self:
+            product.smart_qty_available = product._get_smart_qty_available()
+
+    @api.depends("smart_warehouse_id", "smart_min_qty", "smart_max_qty", "qty_available")
+    def _compute_smart_stock_status(self):
+        for product in self:
+            qty = product._get_smart_qty_available()
+            if qty <= 0:
+                product.smart_stock_status = "out"
+            elif product.smart_min_qty and qty < product.smart_min_qty:
+                product.smart_stock_status = "low"
+            elif product.smart_max_qty > 0 and qty > product.smart_max_qty:
+                product.smart_stock_status = "over"
+            else:
+                product.smart_stock_status = "ok"
+
+    def _search_smart_stock_status(self, operator, value):
+        if operator not in ("=", "in"):
+            return []
+        values = value if isinstance(value, (list, tuple)) else [value]
+        matched = self.search([]).filtered(lambda p: p.smart_stock_status in values)
+        return [("id", "in", matched.ids)]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("product_tmpl_id"):
+                tmpl = self.env["product.template"].browse(vals["product_tmpl_id"])
+                vals.setdefault("smart_min_qty", tmpl.smart_min_qty)
+                vals.setdefault("smart_max_qty", tmpl.smart_max_qty)
+                vals.setdefault("smart_is_critical", tmpl.smart_is_critical)
+                vals.setdefault("smart_note", tmpl.smart_note)
+                if tmpl.smart_warehouse_id:
+                    company_id = vals.get("company_id", tmpl.company_id.id)
+                    if self.env["res.users"]._warehouse_matches_company(
+                        tmpl.smart_warehouse_id, company_id
+                    ):
+                        vals.setdefault("smart_warehouse_id", tmpl.smart_warehouse_id.id)
+        return super().create(vals_list)
+
+    def action_apply_template_smart_defaults(self):
+        for product in self:
+            tmpl = product.product_tmpl_id
+            product.write(
+                {
+                    "smart_min_qty": tmpl.smart_min_qty,
+                    "smart_max_qty": tmpl.smart_max_qty,
+                    "smart_is_critical": tmpl.smart_is_critical,
+                    "smart_note": tmpl.smart_note,
+                    "smart_warehouse_id": tmpl.smart_warehouse_id.id,
+                }
+            )
+
+    def action_view_component_usage(self):
+        self.ensure_one()
+        usage_ids = self.smart_component_line_ids.usage_id.ids
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Component Usage"),
+            "res_model": "smart.component.usage",
+            "view_mode": "list",
+            "domain": [("id", "in", usage_ids)],
+            "context": {
+                "default_product_id": self.id,
+                "default_product_tmpl_id": self.product_tmpl_id.id,
+            },
+        }

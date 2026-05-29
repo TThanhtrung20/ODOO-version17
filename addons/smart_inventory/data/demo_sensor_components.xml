@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="component_category_sensor" model="smart.component.category">
+            <field name="name">Sensor</field>
+            <field name="code">SENSOR</field>
+            <field name="sequence">5</field>
+            <field name="color">2</field>
+            <field name="description">Water, soil, temperature sensors and related devices.</field>
+        </record>
+
+        <record id="component_water_sensor" model="smart.component">
+            <field name="name">Water Sensor</field>
+            <field name="code">WS</field>
+            <field name="category_id" ref="component_category_sensor"/>
+            <field name="use_unit_tracking" eval="True"/>
+            <field name="uom">pcs</field>
+        </record>
+
+        <record id="component_soil_sensor" model="smart.component">
+            <field name="name">Soil Sensor</field>
+            <field name="code">SS</field>
+            <field name="category_id" ref="component_category_sensor"/>
+            <field name="use_unit_tracking" eval="True"/>
+            <field name="uom">pcs</field>
+        </record>
+
+        <!-- 15 water sensors, 15 unique serials -->
+        <record id="unit_water_01" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-A</field>
+            <field name="unit_code">WSN-001</field>
+        </record>
+        <record id="unit_water_02" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-A</field>
+            <field name="unit_code">WSN-002</field>
+        </record>
+        <record id="unit_water_03" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-B</field>
+            <field name="unit_code">WSN-003</field>
+        </record>
+        <record id="unit_water_04" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-B</field>
+            <field name="unit_code">WSN-004</field>
+        </record>
+        <record id="unit_water_05" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-C</field>
+            <field name="unit_code">WSN-005</field>
+        </record>
+        <record id="unit_water_06" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-C</field>
+            <field name="unit_code">WSN-006</field>
+        </record>
+        <record id="unit_water_07" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-D</field>
+            <field name="unit_code">WSN-007</field>
+        </record>
+        <record id="unit_water_08" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-D</field>
+            <field name="unit_code">WSN-008</field>
+        </record>
+        <record id="unit_water_09" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-E</field>
+            <field name="unit_code">WSN-009</field>
+        </record>
+        <record id="unit_water_10" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-E</field>
+            <field name="unit_code">WSN-010</field>
+        </record>
+        <record id="unit_water_11" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-F</field>
+            <field name="unit_code">WSN-011</field>
+        </record>
+        <record id="unit_water_12" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-F</field>
+            <field name="unit_code">WSN-012</field>
+        </record>
+        <record id="unit_water_13" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-G</field>
+            <field name="unit_code">WSN-013</field>
+        </record>
+        <record id="unit_water_14" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-G</field>
+            <field name="unit_code">WSN-014</field>
+        </record>
+        <record id="unit_water_15" model="smart.component.unit">
+            <field name="component_id" ref="component_water_sensor"/>
+            <field name="model_code">WS-TYPE-H</field>
+            <field name="unit_code">WSN-015</field>
+        </record>
+
+        <!-- 19 soil sensors, 15 model codes (some shared) -->
+        <record id="unit_soil_01" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M01</field>
+            <field name="unit_code">SSN-001</field>
+        </record>
+        <record id="unit_soil_02" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M01</field>
+            <field name="unit_code">SSN-002</field>
+        </record>
+        <record id="unit_soil_03" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M02</field>
+            <field name="unit_code">SSN-003</field>
+        </record>
+        <record id="unit_soil_04" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M02</field>
+            <field name="unit_code">SSN-004</field>
+        </record>
+        <record id="unit_soil_05" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M03</field>
+            <field name="unit_code">SSN-005</field>
+        </record>
+        <record id="unit_soil_06" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M03</field>
+            <field name="unit_code">SSN-006</field>
+        </record>
+        <record id="unit_soil_07" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M04</field>
+            <field name="unit_code">SSN-007</field>
+        </record>
+        <record id="unit_soil_08" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M04</field>
+            <field name="unit_code">SSN-008</field>
+        </record>
+        <record id="unit_soil_09" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M05</field>
+            <field name="unit_code">SSN-009</field>
+        </record>
+        <record id="unit_soil_10" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M05</field>
+            <field name="unit_code">SSN-010</field>
+        </record>
+        <record id="unit_soil_11" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M06</field>
+            <field name="unit_code">SSN-011</field>
+        </record>
+        <record id="unit_soil_12" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M07</field>
+            <field name="unit_code">SSN-012</field>
+        </record>
+        <record id="unit_soil_13" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M08</field>
+            <field name="unit_code">SSN-013</field>
+        </record>
+        <record id="unit_soil_14" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M09</field>
+            <field name="unit_code">SSN-014</field>
+        </record>
+        <record id="unit_soil_15" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M10</field>
+            <field name="unit_code">SSN-015</field>
+        </record>
+        <record id="unit_soil_16" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M11</field>
+            <field name="unit_code">SSN-016</field>
+        </record>
+        <record id="unit_soil_17" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M12</field>
+            <field name="unit_code">SSN-017</field>
+        </record>
+        <record id="unit_soil_18" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M13</field>
+            <field name="unit_code">SSN-018</field>
+        </record>
+        <record id="unit_soil_19" model="smart.component.unit">
+            <field name="component_id" ref="component_soil_sensor"/>
+            <field name="model_code">SS-M14</field>
+            <field name="unit_code">SSN-019</field>
+        </record>
+
+    </data>
+</odoo>
