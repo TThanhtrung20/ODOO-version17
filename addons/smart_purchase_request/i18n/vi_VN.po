@@ -1,0 +1,431 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_purchase_request
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-05-29 14:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_purchase_request
+#: model:ir.model,name:smart_purchase_request.model_smart_purchase_request
+msgid "Purchase / Equipment Request"
+msgstr "Đề xuất mua hàng / thiết bị"
+
+#. module: smart_purchase_request
+#: model:ir.model,name:smart_purchase_request.model_smart_purchase_request_line
+msgid "Purchase Request Line"
+msgstr "Dòng đề xuất mua"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__name
+msgid "Reference"
+msgstr "Số tham chiếu"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__request_type
+msgid "Request Type"
+msgstr "Loại đề xuất"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__state
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__requester_id
+msgid "Requester"
+msgstr "Người đề xuất"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__department
+msgid "Department"
+msgstr "Bộ phận"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__warehouse_id
+msgid "Destination Warehouse"
+msgstr "Kho nhận hàng"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__vendor_id
+msgid "Suggested Vendor"
+msgstr "Nhà cung cấp đề xuất"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__date_request
+msgid "Request Date"
+msgstr "Ngày đề xuất"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__date_required
+msgid "Required By"
+msgstr "Cần trước ngày"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__reason
+msgid "Reason / Justification"
+msgstr "Lý do / Giải trình"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__rejection_reason
+msgid "Rejection Reason"
+msgstr "Lý do từ chối"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__line_ids
+msgid "Lines"
+msgstr "Chi tiết"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__purchase_order_id
+msgid "Purchase Order"
+msgstr "Đơn mua hàng"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__picking_id
+msgid "Receipt"
+msgstr "Phiếu nhập kho"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__amount_total
+msgid "Estimated Total"
+msgstr "Tổng ước tính"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__request_id
+msgid "Request"
+msgstr "Đề xuất"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__product_id
+msgid "Product"
+msgstr "Sản phẩm"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__name
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__quantity
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__product_uom_id
+msgid "UoM"
+msgstr "ĐVT"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__estimated_price
+msgid "Est. Unit Price"
+msgstr "Đơn giá ước tính"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__estimated_subtotal
+msgid "Est. Subtotal"
+msgstr "Thành tiền ước tính"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request_line__notes
+msgid "Notes"
+msgstr "Ghi chú"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__request_type__material
+msgid "Materials / Spare Parts"
+msgstr "Vật tư / Linh kiện"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__request_type__equipment
+msgid "Equipment / Asset"
+msgstr "Thiết bị / Tài sản"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__request_type__service
+msgid "Service"
+msgstr "Dịch vụ"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__draft
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__submitted
+msgid "Submitted"
+msgstr "Đã gửi"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__dept_approved
+msgid "Dept. Approved"
+msgstr "BP đã duyệt"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__approved
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__rejected
+msgid "Rejected"
+msgstr "Từ chối"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__po_created
+msgid "PO Created"
+msgstr "Đã tạo đơn mua"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__done
+msgid "Done"
+msgstr "Hoàn thành"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Submit"
+msgstr "Gửi duyệt"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Dept. Approve"
+msgstr "Duyệt bộ phận"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Approve (Purchasing)"
+msgstr "Duyệt (Mua hàng)"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Create PO"
+msgstr "Tạo đơn mua"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Open PO"
+msgstr "Mở đơn mua"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Reject"
+msgstr "Từ chối"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Reset to Draft"
+msgstr "Đặt lại nháp"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Purchase Request"
+msgstr "Đề xuất mua hàng"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Business justification..."
+msgstr "Giải trình nghiệp vụ..."
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Lines"
+msgstr "Chi tiết"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_tree
+msgid "Purchase Requests"
+msgstr "Đề xuất mua hàng"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Purchase Requests"
+msgstr "Đề xuất mua hàng"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "My Requests"
+msgstr "Đề xuất của tôi"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "To Approve"
+msgstr "Chờ duyệt"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Materials"
+msgstr "Vật tư"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Equipment"
+msgstr "Thiết bị"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Group By"
+msgstr "Nhóm theo"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Requester"
+msgstr "Người đề xuất"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "Type"
+msgstr "Loại"
+
+#. module: smart_purchase_request
+#: model:ir.actions.act_window,name:smart_purchase_request.action_smart_purchase_request
+#: model:ir.ui.menu,name:smart_purchase_request.menu_smart_purchase_requests
+msgid "Purchase Requests"
+msgstr "Đề xuất mua hàng"
+
+#. module: smart_purchase_request
+#: model_terms:ir.actions.act_window,help:smart_purchase_request.action_smart_purchase_request
+msgid "Create a purchase or equipment request (UC-PUR-01)."
+msgstr "Tạo đề xuất mua hàng hoặc thiết bị (UC-PUR-01)."
+
+#. module: smart_purchase_request
+#: model_terms:ir.actions.act_window,help:smart_purchase_request.action_smart_purchase_request
+msgid "Workflow: Draft → Submit → Dept. approve → Purchasing approve → Create PO → Receipt."
+msgstr "Quy trình: Nháp → Gửi → Duyệt BP → Duyệt mua hàng → Tạo đơn mua → Nhập kho."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "New"
+msgstr "Mới"
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Add at least one line before continuing."
+msgstr "Thêm ít nhất một dòng chi tiết trước khi tiếp tục."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only draft requests can be submitted."
+msgstr "Chỉ đề xuất ở trạng thái nháp mới được gửi."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only submitted requests can be approved by department."
+msgstr "Chỉ đề xuất đã gửi mới được trưởng bộ phận duyệt."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Request is not ready for purchasing approval."
+msgstr "Đề xuất chưa sẵn sàng để phòng mua hàng duyệt."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Cannot reject this request."
+msgstr "Không thể từ chối đề xuất này."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only rejected requests can be reset to draft."
+msgstr "Chỉ đề xuất bị từ chối mới được đặt lại nháp."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Cancel the purchase order first."
+msgstr "Hãy hủy đơn mua hàng trước."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only approved requests can create a purchase order."
+msgstr "Chỉ đề xuất đã duyệt mới được tạo đơn mua hàng."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Set a suggested vendor on the request, or configure a vendor on the products."
+msgstr "Chọn nhà cung cấp trên đề xuất hoặc cấu hình NCC trên sản phẩm."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Each line needs a product to create a purchase order."
+msgstr "Mỗi dòng cần có sản phẩm để tạo đơn mua hàng."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Purchase Order"
+msgstr "Đơn mua hàng"
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "No purchase order linked yet."
+msgstr "Chưa có đơn mua hàng liên kết."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "No receipt found. Confirm the purchase order first."
+msgstr "Chưa có phiếu nhập. Hãy xác nhận đơn mua hàng trước."
+
+#. module: smart_purchase_request
+#: model:ir.rule,name:smart_purchase_request.smart_purchase_request_rule_company
+msgid "Smart Purchase Request: multi-company"
+msgstr "Đề xuất mua: đa công ty"
+
+#. module: smart_purchase_request
+#: model:ir.sequence,name:smart_purchase_request.seq_smart_purchase_request
+msgid "Smart Purchase Request"
+msgstr "Đề xuất mua hàng"

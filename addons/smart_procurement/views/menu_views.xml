@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_smart_purchase_rfq"
+        name="Requests for Quotation"
+        parent="smart_inventory.menu_smart_procurement"
+        action="purchase.purchase_rfq"
+        sequence="10"
+        groups="purchase.group_purchase_user"
+    />
+
+    <menuitem
+        id="menu_smart_purchase_orders"
+        name="Purchase Orders"
+        parent="smart_inventory.menu_smart_procurement"
+        action="purchase.purchase_form_action"
+        sequence="20"
+        groups="purchase.group_purchase_user"
+    />
+
+    <menuitem
+        id="menu_smart_vendors"
+        name="Vendors"
+        parent="smart_inventory.menu_smart_procurement"
+        action="account.res_partner_action_supplier"
+        sequence="30"
+        groups="purchase.group_purchase_user"
+    />
+
+    <menuitem
+        id="menu_smart_purchase_analysis"
+        name="Purchase Analysis"
+        parent="smart_inventory.menu_smart_reporting"
+        action="purchase.action_purchase_order_report_all"
+        sequence="50"
+        groups="purchase.group_purchase_manager"
+    />
+
+</odoo>

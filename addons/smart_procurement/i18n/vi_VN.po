@@ -1,0 +1,61 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_procurement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-05-29 14:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_procurement
+#: model:ir.module.category,name:smart_procurement.module_category_smart_procurement
+msgid "Smart Procurement"
+msgstr "Mua hàng thông minh"
+
+#. module: smart_procurement
+#: model:res.groups,name:smart_procurement.group_smart_requester
+msgid "Requester"
+msgstr "Người đề xuất"
+
+#. module: smart_procurement
+#: model:res.groups,name:smart_procurement.group_smart_dept_manager
+msgid "Department Manager"
+msgstr "Trưởng bộ phận"
+
+#. module: smart_procurement
+#: model:res.groups,name:smart_procurement.group_smart_purchaser
+msgid "Purchasing"
+msgstr "Phòng mua hàng"
+
+#. module: smart_procurement
+#: model:res.groups,name:smart_procurement.group_smart_warehouse
+msgid "Warehouse Operator"
+msgstr "Thủ kho"
+
+#. module: smart_procurement
+#: model:ir.ui.menu,name:smart_procurement.menu_smart_purchase_rfq
+msgid "Requests for Quotation"
+msgstr "Yêu cầu báo giá"
+
+#. module: smart_procurement
+#: model:ir.ui.menu,name:smart_procurement.menu_smart_purchase_orders
+msgid "Purchase Orders"
+msgstr "Đơn mua hàng"
+
+#. module: smart_procurement
+#: model:ir.ui.menu,name:smart_procurement.menu_smart_vendors
+msgid "Vendors"
+msgstr "Nhà cung cấp"
+
+#. module: smart_procurement
+#: model:ir.ui.menu,name:smart_procurement.menu_smart_purchase_analysis
+msgid "Purchase Analysis"
+msgstr "Phân tích mua hàng"

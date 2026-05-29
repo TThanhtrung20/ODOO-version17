@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Manufacturing (UC-MRP-01 … UC-MRP-07) -->
+    <menuitem
+        id="menu_smart_manufacturing"
+        name="Manufacturing"
+        parent="smart_inventory.menu_smart_operations"
+        sequence="6"
+        groups="mrp.group_mrp_user"
+    />
+
+    <menuitem
+        id="menu_smart_mrp_orders"
+        name="Manufacturing Orders"
+        parent="menu_smart_manufacturing"
+        action="mrp.mrp_production_action"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_mrp_workorders"
+        name="Work Orders"
+        parent="menu_smart_manufacturing"
+        action="mrp.mrp_workorder_todo"
+        sequence="20"
+        groups="mrp.group_mrp_routings"
+    />
+
+    <menuitem
+        id="menu_smart_mrp_bom"
+        name="Bills of Materials"
+        parent="menu_smart_manufacturing"
+        action="mrp.mrp_bom_form_action"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_smart_mrp_unbuild"
+        name="Unbuild Orders"
+        parent="menu_smart_manufacturing"
+        action="mrp.mrp_unbuild"
+        sequence="40"
+    />
+
+    <!-- Maintenance (UC-EQP-02 … UC-EQP-04) -->
+    <menuitem
+        id="menu_smart_maintenance"
+        name="Maintenance"
+        parent="smart_inventory.menu_smart_operations"
+        sequence="7"
+        groups="maintenance.group_equipment_manager,base.group_user"
+    />
+
+    <menuitem
+        id="menu_smart_maintenance_dashboard"
+        name="Dashboard"
+        parent="menu_smart_maintenance"
+        action="maintenance.maintenance_dashboard_action"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_maintenance_requests"
+        name="Maintenance Requests"
+        parent="menu_smart_maintenance"
+        action="maintenance.hr_equipment_request_action"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_smart_maintenance_calendar"
+        name="Maintenance Calendar"
+        parent="menu_smart_maintenance"
+        action="maintenance.hr_equipment_request_action_cal"
+        sequence="15"
+    />
+
+    <menuitem
+        id="menu_smart_equipment"
+        name="Equipment"
+        parent="menu_smart_maintenance"
+        action="maintenance.hr_equipment_action"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_smart_equipment_categories"
+        name="Equipment Categories"
+        parent="menu_smart_maintenance"
+        action="maintenance.hr_equipment_category_action"
+        sequence="30"
+        groups="maintenance.group_equipment_manager"
+    />
+
+    <!-- Reporting -->
+    <menuitem
+        id="menu_smart_mrp_workorder_report"
+        name="Work Orders Analysis"
+        parent="smart_inventory.menu_smart_reporting"
+        action="mrp.mrp_workorder_report"
+        sequence="60"
+        groups="mrp.group_mrp_routings"
+    />
+
+    <menuitem
+        id="menu_smart_maintenance_report"
+        name="Maintenance Analysis"
+        parent="smart_inventory.menu_smart_reporting"
+        action="maintenance.maintenance_request_action_reports"
+        sequence="65"
+        groups="maintenance.group_equipment_manager"
+    />
+
+</odoo>

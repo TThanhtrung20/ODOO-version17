@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_purchase_request_rule_company" model="ir.rule">
+        <field name="name">Smart Purchase Request: multi-company</field>
+        <field name="model_id" ref="model_smart_purchase_request"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

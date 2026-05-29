@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_smart_purchase_requests"
+        name="Purchase Requests"
+        parent="smart_inventory.menu_smart_procurement"
+        action="action_smart_purchase_request"
+        sequence="5"
+        groups="smart_procurement.group_smart_requester"
+    />
+
+</odoo>
