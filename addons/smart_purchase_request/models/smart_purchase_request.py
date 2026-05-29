@@ -106,6 +106,14 @@ class SmartPurchaseRequest(models.Model):
         store=True,
     )
     line_count = fields.Integer(compute="_compute_line_count")
+    nvlsx_import_key = fields.Char(
+        string="NVLSX Import Key",
+        copy=False,
+        index=True,
+        readonly=True,
+    )
+    nvlsx_sheet = fields.Char(string="NVLSX Sheet", copy=False, readonly=True)
+    nvlsx_category = fields.Char(string="NVLSX Category", copy=False, readonly=True)
     equipment_ids = fields.One2many(
         "maintenance.equipment",
         "smart_purchase_request_id",

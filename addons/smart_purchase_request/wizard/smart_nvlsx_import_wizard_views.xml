@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_smart_nvlsx_import_wizard_form" model="ir.ui.view">
+        <field name="name">smart.nvlsx.import.wizard.form</field>
+        <field name="model">smart.nvlsx.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import NVLSX Excel">
+                <group>
+                    <field name="file_path"/>
+                    <field name="skip_existing"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_smart_nvlsx_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import NVLSX Excel</field>
+        <field name="res_model">smart.nvlsx.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_smart_nvlsx_import"
+        name="Import NVLSX"
+        parent="smart_inventory.menu_smart_procurement"
+        action="action_smart_nvlsx_import_wizard"
+        sequence="50"
+        groups="smart_procurement.group_smart_purchaser"
+    />
+
+</odoo>

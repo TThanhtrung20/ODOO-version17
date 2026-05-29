@@ -7,3 +7,4 @@ access_smart_purchase_request_purchaser,smart.purchase.request purchaser,model_s
 access_smart_purchase_request_line_purchaser,smart.purchase.request.line purchaser,model_smart_purchase_request_line,smart_procurement.group_smart_purchaser,1,1,1,1
 access_smart_purchase_request_manager,smart.purchase.request manager,model_smart_purchase_request,purchase.group_purchase_manager,1,1,1,1
 access_smart_purchase_request_line_manager,smart.purchase.request.line manager,model_smart_purchase_request_line,purchase.group_purchase_manager,1,1,1,1
+access_smart_nvlsx_import_wizard,smart.nvlsx.import.wizard purchaser,model_smart_nvlsx_import_wizard,smart_procurement.group_smart_purchaser,1,1,1,1

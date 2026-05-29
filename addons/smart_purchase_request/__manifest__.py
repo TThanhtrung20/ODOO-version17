@@ -1,6 +1,6 @@
 {
     "name": "Smart Purchase Request",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "author": "LongDevLor",
     "category": "Inventory/Purchase",
     "summary": "Purchase and equipment requests with approval workflow (UC-PUR-01, UC-EQP-01)",
@@ -12,6 +12,7 @@
         "data/ir_sequence_data.xml",
         "views/smart_purchase_request_views.xml",
         "views/menu_views.xml",
+        "wizard/smart_nvlsx_import_wizard_views.xml",
     ],
     "installable": True,
     "application": False,
