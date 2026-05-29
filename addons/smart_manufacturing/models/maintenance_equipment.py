@@ -21,9 +21,3 @@ class MaintenanceEquipment(models.Model):
         copy=False,
         help="Internal asset identifier (UC-EQP-02).",
     )
-    smart_purchase_request_id = fields.Many2one(
-        "smart.purchase.request",
-        string="Purchase Request",
-        copy=False,
-        readonly=True,
-    )

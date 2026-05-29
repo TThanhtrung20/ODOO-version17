@@ -31,6 +31,7 @@ class SmartPurchaseRequest(models.Model):
             ("draft", "Draft"),
             ("submitted", "Submitted"),
             ("dept_approved", "Dept. Approved"),
+            ("director_approved", "Director Approved"),
             ("approved", "Approved"),
             ("rejected", "Rejected"),
             ("po_created", "PO Created"),
@@ -105,6 +106,22 @@ class SmartPurchaseRequest(models.Model):
         store=True,
     )
     line_count = fields.Integer(compute="_compute_line_count")
+    equipment_ids = fields.One2many(
+        "maintenance.equipment",
+        "smart_purchase_request_id",
+        string="Equipment Created",
+        readonly=True,
+    )
+    equipment_count = fields.Integer(compute="_compute_equipment_count")
+
+    def _requires_director_approval(self):
+        self.ensure_one()
+        return self.request_type == "equipment"
+
+    @api.depends("equipment_ids")
+    def _compute_equipment_count(self):
+        for rec in self:
+            rec.equipment_count = len(rec.equipment_ids)
 
     @api.depends("line_ids.estimated_subtotal")
     def _compute_amount_total(self):
@@ -142,10 +159,23 @@ class SmartPurchaseRequest(models.Model):
                 raise UserError(_("Only submitted requests can be approved by department."))
             rec.state = "dept_approved"
 
+    def action_director_approve(self):
+        for rec in self:
+            if not rec._requires_director_approval():
+                raise UserError(_("Only equipment requests require director approval."))
+            if rec.state != "dept_approved":
+                raise UserError(_("Only department-approved equipment requests can be approved by the board."))
+            rec.state = "director_approved"
+
     def action_approve(self):
         for rec in self:
-            if rec.state not in ("submitted", "dept_approved"):
-                raise UserError(_("Request is not ready for purchasing approval."))
+            if rec._requires_director_approval():
+                if rec.state != "director_approved":
+                    raise UserError(
+                        _("Equipment requests need board approval before purchasing can approve.")
+                    )
+            elif rec.state != "dept_approved":
+                raise UserError(_("Only department-approved requests can be approved by purchasing."))
             rec.state = "approved"
 
     def action_reject(self):
@@ -176,6 +206,7 @@ class SmartPurchaseRequest(models.Model):
             "partner_id": self.vendor_id.id,
             "origin": self.name,
             "company_id": self.company_id.id,
+            "smart_purchase_request_id": self.id,
         }
         if not po_vals["partner_id"]:
             vendor = self.line_ids.mapped("product_id.seller_ids")[:1]
@@ -237,6 +268,65 @@ class SmartPurchaseRequest(models.Model):
         else:
             action["domain"] = [("id", "in", pickings.ids)]
         return action
+
+    def action_view_equipment(self):
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id("maintenance.hr_equipment_action")
+        action["domain"] = [("id", "in", self.equipment_ids.ids)]
+        if self.equipment_count == 1:
+            action.update({"view_mode": "form", "res_id": self.equipment_ids.id, "views": [(False, "form")]})
+        return action
+
+    def _register_equipment_from_picking(self, picking):
+        """Create maintenance equipment records when an equipment request is received."""
+        self.ensure_one()
+        if self.request_type != "equipment":
+            return
+
+        Equipment = self.env["maintenance.equipment"].sudo()
+        partner = self.vendor_id or picking.partner_id
+
+        for move in picking.move_ids.filtered(lambda m: m.state == "done" and m.quantity):
+            line = self.line_ids.filtered(lambda ln: ln.product_id == move.product_id)[:1]
+            qty = max(1, int(move.quantity))
+            existing = Equipment.search_count(
+                [
+                    ("smart_purchase_request_id", "=", self.id),
+                    ("name", "=", move.product_id.display_name),
+                ]
+            )
+            for idx in range(qty - existing):
+                seq_no = existing + idx + 1
+                asset_code = f"{self.name}/{move.product_id.default_code or move.product_id.id}/{seq_no}"
+                Equipment.create(
+                    {
+                        "name": move.product_id.display_name,
+                        "smart_purchase_request_id": self.id,
+                        "smart_asset_code": asset_code,
+                        "smart_equipment_status": "active",
+                        "partner_id": partner.id if partner else False,
+                        "partner_ref": self.purchase_order_id.partner_ref if self.purchase_order_id else False,
+                        "model": move.product_id.default_code or move.product_id.name,
+                        "cost": line.estimated_price if line else move.product_id.standard_price,
+                        "company_id": self.company_id.id,
+                        "assign_date": fields.Date.context_today(self),
+                    }
+                )
+
+        incoming = self.purchase_order_id.picking_ids.filtered(
+            lambda p: p.picking_type_code == "incoming"
+        )
+        self._mark_done_if_fully_received(picking)
+
+    def _mark_done_if_fully_received(self, picking):
+        self.ensure_one()
+        if not self.purchase_order_id:
+            return
+        incoming = self.purchase_order_id.picking_ids.filtered(
+            lambda p: p.picking_type_code == "incoming"
+        )
+        if incoming and all(p.state == "done" for p in incoming):
+            self.write({"state": "done", "picking_id": picking.id})
 
 
 class SmartPurchaseRequestLine(models.Model):

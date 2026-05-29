@@ -18,6 +18,12 @@
         <field name="implied_ids" eval="[(4, ref('group_smart_requester'))]"/>
     </record>
 
+    <record id="group_smart_director" model="res.groups">
+        <field name="name">Board / Director</field>
+        <field name="category_id" ref="module_category_smart_procurement"/>
+        <field name="implied_ids" eval="[(4, ref('group_smart_dept_manager'))]"/>
+    </record>
+
     <record id="group_smart_purchaser" model="res.groups">
         <field name="name">Purchasing</field>
         <field name="category_id" ref="module_category_smart_procurement"/>

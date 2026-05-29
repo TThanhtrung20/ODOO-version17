@@ -177,6 +177,11 @@ msgid "Dept. Approved"
 msgstr "BP đã duyệt"
 
 #. module: smart_purchase_request
+#: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__director_approved
+msgid "Director Approved"
+msgstr "BGĐ đã duyệt"
+
+#. module: smart_purchase_request
 #: model:ir.model.fields.selection,name:smart_purchase_request.selection__smart_purchase_request__state__approved
 msgid "Approved"
 msgstr "Đã duyệt"
@@ -213,8 +218,51 @@ msgstr "Duyệt bộ phận"
 
 #. module: smart_purchase_request
 #: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Director Approve"
+msgstr "Duyệt BGĐ"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
 msgid "Approve (Purchasing)"
 msgstr "Duyệt (Mua hàng)"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form
+msgid "Equipment"
+msgstr "Thiết bị"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__equipment_ids
+msgid "Equipment Created"
+msgstr "Thiết bị đã tạo"
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only equipment requests require director approval."
+msgstr "Chỉ đề xuất thiết bị cần duyệt ban giám đốc."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only department-approved equipment requests can be approved by the board."
+msgstr "Chỉ đề xuất thiết bị đã duyệt bộ phận mới được ban giám đốc duyệt."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Equipment requests need board approval before purchasing can approve."
+msgstr "Đề xuất thiết bị cần duyệt BGĐ trước khi phòng mua hàng duyệt."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
+#, python-format
+msgid "Only department-approved requests can be approved by purchasing."
+msgstr "Chỉ đề xuất đã duyệt bộ phận mới được phòng mua hàng duyệt."
 
 #. module: smart_purchase_request
 #: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_form

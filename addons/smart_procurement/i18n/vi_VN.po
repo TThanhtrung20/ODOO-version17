@@ -31,6 +31,11 @@ msgid "Department Manager"
 msgstr "Trưởng bộ phận"
 
 #. module: smart_procurement
+#: model:res.groups,name:smart_procurement.group_smart_director
+msgid "Board / Director"
+msgstr "Ban giám đốc"
+
+#. module: smart_procurement
 #: model:res.groups,name:smart_procurement.group_smart_purchaser
 msgid "Purchasing"
 msgstr "Phòng mua hàng"

@@ -14,7 +14,7 @@
                     decoration-danger="smart_equipment_status in ('broken', 'disposed')"/>
             </field>
             <field name="cost" position="after">
-                <field name="smart_purchase_request_id" groups="smart_procurement.group_smart_purchaser"/>
+                <field name="smart_purchase_request_id" groups="smart_procurement.group_smart_purchaser" readonly="1"/>
             </field>
         </field>
     </record>
