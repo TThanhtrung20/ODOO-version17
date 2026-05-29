@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_smart_barcode_receipts" model="ir.actions.act_window">
+        <field name="name">Scan on Receipts</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[
+            ('picking_type_code', '=', 'incoming'),
+            ('state', 'not in', ('done', 'cancel')),
+        ]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a receipt, then scan barcodes
+            </p>
+            <p>
+                <strong>Step 1:</strong> Click <strong>New</strong> to create a receipt (or open an existing one).<br/>
+                <strong>Step 2:</strong> On the receipt form, click <strong>Scan Barcode</strong> at the top.<br/>
+                <strong>Step 3:</strong> Scan product barcodes with a USB scanner or type the code, then click <strong>Add</strong>.
+            </p>
+            <p class="text-muted">
+                This is <strong>Smart Barcode</strong> (free, Community).
+                Ignore the link to install Odoo's paid <em>Barcode / Mã vạch</em> app — you do not need it.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_smart_barcode"
+        name="Barcode Scan"
+        parent="smart_inventory.menu_smart_operations"
+        action="action_smart_barcode_receipts"
+        sequence="15"
+        groups="stock.group_stock_user"
+    />
+
+</odoo>
