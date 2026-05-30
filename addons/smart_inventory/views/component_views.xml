@@ -137,6 +137,12 @@
                             <field name="code"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="standard_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="product_id" readonly="1" optional="show"/>
+                            <button name="action_ensure_purchase_product"
+                                    type="object"
+                                    string="Link PO Product"
+                                    class="btn-link"
+                                    invisible="product_id"/>
                             <field name="use_unit_tracking"/>
                             <field name="uom"/>
                             <field name="active"/>

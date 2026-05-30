@@ -276,6 +276,21 @@ Module **không** tạo app riêng; bổ sung menu dưới **Operations → Proc
 | **Vendors** | Nhà cung cấp |
 | **Import NVLSX** | Import Excel NVLSX (wizard) |
 
+### 4.1.1. Đơn mua linh kiện (Purchase Orders)
+
+Trên form **Purchase Orders** (`/odoo/purchase-orders/new`), tab dòng đơn có cột **Component** (Linh kiện):
+
+1. Chọn **Component** (ví dụ Water Sensor) — hệ thống tự gắn **sản phẩm mua hàng** phụ (không tăng tồn `stock`).
+2. Điền số lượng, đơn giá → **Confirm** PO như bình thường.
+3. **Nhận linh kiện:** không dùng phiếu IN Odoo cho dòng linh kiện. Tạo **Inbound Receipts** → chọn **Đơn mua** → tab **Components** tự load từ PO → **Confirm Receipt** (tăng tồn `smart.component`).
+
+| Loại dòng PO | Sau Confirm PO | Nhập tồn |
+|--------------|----------------|----------|
+| Sản phẩm (không có Component) | Phiếu IN Odoo | Stock Receipts hoặc Inbound tab Products |
+| Có cột **Component** | Không sinh stock move | Inbound Receipts tab **Components** |
+
+Lần đầu: trên form linh kiện có thể bấm **Link PO Product** nếu chưa có sản phẩm mua hàng liên kết.
+
 ### 4.2. Nhóm quyền (Settings → Users → Groups)
 
 | Nhóm | Quyền chính |
@@ -334,7 +349,7 @@ Draft → Submitted → Dept. Approved → [Director Approved]* → Approved →
 3. Hệ thống tạo `purchase.order` và chuyển trạng thái **PO Created**
 4. Nhận hàng — **một trong hai cách:**
    - **A)** PO tạo phiếu IN Odoo → **Stock Receipts (Odoo)** → Validate (chỉ sản phẩm trên PO)
-   - **B)** Tạo **Inbound Receipts** thủ công: tab Products (sản phẩm từ PO) + tab Components (linh kiện kèm theo) → **Confirm Receipt**
+   - **B)** **Inbound Receipts** → chọn PO: tab Products (sản phẩm) + tab Components (dòng PO có cột Component) → **Confirm Receipt**
 
 ### 5.5. Đề xuất thiết bị
 

@@ -77,6 +77,12 @@ class SmartComponent(models.Model):
         currency_field="currency_id",
         help="Unit cost multiplied by on-hand quantity.",
     )
+    product_id = fields.Many2one(
+        "product.product",
+        string="Purchase Product",
+        copy=False,
+        help="Linked Odoo product for purchase orders (stock is tracked as a component, not on hand).",
+    )
     qty_on_hand_stock = fields.Float(
         string="On Hand",
         compute="_compute_stock_overview",
@@ -118,6 +124,44 @@ class SmartComponent(models.Model):
         if self.use_unit_tracking:
             return float(self.unit_in_stock_count)
         return self.qty_on_hand
+
+    def _ensure_purchase_product(self):
+        """Return a purchase_ok product for this component (create if missing)."""
+        self.ensure_one()
+        Product = self.env["product.product"].sudo()
+        if self.product_id:
+            if not self.product_id.smart_component_id:
+                self.product_id.sudo().write({"smart_component_id": self.id})
+            return self.product_id
+        existing = Product.search([("smart_component_id", "=", self.id)], limit=1)
+        if existing:
+            self.product_id = existing
+            return existing
+
+        uom = self.env.ref("uom.product_uom_unit")
+        warehouse = self.warehouse_id or self.env["res.users"]._get_smart_inventory_warehouse()
+        vals = {
+            "name": self.name,
+            "default_code": self.code or False,
+            "type": "consu",
+            "is_storable": False,
+            "purchase_ok": True,
+            "sale_ok": False,
+            "uom_id": uom.id,
+            "uom_po_id": uom.id,
+            "standard_price": self.standard_price,
+            "smart_component_id": self.id,
+        }
+        if warehouse:
+            vals["company_id"] = warehouse.company_id.id
+            vals["smart_warehouse_id"] = warehouse.id
+        product = Product.create(vals)
+        self.product_id = product
+        return product
+
+    def action_ensure_purchase_product(self):
+        self._ensure_purchase_product()
+        return True
 
     @api.depends("warehouse_id", "warehouse_id.company_id", "warehouse_id.company_id.currency_id")
     def _compute_currency_id(self):

@@ -1,6 +1,6 @@
 {
     "name": "Smart Inventory",
-    "version": "18.0.9.2.5",
+    "version": "18.0.9.2.7",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Smart warehouse, component categories and stock tracking",
@@ -19,6 +19,7 @@
         "views/component_unit_views.xml",
         "views/component_views.xml",
         "views/smart_component_receipt_views.xml",
+        "views/purchase_order_views.xml",
         "views/smart_inbound_receipt_views.xml",
         "report/smart_inbound_receipt_report.xml",
         "views/overview_views.xml",

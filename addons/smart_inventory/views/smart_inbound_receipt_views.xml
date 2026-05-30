@@ -91,7 +91,7 @@
                                     <field name="product_default_code" optional="show"/>
                                     <field name="name" optional="show"/>
                                     <field name="quantity" string="Demand"/>
-                                    <field name="product_uom_id" string="Unit" groups="uom.group_uom"/>
+                                    <field name="product_uom_id" string="Unit" optional="hide" force_save="1"/>
                                 </list>
                             </field>
                         </page>

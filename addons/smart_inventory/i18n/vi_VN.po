@@ -1201,3 +1201,28 @@ msgstr "Số lượng trên phiếu nhập nháp chưa xác nhận."
 #: model:ir.model.fields,help:smart_inventory.field_smart_component__qty_outgoing
 msgid "Quantity reserved on product component lines not yet picked."
 msgstr "Số lượng đã gắn trên sản phẩm nhưng chưa tiêu hao linh kiện."
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_purchase_order_line__smart_component_id
+msgid "Component"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_purchase_order_line__smart_component_id
+msgid "Select a Smart Inventory component to purchase. Stock is received via Inbound Receipts."
+msgstr "Chọn linh kiện Smart Inventory để mua. Nhập kho qua phiếu Inbound Receipts."
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__product_id
+msgid "Purchase Product"
+msgstr "Sản phẩm mua hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_component_id
+msgid "Linked Component"
+msgstr "Linh kiện liên kết"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Link PO Product"
+msgstr "Gắn SP mua hàng"

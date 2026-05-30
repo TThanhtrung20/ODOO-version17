@@ -156,22 +156,40 @@ class SmartInboundReceipt(models.Model):
         if po.picking_type_id:
             self.picking_type_id = po.picking_type_id
         self._apply_picking_type_locations()
-        line_commands = []
-        for pol in po.order_line.filtered(lambda l: l.product_id and l.product_qty):
-            line_commands.append(
-                (
-                    0,
-                    0,
-                    {
-                        "product_id": pol.product_id.id,
-                        "name": pol.name or pol.product_id.display_name,
-                        "quantity": pol.product_qty,
-                        "product_uom_id": pol.product_uom.id,
-                    },
+        product_commands = []
+        component_commands = []
+        for pol in po.order_line.filtered(lambda l: l.product_qty):
+            if pol.smart_component_id:
+                component_commands.append(
+                    (
+                        0,
+                        0,
+                        {
+                            "component_id": pol.smart_component_id.id,
+                            "quantity": pol.product_qty,
+                            "note": pol.name or pol.smart_component_id.name,
+                        },
+                    )
                 )
-            )
-        if line_commands:
-            self.line_ids = [(5, 0, 0)] + line_commands
+            elif pol.product_id and pol.product_id.is_storable:
+                product_commands.append(
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": pol.product_id.id,
+                            "name": pol.name or pol.product_id.display_name,
+                            "quantity": pol.product_qty,
+                            "product_uom_id": (
+                                pol.product_uom.id or pol.product_id.uom_id.id
+                            ),
+                        },
+                    )
+                )
+        if product_commands:
+            self.line_ids = [(5, 0, 0)] + product_commands
+        if component_commands:
+            self.component_line_ids = [(5, 0, 0)] + component_commands
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -193,6 +211,10 @@ class SmartInboundReceipt(models.Model):
         self.ensure_one()
         if self.state != "draft":
             raise UserError(_("Only draft receipts can be confirmed."))
+        empty_lines = self.line_ids.filtered(lambda line: not line.product_id)
+        if empty_lines:
+            empty_lines.unlink()
+        self.line_ids._set_product_uom_from_product()
         if not self.line_ids and not self.component_line_ids:
             raise UserError(_("Add at least one product line or component line."))
 
@@ -224,7 +246,12 @@ class SmartInboundReceipt(models.Model):
             picking_vals["purchase_id"] = self.purchase_order_id.id
         picking = self.env["stock.picking"].create(picking_vals)
         Move = self.env["stock.move"]
-        for line in self.line_ids:
+        for line in self.line_ids.filtered("product_id"):
+            if not line.product_uom_id:
+                raise UserError(
+                    _("Set a unit of measure for product line: %s")
+                    % (line.name or line.product_id.display_name)
+                )
             Move.create(
                 {
                     "name": line.name or line.product_id.display_name,
@@ -347,6 +374,31 @@ class SmartInboundReceiptLine(models.Model):
         required=True,
     )
     quantity = fields.Float(string="Quantity", default=1.0, required=True)
+
+    def _set_product_uom_from_product(self):
+        for line in self.filtered("product_id"):
+            if not line.product_uom_id:
+                line.product_uom_id = line.product_id.uom_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Product = self.env["product.product"]
+        prepared = []
+        for vals in vals_list:
+            vals = dict(vals)
+            if vals.get("product_id") and not vals.get("product_uom_id"):
+                product = Product.browse(vals["product_id"])
+                vals["product_uom_id"] = product.uom_id.id
+            prepared.append(vals)
+        lines = super().create(prepared)
+        lines._set_product_uom_from_product()
+        return lines
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("product_id"):
+            self._set_product_uom_from_product()
+        return res
 
     @api.onchange("product_id")
     def _onchange_product_id(self):

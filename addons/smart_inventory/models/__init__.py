@@ -6,6 +6,7 @@ from . import smart_component_category
 from . import smart_component_unit
 from . import smart_component
 from . import smart_component_receipt
+from . import purchase_order_line
 from . import smart_inbound_receipt
 from . import smart_component_usage
 from . import smart_product_component_line
