@@ -165,15 +165,27 @@ class ProductTemplate(models.Model):
         for product in self:
             product.smart_qty_available = product._get_smart_qty_available()
 
+    def _smart_is_stock_tracked(self):
+        self.ensure_one()
+        return (
+            self.smart_is_critical
+            or self.smart_min_qty > 0
+            or self.smart_max_qty > 0
+        )
+
     @api.depends(
         "smart_warehouse_id",
         "smart_min_qty",
         "smart_max_qty",
+        "smart_is_critical",
         "qty_available",
         "product_variant_ids.qty_available",
     )
     def _compute_smart_stock_status(self):
         for product in self:
+            if not product._smart_is_stock_tracked():
+                product.smart_stock_status = "ok"
+                continue
             qty = product._get_smart_qty_available()
             if qty <= 0:
                 product.smart_stock_status = "out"

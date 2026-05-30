@@ -1,4 +1,6 @@
 from . import smart_warehouse_mixin
+from . import stock_picking
+from . import stock_picking_type
 from . import res_users
 from . import smart_component_category
 from . import smart_component_unit

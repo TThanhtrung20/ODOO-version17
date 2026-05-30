@@ -1,6 +1,6 @@
 {
     "name": "Smart Inventory",
-    "version": "18.0.9.0.1",
+    "version": "18.0.9.1.4",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Smart warehouse, component categories and stock tracking",
@@ -21,6 +21,14 @@
         "views/res_users_views.xml",
         "views/menu_views.xml"
     ],
+    "assets": {
+        "web.assets_backend": [
+            "smart_inventory/static/src/overview/smart_inventory_overview.scss",
+            "smart_inventory/static/src/overview/smart_inventory_overview.xml",
+            "smart_inventory/static/src/overview/smart_inventory_overview.js",
+        ],
+    },
+    "post_init_hook": "post_init_hook",
     "installable": True,
     "application": True,
 }

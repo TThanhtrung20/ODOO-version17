@@ -60,9 +60,45 @@ class ProductProduct(models.Model):
         for product in self:
             product.smart_qty_available = product._get_smart_qty_available()
 
-    @api.depends("smart_warehouse_id", "smart_min_qty", "smart_max_qty", "qty_available")
+    @api.model
+    def _smart_stock_alert_base_domain(self):
+        """Products that have configured thresholds and can trigger alerts."""
+        return [
+            ("is_storable", "=", True),
+            "|",
+            ("smart_min_qty", ">", 0),
+            ("smart_is_critical", "=", True),
+        ]
+
+    @api.model
+    def count_smart_stock_alerts(self):
+        products = self.search(self._smart_stock_alert_base_domain())
+        return len(
+            products.filtered(
+                lambda p: p.smart_stock_status in ("low", "out", "over")
+            )
+        )
+
+    def _smart_is_stock_tracked(self):
+        self.ensure_one()
+        return (
+            self.smart_is_critical
+            or self.smart_min_qty > 0
+            or self.smart_max_qty > 0
+        )
+
+    @api.depends(
+        "smart_warehouse_id",
+        "smart_min_qty",
+        "smart_max_qty",
+        "smart_is_critical",
+        "qty_available",
+    )
     def _compute_smart_stock_status(self):
         for product in self:
+            if not product._smart_is_stock_tracked():
+                product.smart_stock_status = "ok"
+                continue
             qty = product._get_smart_qty_available()
             if qty <= 0:
                 product.smart_stock_status = "out"
