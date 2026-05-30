@@ -13,14 +13,14 @@ Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và 
 | **Nền tảng** | Odoo 18 Community |
 | **Triển khai** | Docker Compose (`postgres` + `odoo`) |
 | **URL mặc định** | http://localhost:8069 |
-| **Database demo** | `odoo_tutorial` |
+| **Database bắt buộc** | **`odoo_tutorial`** (đã cấu hình trong `config/odoo.conf`) |
 | **Addon tùy chỉnh** | `addons/smart_*` |
 
 ### 1.1. Các module addon
 
 | Module | Tên hiển thị | Vai trò |
 |--------|--------------|---------|
-| `smart_inventory` | **Kho thông minh** | Ứng dụng chính: kho, linh kiện, tồn, dashboard |
+| `smart_inventory` | **Kho thông minh** | Kho, linh kiện, **phiếu nhập tổng hợp**, dashboard, i18n `vi_VN` |
 | `smart_procurement` | Smart Procurement | Menu mua hàng + nhóm quyền phê duyệt |
 | `smart_purchase_request` | Smart Purchase Request | Đề xuất mua / thiết bị + workflow |
 | `smart_manufacturing` | Smart Manufacturing & Maintenance | Sản xuất + bảo trì (menu tích hợp) |
@@ -43,10 +43,22 @@ Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và 
 ```bash
 cd /path/to/odoo-tutorial
 docker compose up -d
+docker restart odoo   # sau khi đổi config/odoo.conf
 ```
 
 - Odoo: cổng **8069**
 - PostgreSQL: cổng **17083** (host) → 5432 (container)
+
+> **Quan trọng — database:** Addon Smart chỉ được cài trên **`odoo_tutorial`**. Database tên `odoo` (mặc định Postgres) **không** có `smart_inventory` → menu **Phiếu nhập tổng hợp** sẽ không xuất hiện. File `config/odoo.conf` đã đặt `db_name = odoo_tutorial` để tránh nhầm.
+
+**Kiểm tra module đã cập nhật (trong container):**
+
+```bash
+docker exec odoo-postgres psql -U odoo -d odoo_tutorial -tAc \
+  "SELECT name, state, latest_version FROM ir_module_module WHERE name='smart_inventory';"
+```
+
+Kết quả mong đợi: `smart_inventory|installed|18.0.9.2.0`
 
 ### 2.2. Cập nhật module sau khi sửa code
 
@@ -74,6 +86,29 @@ docker restart odoo
 | `docker-compose.yml` | Container, volume `./addons` → `/mnt/extra-addons` |
 | `config/odoo.conf` | DB, `addons_path` |
 
+### 2.5. Ngôn ngữ tiếng Việt
+
+1. **Settings → Languages** → cài / kích hoạt **Vietnamese**
+2. User: **Preferences → Language** → **Tiếng Việt**
+3. Upgrade module để nạp file `i18n/vi_VN.po`:
+
+```bash
+docker exec odoo odoo -u smart_inventory,smart_barcode,smart_purchase_request,smart_procurement,smart_manufacturing -d odoo_tutorial --stop-after-init
+docker restart odoo
+```
+
+4. **Ctrl+Shift+R** trên trình duyệt
+
+| Module | File dịch |
+|--------|-----------|
+| smart_inventory | `addons/smart_inventory/i18n/vi_VN.po` |
+| smart_barcode | `addons/smart_barcode/i18n/vi_VN.po` |
+| smart_purchase_request | `addons/smart_purchase_request/i18n/vi_VN.po` |
+| smart_procurement | `addons/smart_procurement/i18n/vi_VN.po` |
+| smart_manufacturing | `addons/smart_manufacturing/i18n/vi_VN.po` |
+
+Dashboard Overview dùng chuỗi tiếng Anh trong code + `_t()` trên JS; sau upgrade và chọn `vi_VN` sẽ hiển thị tiếng Việt thống nhất.
+
 ---
 
 ## 3. Ứng dụng Kho thông minh (Smart Inventory)
@@ -98,19 +133,51 @@ Dashboard tùy chỉnh (client action), gồm:
 
 | Menu | Mô tả |
 |------|--------|
-| **Receipts** | Phiếu nhập kho |
+| **Inbound Receipts** | **Phiếu nhập tổng hợp** (sản phẩm + linh kiện, một lần xác nhận) |
+| **Stock Receipts (Odoo)** | Phiếu nhập stock chuẩn (từ PO / thủ công, chỉ sản phẩm) |
 | **Deliveries** | Lệnh giao hàng |
 | **Internal** | Chuyển kho nội bộ |
-| **Component Receipts** | **Nhập linh kiện** (tồn `smart.component`, không qua phiếu nhập sản phẩm) |
+| **Component Receipts** | Nhập linh kiện lẻ (khi không dùng phiếu tổng hợp) |
 
-**Phân biệt nhập hàng:**
+#### Phiếu nhập tổng hợp (`smart.inbound.receipt`) — **khuyến nghị**
 
-| Loại | Menu / thao tác | Tăng tồn |
-|------|------------------|----------|
-| **Sản phẩm Odoo** | Operations → **Receipts** (PO, quét mã sản phẩm) | `stock.quant` / sản phẩm |
-| **Linh kiện Smart** | Operations → Components → **Component Receipts**, hoặc nút **Receive** trên form linh kiện | `smart.component` (số lượng hoặc mã đơn vị) |
+1. **Operations → Transfers → Inbound Receipts** → **New**
+2. Điền như phiếu Receipts: **Nhập từ**, **Tham chiếu NCC**, **Chứng từ gốc**, **Đơn mua** (chọn PO → tự load dòng sản phẩm), **Loại thao tác**, **Kho**, **Vị trí**, ngày, người phụ trách
+3. Tab **Products**: thêm sản phẩm Odoo (BOM-xxx, hàng lưu kho) + số lượng
+4. Tab **Components**: thêm linh kiện Smart:
+   - **Tồn theo số lượng** (vd. Bát Z NLMT): cột **Qty (bulk)** — nhập `1`, `10`, …
+   - **Theo mã seri** (vd. Water Sensor): cột **Mã seri** — mỗi dòng một mã (`SN-001`, …); **Qty** tự đếm, không gõ tay. Tắt theo mã seri: form linh kiện → bỏ tick **Theo dõi theo mã đơn vị**
+5. **Confirm Receipt** → hệ thống tự:
+   - Tạo & validate phiếu `stock.picking` (nếu có dòng sản phẩm)
+   - Tạo & xác nhận phiếu nhập linh kiện (nếu có dòng linh kiện)
+6. Mở stat button **Stock Receipt** / **Components** để xem chứng từ con
+7. **In** — nút **Print** trên form (hoặc menu **In** / **Print** trên action) → PDF phiếu nhập tổng hợp (sản phẩm + linh kiện + chữ ký)
 
-Màn hình trống phiếu nhập sản phẩm hiển thị hướng dẫn tiếng Việt (không còn link cài Barcode trả phí của Odoo).
+| Loại dòng | Sau Confirm Receipt |
+|-----------|---------------------|
+| Sản phẩm | Tồn `stock` tăng (phiếu IN liên kết) |
+| Linh kiện | Tồn `smart.component` tăng (phiếu CPR liên kết) |
+
+Màn hình **Stock Receipts (Odoo)** vẫn dùng khi chỉ nhập từ PO thuần Odoo hoặc quét mã trên phiếu IN có sẵn.
+
+**Phân biệt nhanh:**
+
+| Câu hỏi | Trả lời |
+|---------|---------|
+| Nhập thép `BOM-xxx` + linh kiện Smart một lần? | **Inbound Receipts** → tab Products + Components → Confirm |
+| Chỉ nhập từ PO Odoo / quét mã? | **Stock Receipts (Odoo)** |
+| Chỉ nhập linh kiện, không có sản phẩm? | **Component Receipts** hoặc tab Components trên phiếu tổng hợp |
+| Linh kiện có trong dropdown Sản phẩm trên phiếu IN? | **Không** — linh kiện không phải `product.product` |
+
+**Model & chứng từ sinh ra:**
+
+| Model | Mã / vai trò |
+|-------|----------------|
+| `smart.inbound.receipt` | Phiếu tổng hợp `INB/YYYY/xxxxx` |
+| `stock.picking` | Phiếu IN Odoo (tự sinh khi có dòng sản phẩm) |
+| `smart.component.receipt` | Phiếu nhập linh kiện `CPR/…` (tự sinh khi có dòng linh kiện) |
+
+**Lưu ý:** **Confirm Receipt** trên phiếu tổng hợp sẽ **validate luôn** phiếu stock (không để nháp). Cần kiểm tra số lượng trước khi xác nhận.
 
 #### Điều chỉnh (Adjustments)
 
@@ -127,15 +194,21 @@ Xem mục [4. Smart Procurement](#4-smart-procurement--đề-xuất-mua-hàng).
 |------|--------|
 | **Component Categories** | Danh mục linh kiện (cây phân cấp) |
 | **Component Usage** | Lịch sử sử dụng linh kiện |
-| **Component Stock** | Tồn linh kiện (kanban + list) |
+| **Component Stock** | Tồn linh kiện: Chi phí ĐV, Tổng GT, Hiện có, Có thể SD, Nhập, Xuất (như sản phẩm) |
 | **Component Units** | Mã đơn vị từng chi tiết (serial/unit code) |
 
-**Mô hình linh kiện:**
+**Mô hình dữ liệu:**
 
-- `smart.component` — Master linh kiện (tên, mã, danh mục, kho)
-- `smart.component.unit` — Từng đơn vị vật lý (mã riêng, trạng thái tồn / đang dùng)
-- `smart.component.usage` — Ghi nhận tiêu hao gắn sản phẩm / biến thể
-- `smart.product.component.line` — BOM linh kiện trên sản phẩm
+| Model | Vai trò |
+|-------|---------|
+| `smart.inbound.receipt` | Phiếu nhập tổng hợp (SP + linh kiện) |
+| `smart.inbound.receipt.line` | Dòng sản phẩm trên phiếu tổng hợp |
+| `smart.inbound.receipt.component.line` | Dòng linh kiện trên phiếu tổng hợp |
+| `smart.component` | Master linh kiện (tên, mã, danh mục, kho, tồn) |
+| `smart.component.unit` | Mã đơn vị / serial từng chi tiết |
+| `smart.component.receipt` | Nhập tồn linh kiện (đơn lẻ hoặc sinh từ phiếu tổng hợp) |
+| `smart.component.usage` | Tiêu hao / lắp linh kiện lên sản phẩm |
+| `smart.product.component.line` | BOM linh kiện trên sản phẩm |
 
 #### Sản xuất & Bảo trì
 
@@ -203,6 +276,21 @@ Module **không** tạo app riêng; bổ sung menu dưới **Operations → Proc
 | **Vendors** | Nhà cung cấp |
 | **Import NVLSX** | Import Excel NVLSX (wizard) |
 
+### 4.1.1. Đơn mua linh kiện (Purchase Orders)
+
+Trên form **Purchase Orders** (`/odoo/purchase-orders/new`), tab dòng đơn có cột **Component** (Linh kiện):
+
+1. Chọn **Component** (ví dụ Water Sensor) — hệ thống tự gắn **sản phẩm mua hàng** phụ (không tăng tồn `stock`).
+2. Điền số lượng, đơn giá → **Confirm** PO như bình thường.
+3. **Nhận linh kiện:** không dùng phiếu IN Odoo cho dòng linh kiện. Tạo **Inbound Receipts** → chọn **Đơn mua** → tab **Components** tự load từ PO → **Confirm Receipt** (tăng tồn `smart.component`).
+
+| Loại dòng PO | Sau Confirm PO | Nhập tồn |
+|--------------|----------------|----------|
+| Sản phẩm (không có Component) | Phiếu IN Odoo | Stock Receipts hoặc Inbound tab Products |
+| Có cột **Component** | Không sinh stock move | Inbound Receipts tab **Components** |
+
+Lần đầu: trên form linh kiện có thể bấm **Link PO Product** nếu chưa có sản phẩm mua hàng liên kết.
+
 ### 4.2. Nhóm quyền (Settings → Users → Groups)
 
 | Nhóm | Quyền chính |
@@ -259,7 +347,9 @@ Draft → Submitted → Dept. Approved → [Director Approved]* → Approved →
 1. Mở đề xuất trạng thái **Approved**
 2. **Create Purchase Order**
 3. Hệ thống tạo `purchase.order` và chuyển trạng thái **PO Created**
-4. Xác nhận PO trên Odoo chuẩn → nhận hàng → phiếu nhập kho
+4. Nhận hàng — **một trong hai cách:**
+   - **A)** PO tạo phiếu IN Odoo → **Stock Receipts (Odoo)** → Validate (chỉ sản phẩm trên PO)
+   - **B)** **Inbound Receipts** → chọn PO: tab Products (sản phẩm) + tab Components (dòng PO có cột Component) → **Confirm Receipt**
 
 ### 5.5. Đề xuất thiết bị
 
@@ -316,16 +406,19 @@ Quét mã vạch **miễn phí** trên Community (không cần app Barcode trả
 
 ### 7.1. Cách dùng
 
-1. **Operations → Barcode Scan** — danh sách phiếu nhập đang mở
-2. Tạo hoặc mở **phiếu nhập**
-3. Trên form phiếu: **Scan Barcode**
-4. Quét bằng đầu đọc USB hoặc gõ mã → **Add**
-5. Lặp cho đến khi đủ dòng → **Validate** phiếu nhập
+1. **Operations → Barcode Scan** — danh sách phiếu nhập đang mở  
+   **hoặc** mở phiếu IN sinh từ **Inbound Receipts** (stat **Stock Receipt**)
+2. Trên form phiếu IN: **Scan Barcode** (Quét mã vạch)
+3. Quét / gõ mã sản phẩm → **Add**
+4. **Validate** phiếu IN (nếu tạo thủ công từ Stock Receipts)
+
+> Phiếu **Inbound Receipts** khi **Confirm Receipt** đã validate IN tự động — không cần quét thêm trừ khi bổ sung dòng sau đó trên IN.
 
 ### 7.2. Lưu ý
 
-- Chỉ hỗ trợ quy trình quét trên **phiếu kho** (`stock.picking`), không phải app Barcode enterprise.
-- Bỏ qua gợi ý Odoo “Cài đặt ứng dụng mã vạch” trên màn hình trống — Smart Barcode đã thay thế cho nhu cầu cơ bản.
+- Quét được **sản phẩm Odoo** (`barcode` / `default_code` trên `product.product`).
+- **Linh kiện** (`smart.component.unit`): quét trả thông báo — tồn linh kiện quản lý riêng; nhập qua **Inbound Receipts** (tab Components) hoặc **Component Receipts**.
+- Không cần app Barcode trả phí của Odoo.
 
 ---
 
@@ -333,20 +426,30 @@ Quét mã vạch **miễn phí** trên Community (không cần app Barcode trả
 
 ### 8.1. Nhập kho từ mua hàng (UC-KHO-01)
 
+**Luồng qua PO (sản phẩm):**
+
 ```
-Đề xuất mua → Duyệt → Tạo PO → Xác nhận PO → Phiếu nhập → Validate → Tăng tồn
+Đề xuất mua → Duyệt → PO → Xác nhận PO → Stock Receipt (IN) → Validate → Tồn sản phẩm ↑
 ```
 
-### 8.2. Cảnh báo & bổ sung tồn
+**Luồng tổng hợp (sản phẩm + linh kiện — khuyến nghị):**
+
+```
+Đề xuất mua → Duyệt → PO (tuỳ chọn) → Inbound Receipt (Products + Components) → Confirm Receipt
+    → stock.picking (done) + smart.component.receipt (done)
+```
+
+### 8.2. Nhập linh kiện & gắn sản phẩm
+
+```
+Tạo Component → (tuỳ chọn) Track by Unit Code → Inbound Receipt / Component Receipt → tồn linh kiện ↑
+→ Cấu hình BOM trên sản phẩm → Pick / Usage khi lắp → tồn linh kiện ↓
+```
+
+### 8.3. Cảnh báo & bổ sung tồn
 
 ```
 Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenishment hoặc tạo đề xuất mua
-```
-
-### 8.3. Linh kiện theo mã đơn vị
-
-```
-Tạo Component → bật Track by Unit Code → sinh Unit codes → gắn vào sản phẩm → ghi Usage khi lắp/tiêu hao
 ```
 
 ### 8.4. Thiết bị từ đề xuất (UC-EQP)
@@ -368,6 +471,11 @@ Tạo Component → bật Track by Unit Code → sinh Unit codes → gắn vào 
 | Overview KPI = 0 | Không có phiếu Ready/Waiting | Bình thường nếu kho trống; tạo PO/nhập để có dữ liệu |
 | Import NVLSX lỗi | Thiếu `openpyxl` | `pip install openpyxl` trong container |
 | Menu Purchase không thấy | Thiếu quyền Purchase | Gán nhóm **Purchase User** / **Purchasing** |
+| Giao diện lúc Anh lúc Việt | Chưa upgrade / chưa chọn `vi_VN` | Mục [2.5](#25-ngôn-ngữ-tiếng-việt); upgrade + hard refresh |
+| Không thấy **Inbound Receipts** | Sai database (`odoo` thay vì `odoo_tutorial`) hoặc chưa upgrade | Đăng nhập **`odoo_tutorial`**; `docker restart odoo`; mục [2.1](#21-khởi-động) |
+| Plugin / menu như bản cũ | Đang mở DB `odoo` hoặc cache trình duyệt | `db_name = odoo_tutorial` trong `odoo.conf` + Ctrl+Shift+R |
+| Confirm Receipt lỗi validate | Thiếu tồn / quyền / serial | Kiểm tra log Odoo; đảm bảo user **Stock User** |
+| Linh kiện không có trên phiếu IN | Đúng thiết kế | Dùng tab **Components** trên **Inbound Receipts** |
 
 ---
 
@@ -375,15 +483,20 @@ Tạo Component → bật Track by Unit Code → sinh Unit codes → gắn vào 
 
 ```
 addons/
-├── smart_inventory/          # App chính + dashboard + linh kiện
+├── smart_inventory/
 │   ├── models/
-│   ├── views/
-│   ├── static/src/overview/  # Dashboard OWL
+│   │   ├── smart_inbound_receipt.py   # Phiếu nhập tổng hợp
+│   │   ├── smart_component_receipt.py  # Nhập linh kiện lẻ
+│   │   ├── smart_component.py
+│   │   └── stock_picking.py            # Liên kết IN ↔ phiếu tổng hợp
+│   ├── views/smart_inbound_receipt_views.xml
+│   ├── data/inbound_receipt_sequence.xml
+│   ├── static/src/overview/            # Dashboard OWL
 │   └── i18n/vi_VN.po
-├── smart_procurement/        # Menu PO + security groups
-├── smart_purchase_request/   # Đề xuất mua + NVLSX import
-├── smart_manufacturing/      # Menu MRP + Maintenance
-├── smart_barcode/            # Wizard quét mã + i18n/vi_VN.po
+├── smart_procurement/        # Menu PO + security + i18n
+├── smart_purchase_request/   # Đề xuất mua + NVLSX + i18n
+├── smart_manufacturing/      # Menu MRP + Maintenance + i18n
+├── smart_barcode/            # Quét mã trên stock.picking + i18n
 └── hello_odoo/               # Demo
 ```
 
@@ -393,7 +506,7 @@ addons/
 
 | Module | Version |
 |--------|---------|
-| smart_inventory | 18.0.9.1.6 |
+| smart_inventory | 18.0.9.2.3 |
 | smart_procurement | 18.0.1.0.1 |
 | smart_purchase_request | 18.0.1.2.0 |
 | smart_manufacturing | 18.0.1.0.0 |

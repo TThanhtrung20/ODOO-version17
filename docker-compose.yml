@@ -28,6 +28,8 @@ services:
       HOST: postgres
       USER: odoo
       PASSWORD: odoo123
+      # Khớp với db_name trong config/odoo.conf
+      PGDATABASE: odoo_tutorial
 
 volumes:
   postgres_data:

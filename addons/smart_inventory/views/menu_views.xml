@@ -32,11 +32,20 @@
     />
 
     <menuitem
+        id="menu_smart_inbound_receipts"
+        name="Inbound Receipts"
+        parent="menu_smart_transfers"
+        action="action_smart_inbound_receipt"
+        sequence="18"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
         id="menu_smart_receipts"
-        name="Receipts"
+        name="Stock Receipts (Odoo)"
         parent="menu_smart_transfers"
         action="stock.method_action_picking_tree_incoming"
-        sequence="20"
+        sequence="25"
     />
 
     <menuitem

@@ -5,3 +5,6 @@ access_smart_component_line_user,smart.product.component.line.user,model_smart_p
 access_smart_component_usage_user,smart.component.usage.user,model_smart_component_usage,base.group_user,1,0,0,0
 access_smart_component_unit_user,smart.component.unit.user,model_smart_component_unit,base.group_user,1,1,1,1
 access_smart_component_receipt_user,smart.component.receipt.user,model_smart_component_receipt,stock.group_stock_user,1,1,1,1
+access_smart_inbound_receipt_user,smart.inbound.receipt.user,model_smart_inbound_receipt,stock.group_stock_user,1,1,1,1
+access_smart_inbound_receipt_line_user,smart.inbound.receipt.line.user,model_smart_inbound_receipt_line,stock.group_stock_user,1,1,1,1
+access_smart_inbound_receipt_component_line_user,smart.inbound.receipt.component.line.user,model_smart_inbound_receipt_component_line,stock.group_stock_user,1,1,1,1

@@ -52,6 +52,57 @@ class SmartComponent(models.Model):
     active = fields.Boolean(default=True)
     usage_ids = fields.One2many("smart.component.usage", "component_id", string="Usage History")
     usage_count = fields.Integer(compute="_compute_usage_count")
+    company_id = fields.Many2one(
+        "res.company",
+        related="warehouse_id.company_id",
+        store=True,
+        readonly=True,
+    )
+    currency_id = fields.Many2one(
+        "res.currency",
+        compute="_compute_currency_id",
+        store=True,
+        readonly=True,
+    )
+    standard_price = fields.Monetary(
+        string="Unit Cost",
+        currency_field="currency_id",
+        default=0.0,
+        help="Unit cost for this component (entered per component).",
+    )
+    inventory_value = fields.Monetary(
+        string="Total Value",
+        compute="_compute_inventory_value",
+        store=True,
+        currency_field="currency_id",
+        help="Unit cost multiplied by on-hand quantity.",
+    )
+    product_id = fields.Many2one(
+        "product.product",
+        string="Purchase Product",
+        copy=False,
+        help="Linked Odoo product for purchase orders (stock is tracked as a component, not on hand).",
+    )
+    qty_on_hand_stock = fields.Float(
+        string="On Hand",
+        compute="_compute_stock_overview",
+        help="Current quantity in stock (units or bulk quantity).",
+    )
+    qty_available = fields.Float(
+        string="Available",
+        compute="_compute_stock_overview",
+        help="On-hand quantity not reserved on product component picks.",
+    )
+    qty_incoming = fields.Float(
+        string="Incoming",
+        compute="_compute_stock_overview",
+        help="Quantity on draft inbound or component receipts not yet received.",
+    )
+    qty_outgoing = fields.Float(
+        string="Outgoing",
+        compute="_compute_stock_overview",
+        help="Quantity reserved on product component lines not yet picked.",
+    )
 
     _sql_constraints = [
         (
@@ -73,6 +124,120 @@ class SmartComponent(models.Model):
         if self.use_unit_tracking:
             return float(self.unit_in_stock_count)
         return self.qty_on_hand
+
+    def _ensure_purchase_product(self):
+        """Return a purchase_ok product for this component (create if missing)."""
+        self.ensure_one()
+        Product = self.env["product.product"].sudo()
+        if self.product_id:
+            if not self.product_id.smart_component_id:
+                self.product_id.sudo().write({"smart_component_id": self.id})
+            return self.product_id
+        existing = Product.search([("smart_component_id", "=", self.id)], limit=1)
+        if existing:
+            self.product_id = existing
+            return existing
+
+        uom = self.env.ref("uom.product_uom_unit")
+        warehouse = self.warehouse_id or self.env["res.users"]._get_smart_inventory_warehouse()
+        vals = {
+            "name": self.name,
+            "default_code": self.code or False,
+            "type": "consu",
+            "is_storable": False,
+            "purchase_ok": True,
+            "sale_ok": False,
+            "uom_id": uom.id,
+            "uom_po_id": uom.id,
+            "standard_price": self.standard_price,
+            "smart_component_id": self.id,
+        }
+        if warehouse:
+            vals["company_id"] = warehouse.company_id.id
+            vals["smart_warehouse_id"] = warehouse.id
+        product = Product.create(vals)
+        self.product_id = product
+        return product
+
+    def action_ensure_purchase_product(self):
+        self._ensure_purchase_product()
+        return True
+
+    @api.depends("warehouse_id", "warehouse_id.company_id", "warehouse_id.company_id.currency_id")
+    def _compute_currency_id(self):
+        for component in self:
+            currency = component.company_id.currency_id if component.company_id else False
+            component.currency_id = currency or self.env.company.currency_id
+
+    @api.depends(
+        "qty_on_hand",
+        "use_unit_tracking",
+        "unit_ids",
+        "unit_ids.state",
+        "standard_price",
+    )
+    def _compute_inventory_value(self):
+        for component in self:
+            component.inventory_value = component._available_qty() * component.standard_price
+
+    def _read_group_qty_by_component(self, model, domain, qty_field="quantity"):
+        """Return {component_id: summed qty} from a model using read_group."""
+        if not self.ids:
+            return {}
+        rows = self.env[model]._read_group(
+            domain=domain + [("component_id", "in", self.ids)],
+            groupby=["component_id"],
+            aggregates=[f"{qty_field}:sum"],
+        )
+        result = {}
+        for row in rows:
+            component = row["component_id"]
+            if component:
+                result[component.id] = row[qty_field]
+        return result
+
+    @api.depends(
+        "qty_on_hand",
+        "use_unit_tracking",
+        "unit_ids",
+        "unit_ids.state",
+        "standard_price",
+    )
+    def _compute_stock_overview(self):
+        if not self:
+            return
+        reserved = self._read_group_qty_by_component(
+            "smart.product.component.line",
+            [("is_consumed", "=", False)],
+        )
+        incoming_inbound = self._read_group_qty_by_component(
+            "smart.inbound.receipt.component.line",
+            [("receipt_id.state", "=", "draft")],
+        )
+        incoming_receipt = self._read_group_qty_by_component(
+            "smart.component.receipt",
+            [("state", "=", "draft")],
+        )
+        for component in self:
+            on_hand = component._available_qty()
+            outgoing = reserved.get(component.id, 0.0)
+            incoming = incoming_inbound.get(component.id, 0.0) + incoming_receipt.get(
+                component.id, 0.0
+            )
+            component.qty_on_hand_stock = on_hand
+            component.qty_available = max(0.0, on_hand - outgoing)
+            component.qty_incoming = incoming
+            component.qty_outgoing = outgoing
+
+    def _invalidate_stock_overview(self):
+        self.invalidate_recordset(
+            [
+                "qty_on_hand_stock",
+                "qty_available",
+                "qty_incoming",
+                "qty_outgoing",
+            ]
+        )
 
     @api.depends("unit_ids", "unit_ids.state")
     def _compute_unit_stats(self):
@@ -131,6 +296,8 @@ class SmartComponent(models.Model):
         for unit in units:
             unit._assign_to_product(product_tmpl, product, line)
 
+        self._invalidate_stock_overview()
+
         return self.env["smart.component.usage"].sudo().create(
             {
                 "component_id": self.id,
@@ -167,6 +334,7 @@ class SmartComponent(models.Model):
             packages_used = math.ceil(quantity / self.qty_per_package)
 
         self.qty_on_hand -= quantity
+        self._invalidate_stock_overview()
 
         return self.env["smart.component.usage"].sudo().create(
             {
@@ -188,6 +356,7 @@ class SmartComponent(models.Model):
     def restore_units(self, units, usage=None):
         self.ensure_one()
         units._return_to_stock()
+        self._invalidate_stock_overview()
         if usage:
             usage.sudo().unlink()
 
@@ -197,6 +366,7 @@ class SmartComponent(models.Model):
             self.restore_units(usage.unit_ids, usage=usage)
             return
         self.qty_on_hand += quantity
+        self._invalidate_stock_overview()
         if usage:
             usage.unlink()
 
@@ -230,12 +400,14 @@ class SmartComponent(models.Model):
                     for code in codes
                 ]
             )
+            self._invalidate_stock_overview()
             return units
 
         qty = quantity or 0.0
         if qty <= 0:
             raise UserError(_("Received quantity must be greater than zero."))
         self.qty_on_hand += qty
+        self._invalidate_stock_overview()
         return Unit
 
     def action_receive_stock(self):

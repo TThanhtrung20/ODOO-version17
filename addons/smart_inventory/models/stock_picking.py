@@ -1,10 +1,17 @@
 from markupsafe import Markup
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
 
 
 class StockPicking(models.Model):
     _inherit = "stock.picking"
+
+    smart_inbound_receipt_id = fields.Many2one(
+        "smart.inbound.receipt",
+        string="Unified Inbound Receipt",
+        copy=False,
+        index=True,
+    )
 
     @api.model
     def _smart_empty_list_help_markup(self, picking_type_code):

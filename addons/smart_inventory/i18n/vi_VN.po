@@ -1005,3 +1005,224 @@ msgstr "Mã đơn vị trùng trong danh sách: %s"
 #, python-format
 msgid "Component receipts cannot be cancelled once confirmed."
 msgstr "Phiếu nhập linh kiện đã xác nhận không thể hủy."
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_inbound_receipt
+msgid "Unified Inbound Receipt"
+msgstr "Phiếu nhập tổng hợp"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_inbound_receipt
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_inbound_receipts
+msgid "Inbound Receipts"
+msgstr "Phiếu nhập tổng hợp"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_receipts
+msgid "Stock Receipts (Odoo)"
+msgstr "Phiếu nhập stock (Odoo)"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Confirm Receipt"
+msgstr "Xác nhận nhập kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__partner_id
+msgid "Receive From"
+msgstr "Nhập từ"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__line_ids
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__component_line_ids
+msgid "Components"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model_terms:ir.actions.act_window,help:smart_inventory.action_smart_inbound_receipt
+msgid "Create a unified inbound receipt for products and components."
+msgstr "Tạo phiếu nhập gộp sản phẩm và linh kiện."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_inbound_receipt.py:0
+#, python-format
+msgid "Add at least one product line or component line."
+msgstr "Thêm ít nhất một dòng sản phẩm hoặc linh kiện."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_inbound_receipt.py:0
+#, python-format
+msgid "Only draft receipts can be confirmed."
+msgstr "Chỉ phiếu nháp mới được xác nhận."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_inbound_receipt.py:0
+#, python-format
+msgid "Confirmed inbound receipts cannot be reset to draft."
+msgstr "Phiếu nhập đã xác nhận không thể đặt lại nháp."
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt_component_line__unit_codes_text
+msgid "Unit serials"
+msgstr "Mã seri / đơn vị"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Bulk stock:"
+msgstr "Tồn theo số lượng:"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Unit-tracked"
+msgstr "Theo mã seri"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Serial codes"
+msgstr "Mã seri (mỗi dòng một mã)"
+
+#. module: smart_inventory
+#: model:ir.actions.report,name:smart_inventory.action_report_smart_inbound_receipt
+msgid "Inbound Receipt"
+msgstr "Phiếu nhập tổng hợp"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Print"
+msgstr "In"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__origin
+msgid "Source Document"
+msgstr "Chứng từ gốc"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__partner_ref
+msgid "Vendor Reference"
+msgstr "Tham chiếu NCC"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__purchase_order_id
+msgid "Purchase Order"
+msgstr "Đơn mua hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__location_id
+msgid "Source Location"
+msgstr "Địa điểm nguồn"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__location_dest_id
+msgid "Destination Location"
+msgstr "Địa điểm đích"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_inbound_receipt__user_id
+msgid "Responsible"
+msgstr "Người phụ trách"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Operations"
+msgstr "Hoạt động"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_inbound_receipt_form_view
+msgid "Demand"
+msgstr "Nhu cầu"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__standard_price
+msgid "Unit Cost"
+msgstr "Chi phí đơn vị"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__inventory_value
+msgid "Total Value"
+msgstr "Tổng giá trị"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_on_hand_stock
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_stock_list_view
+msgid "On Hand"
+msgstr "Hiện có"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_available
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_stock_list_view
+msgid "Available"
+msgstr "Có thể sử dụng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_incoming
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_stock_list_view
+msgid "Incoming"
+msgstr "Nhập hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__qty_outgoing
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_stock_list_view
+msgid "Outgoing"
+msgstr "Xuất hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__standard_price
+msgid "Unit cost for this component (entered per component)."
+msgstr "Chi phí đơn vị của từng linh kiện (nhập riêng cho mỗi mã)."
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__inventory_value
+msgid "Unit cost multiplied by on-hand quantity."
+msgstr "Chi phí đơn vị nhân với số lượng hiện có."
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__qty_on_hand_stock
+msgid "Current quantity in stock (units or bulk quantity)."
+msgstr "Số lượng hiện có trong kho (theo mã đơn vị hoặc số lượng lô)."
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__qty_available
+msgid "On-hand quantity not reserved on product component picks."
+msgstr "Tồn thực tế chưa bị giữ trên dòng linh kiện sản phẩm."
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__qty_incoming
+msgid "Quantity on draft inbound or component receipts not yet received."
+msgstr "Số lượng trên phiếu nhập nháp chưa xác nhận."
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_smart_component__qty_outgoing
+msgid "Quantity reserved on product component lines not yet picked."
+msgstr "Số lượng đã gắn trên sản phẩm nhưng chưa tiêu hao linh kiện."
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_purchase_order_line__smart_component_id
+msgid "Component"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.model.fields,help:smart_inventory.field_purchase_order_line__smart_component_id
+msgid "Select a Smart Inventory component to purchase. Stock is received via Inbound Receipts."
+msgstr "Chọn linh kiện Smart Inventory để mua. Nhập kho qua phiếu Inbound Receipts."
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__product_id
+msgid "Purchase Product"
+msgstr "Sản phẩm mua hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_product_product__smart_component_id
+msgid "Linked Component"
+msgstr "Linh kiện liên kết"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Link PO Product"
+msgstr "Gắn SP mua hàng"

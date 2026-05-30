@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_inbound_receipt_list_view" model="ir.ui.view">
+        <field name="name">smart.inbound.receipt.list</field>
+        <field name="model">smart.inbound.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Inbound Receipts" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="origin" optional="show"/>
+                <field name="purchase_order_id" optional="show"/>
+                <field name="scheduled_date"/>
+                <field name="partner_id"/>
+                <field name="warehouse_id"/>
+                <field name="picking_name" optional="show"/>
+                <field name="product_line_count" string="Products"/>
+                <field name="component_line_count" string="Components"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'draft'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_inbound_receipt_form_view" model="ir.ui.view">
+        <field name="name">smart.inbound.receipt.form</field>
+        <field name="model">smart.inbound.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Inbound Receipt">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Receipt"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Print"
+                            class="btn-secondary" invisible="state == 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="not picking_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Stock Receipt</span>
+                            </div>
+                        </button>
+                        <button name="action_view_component_receipts" type="object"
+                                class="oe_stat_button" icon="fa-puzzle-piece"
+                                invisible="state != 'done' or not component_line_count">
+                            <field name="component_line_count" widget="statinfo" string="Components"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Receipt">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="partner_ref" readonly="state != 'draft'"/>
+                            <field name="origin" readonly="state != 'draft'"
+                                   placeholder="PO00012, PR/2026/001, delivery note…"/>
+                            <field name="purchase_order_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="user_id" readonly="state != 'draft'"
+                                   widget="many2one_avatar_user"/>
+                        </group>
+                        <group string="Logistics">
+                            <field name="picking_type_id" readonly="state != 'draft'"/>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="scheduled_date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"
+                                   groups="stock.group_stock_multi_locations"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"
+                                   groups="stock.group_stock_multi_locations"/>
+                            <field name="date_done" invisible="state != 'done'"/>
+                            <field name="picking_name" readonly="1"
+                                   invisible="not picking_id"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="picking_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Operations" name="operations">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" string="Product Lines">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="product_default_code" optional="show"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="quantity" string="Demand"/>
+                                    <field name="product_uom_id" string="Unit" optional="hide" force_save="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Components" name="components">
+                            <div class="alert alert-info mb-2" role="alert" invisible="state != 'draft'">
+                                <strong>Bulk stock:</strong> enter <strong>Quantity</strong> (e.g. supplies by package).<br/>
+                                <strong>Unit-tracked</strong> (sensors, devices): enter each <strong>serial / unit code</strong> on its own line — quantity is counted automatically.
+                            </div>
+                            <field name="component_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="component_id"/>
+                                    <field name="use_unit_tracking" string="By serial" widget="boolean" optional="show"/>
+                                    <field name="quantity"
+                                           readonly="use_unit_tracking"
+                                           string="Qty (bulk)"/>
+                                    <field name="unit_code_count"
+                                           string="Units"
+                                           optional="show"
+                                           readonly="1"/>
+                                    <field name="unit_codes_text"
+                                           string="Serial codes"
+                                           invisible="not use_unit_tracking"
+                                           required="use_unit_tracking"
+                                           widget="text"
+                                           placeholder="SN-001&#10;SN-002&#10;SN-003"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" readonly="state != 'draft'" placeholder="Internal notes…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="smart_inbound_receipt_search_view" model="ir.ui.view">
+        <field name="name">smart.inbound.receipt.search</field>
+        <field name="model">smart.inbound.receipt</field>
+        <field name="arch" type="xml">
+            <search string="Inbound Receipts">
+                <field name="name"/>
+                <field name="origin"/>
+                <field name="partner_id"/>
+                <field name="purchase_order_id"/>
+                <field name="warehouse_id"/>
+                <field name="picking_name"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Vendor" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_inbound_receipt" model="ir.actions.act_window">
+        <field name="name">Inbound Receipts</field>
+        <field name="res_model">smart.inbound.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a unified inbound receipt for products and components.
+            </p>
+            <p>
+                Link a <strong>Purchase Order</strong> or fill <strong>Source Document</strong>
+                (Chứng từ gốc). Product lines can be loaded from the PO automatically.
+            </p>
+        </field>
+    </record>
+
+</odoo>

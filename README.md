@@ -19,10 +19,17 @@ Truy cập: http://localhost:8069
 
 ## Module addon
 
-- `smart_inventory` — Kho thông minh (app chính)
+- `smart_inventory` — Kho thông minh: **phiếu nhập tổng hợp** (sản phẩm + linh kiện), dashboard, i18n Việt
 - `smart_procurement` — Menu mua hàng + quyền
-- `smart_purchase_request` — Đề xuất mua / thiết bị
+- `smart_purchase_request` — Đề xuất mua / thiết bị + import NVLSX
 - `smart_manufacturing` — Sản xuất & bảo trì
-- `smart_barcode` — Quét mã vạch Community
+- `smart_barcode` — Quét mã trên phiếu nhập stock
+
+## Cập nhật sau khi sửa code
+
+```bash
+docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode -d odoo_tutorial --stop-after-init
+docker restart odoo
+```
 
 Chi tiết: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md)

@@ -4,6 +4,13 @@ from odoo import _, api, fields, models
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
+    smart_component_id = fields.Many2one(
+        "smart.component",
+        string="Linked Component",
+        ondelete="set null",
+        copy=False,
+        help="When set, purchase receipts update component stock instead of product on-hand.",
+    )
     smart_min_qty = fields.Float(string="Min Quantity", default=0)
     smart_max_qty = fields.Float(string="Max Quantity", default=0)
     smart_is_critical = fields.Boolean(string="Critical Item", default=False)
