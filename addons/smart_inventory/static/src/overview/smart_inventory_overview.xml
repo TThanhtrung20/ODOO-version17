@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="smart_inventory.Overview">
+        <div class="o_action o_smart_inventory_overview">
+            <div class="o_smart_overview_hero">
+                <div class="o_smart_overview_hero_content">
+                    <h1 class="o_smart_overview_title" t-esc="title"/>
+                    <p class="o_smart_overview_subtitle mb-0" t-esc="subtitle"/>
+                </div>
+            </div>
+
+            <div class="o_smart_overview_body container-fluid">
+                <t t-if="state.loading">
+                    <div class="o_smart_overview_loading text-center py-5">
+                        <i class="fa fa-spinner fa-spin fa-2x text-muted"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <section class="o_smart_overview_kpis row g-3 mb-4">
+                        <t t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key">
+                            <div class="col-6 col-lg">
+                                <button
+                                    type="button"
+                                    t-attf-class="o_smart_kpi_card o_smart_kpi_{{ kpi.tone }}"
+                                    t-on-click="() => this.onKpiClick(kpi)"
+                                >
+                                    <div class="o_smart_kpi_icon">
+                                        <i t-attf-class="fa {{ kpi.icon }}"/>
+                                    </div>
+                                    <div class="o_smart_kpi_body">
+                                        <div class="o_smart_kpi_value" t-esc="kpi.value"/>
+                                        <div class="o_smart_kpi_label" t-esc="kpi.label"/>
+                                    </div>
+                                </button>
+                            </div>
+                        </t>
+                    </section>
+
+                    <section class="o_smart_overview_quicklinks mb-4">
+                        <h2 class="o_smart_section_title" t-esc="sectionQuickLinks"/>
+                        <div class="d-flex flex-wrap gap-2">
+                            <t t-foreach="state.data.quick_links" t-as="link" t-key="link.action_xmlid">
+                                <button
+                                    type="button"
+                                    class="btn o_smart_quicklink"
+                                    t-on-click="() => this.onQuickLinkClick(link)"
+                                >
+                                    <i t-attf-class="fa {{ link.icon }} me-2"/>
+                                    <span t-esc="link.label"/>
+                                </button>
+                            </t>
+                        </div>
+                    </section>
+
+                    <t t-if="state.data.operations.length">
+                        <section class="o_smart_overview_operations">
+                            <h2 class="o_smart_section_title" t-esc="sectionOperations"/>
+                            <div class="row g-3">
+                                <t t-foreach="state.data.operations" t-as="op" t-key="op.id">
+                                    <div class="col-md-6 col-xl-4">
+                                        <div t-attf-class="o_smart_op_card o_smart_op_card_{{ op.code }}">
+                                            <div class="o_smart_op_header">
+                                                <span
+                                                    t-attf-class="o_smart_op_badge o_smart_op_badge_{{ op.code }}"
+                                                    t-esc="operationBadge(op)"
+                                                />
+                                                <div class="flex-grow-1 min-w-0">
+                                                    <div class="o_smart_op_name text-truncate" t-esc="op.name"/>
+                                                    <div
+                                                        t-if="op.warehouse"
+                                                        class="o_smart_op_warehouse text-truncate"
+                                                        t-esc="op.warehouse"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div class="o_smart_op_stats">
+                                                <div class="o_smart_op_stat">
+                                                    <span class="o_smart_op_stat_value" t-esc="op.ready"/>
+                                                    <span class="o_smart_op_stat_label" t-esc="operationLabel(op)"/>
+                                                </div>
+                                                <div class="o_smart_op_stat" t-if="op.waiting">
+                                                    <span class="o_smart_op_stat_value" t-esc="op.waiting"/>
+                                                    <span class="o_smart_op_stat_label" t-esc="labelWaiting"/>
+                                                </div>
+                                                <div class="o_smart_op_stat o_smart_op_stat_late" t-if="op.late">
+                                                    <span class="o_smart_op_stat_value" t-esc="op.late"/>
+                                                    <span class="o_smart_op_stat_label" t-esc="labelLate"/>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                class="btn btn-primary btn-sm o_smart_op_open"
+                                                t-on-click="() => this.onOperationClick(op.id)"
+                                            >
+                                                <t t-esc="labelOpen"/>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </section>
+                    </t>
+                    <t t-else="">
+                        <div class="o_smart_overview_empty text-center py-5 text-muted">
+                            <i class="fa fa-inbox fa-3x mb-3 d-block"/>
+                            <p t-esc="emptyOperationsMessage"/>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

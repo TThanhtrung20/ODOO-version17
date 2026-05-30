@@ -224,6 +224,7 @@
         <field name="view_mode">list,form</field>
         <field name="domain">[
             ('is_storable', '=', True),
+            '|', ('smart_min_qty', '>', 0), ('smart_is_critical', '=', True),
             ('smart_stock_status', 'in', ['low', 'out', 'over']),
         ]</field>
         <field name="context">{'search_default_smart_low_stock': 1}</field>

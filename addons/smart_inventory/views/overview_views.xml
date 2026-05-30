@@ -1,17 +1,20 @@
 <odoo>
 
-    <record id="action_smart_overview" model="ir.actions.act_window">
+    <record id="action_smart_overview" model="ir.actions.client">
         <field name="name">Warehouse Overview</field>
-        <field name="res_model">stock.picking.type</field>
-        <field name="view_mode">kanban,form</field>
-        <field name="view_id" ref="stock.stock_picking_type_kanban"/>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                No warehouse operation types yet
-            </p>
-            <p>
-                Overview of receipts, deliveries, internal transfers, and other warehouse operations.
-            </p>
+        <field name="tag">smart_inventory_overview</field>
+        <field name="target">main</field>
+        <field name="path">smart-inventory</field>
+    </record>
+
+    <record id="smart_stock_picking_type_kanban" model="ir.ui.view">
+        <field name="name">smart.stock.picking.type.kanban.overview</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.stock_picking_type_kanban"/>
+        <field name="arch" type="xml">
+            <kanban position="attributes">
+                <attribute name="class" add="o_smart_inventory_overview_kanban" separator=" "/>
+            </kanban>
         </field>
     </record>
 
