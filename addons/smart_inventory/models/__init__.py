@@ -1,4 +1,5 @@
 from . import smart_warehouse_mixin
+from . import ir_actions_act_window
 from . import stock_picking
 from . import stock_picking_type
 from . import res_users

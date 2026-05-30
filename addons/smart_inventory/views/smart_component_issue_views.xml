@@ -125,6 +125,8 @@
                 <field name="origin"/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="My Warehouse" name="my_warehouse"
+                        domain="[('matches_user_warehouse', '=', True)]"/>
                 <filter string="Assembly" name="assembly" domain="[('issue_type', '=', 'assembly')]"/>
                 <filter string="Production" name="production" domain="[('issue_type', '=', 'production')]"/>
                 <group expand="0" string="Group By">

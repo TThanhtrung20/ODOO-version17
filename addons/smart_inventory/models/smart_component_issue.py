@@ -4,6 +4,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class SmartComponentIssue(models.Model):
     _name = "smart.component.issue"
+    _inherit = ["smart.warehouse.mixin"]
     _description = "Component Issue"
     _order = "scheduled_date desc, id desc"
 

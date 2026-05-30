@@ -157,7 +157,17 @@ class StockPickingType(models.Model):
                 },
             ],
             "operations": operations,
+            "smart_warehouse": self._smart_inventory_overview_warehouse(),
         }
+
+    @api.model
+    def _smart_inventory_overview_warehouse(self):
+        warehouse = self.env.user.smart_default_warehouse_id
+        if not warehouse:
+            warehouse = self.env["res.users"]._get_smart_inventory_warehouse()
+        if not warehouse:
+            return {"id": False, "name": ""}
+        return {"id": warehouse.id, "name": warehouse.display_name}
 
     def _smart_inventory_count_pickings_by_type(self, picking_types, domain):
         counts = {picking_type.id: 0 for picking_type in picking_types}
