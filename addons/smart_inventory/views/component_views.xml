@@ -115,6 +115,15 @@
                                 <span class="o_stat_text">Receive</span>
                             </div>
                         </button>
+                        <button name="action_issue_stock"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-upload"
+                                groups="stock.group_stock_user">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Issue</span>
+                            </div>
+                        </button>
                         <button name="action_view_units"
                                 type="object"
                                 class="oe_stat_button"
@@ -275,6 +284,7 @@
                 <field name="component_id"/>
                 <field name="product_tmpl_id"/>
                 <field name="product_id"/>
+                <field name="issue_id" optional="show"/>
                 <field name="unit_codes_display"/>
                 <field name="quantity"/>
                 <field name="package_count"/>
@@ -294,6 +304,8 @@
                 <field name="product_tmpl_id"/>
                 <field name="component_id"/>
                 <field name="product_id"/>
+                <field name="issue_id"/>
+                <filter string="By Issue" name="group_issue" context="{'group_by': 'issue_id'}"/>
                 <filter string="By Component" name="group_component" context="{'group_by': 'component_id'}"/>
                 <filter string="By Product Template" name="group_template" context="{'group_by': 'product_tmpl_id'}"/>
                 <filter string="By Variant" name="group_variant" context="{'group_by': 'product_id'}"/>

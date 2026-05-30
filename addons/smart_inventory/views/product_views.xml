@@ -23,6 +23,13 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='%(product.product_variant_action)d']" position="before">
+                <button name="action_view_component_issues"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-upload"
+                        invisible="smart_component_issue_count == 0">
+                    <field name="smart_component_issue_count" widget="statinfo" string="Issues"/>
+                </button>
                 <button name="action_view_variants"
                         type="object"
                         class="oe_stat_button"
@@ -58,14 +65,22 @@
                 <page string="Components" name="smart_variants" invisible="not is_storable">
                     <field name="product_variant_count" invisible="1"/>
                     <field name="smart_component_usage_count" invisible="1"/>
+                    <field name="smart_planned_component_count" invisible="1"/>
+                    <field name="smart_component_issue_count" invisible="1"/>
 
                     <group string="Components" invisible="product_variant_count &gt; 1">
-                        <group invisible="smart_component_usage_count == 0">
+                        <group>
+                            <button name="action_create_component_issue"
+                                    type="object"
+                                    string="Create Component Issue"
+                                    class="btn-primary"
+                                    invisible="smart_planned_component_count == 0"
+                                    groups="stock.group_stock_user"/>
                             <button type="action"
                                     name="%(smart_inventory.action_smart_component_usage)d"
                                     string="View Component Usage"
                                     class="btn-secondary"
-                                    context="{'search_default_product_tmpl_id': id}"/>
+                                    invisible="smart_component_usage_count == 0"/>
                         </group>
                         <field name="smart_component_line_ids"
                                context="{'default_product_tmpl_id': id}">
@@ -78,7 +93,8 @@
                                 <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
                                 <field name="component_qty_on_hand" readonly="1"/>
                                 <field name="component_package_count" readonly="1"/>
-                                <field name="is_consumed" readonly="1"/>
+                                <field name="issue_line_id" optional="hide" readonly="1"/>
+                                <field name="is_consumed" readonly="1" string="Issued"/>
                             </list>
                         </field>
                     </group>
@@ -87,12 +103,18 @@
                         <p class="text-muted" colspan="2">
                             Select a variant for each component line. Configure attributes on the tab above to create variants.
                         </p>
-                        <group invisible="smart_component_usage_count == 0">
+                        <group>
+                            <button name="action_create_component_issue"
+                                    type="object"
+                                    string="Create Component Issue"
+                                    class="btn-primary"
+                                    invisible="smart_planned_component_count == 0"
+                                    groups="stock.group_stock_user"/>
                             <button type="action"
                                     name="%(smart_inventory.action_smart_component_usage)d"
                                     string="View Component Usage"
                                     class="btn-secondary"
-                                    context="{'search_default_product_tmpl_id': id}"/>
+                                    invisible="smart_component_usage_count == 0"/>
                             <button type="object"
                                     name="action_view_variants"
                                     string="Open All Variants"
@@ -115,7 +137,8 @@
                                 <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
                                 <field name="component_qty_on_hand" readonly="1"/>
                                 <field name="component_package_count" readonly="1"/>
-                                <field name="is_consumed" readonly="1"/>
+                                <field name="issue_line_id" optional="hide" readonly="1"/>
+                                <field name="is_consumed" readonly="1" string="Issued"/>
                             </list>
                         </field>
                     </group>
@@ -158,16 +181,29 @@
                 <page string="Components" name="smart_components_variant">
                     <field name="product_tmpl_id" invisible="1"/>
                     <field name="smart_component_usage_count" invisible="1"/>
+                    <field name="smart_planned_component_count" invisible="1"/>
+                    <field name="smart_component_issue_count" invisible="1"/>
                     <group>
                         <label for="product_tmpl_id" string="Product Template"/>
                         <field name="product_tmpl_id" readonly="1" nolabel="1"/>
                     </group>
-                    <group invisible="smart_component_usage_count == 0">
+                    <group>
+                        <button name="action_create_component_issue"
+                                type="object"
+                                string="Create Component Issue"
+                                class="btn-primary"
+                                invisible="smart_planned_component_count == 0"
+                                groups="stock.group_stock_user"/>
+                        <button name="action_view_component_issues"
+                                type="object"
+                                string="View Component Issues"
+                                class="btn-secondary"
+                                invisible="smart_component_issue_count == 0"/>
                         <button type="action"
                                 name="%(smart_inventory.action_smart_component_usage)d"
                                 string="View Component Usage"
                                 class="btn-secondary"
-                                context="{'search_default_product_id': id}"/>
+                                invisible="smart_component_usage_count == 0"/>
                     </group>
                     <field name="smart_component_line_ids" context="{'default_product_id': id, 'default_product_tmpl_id': product_tmpl_id}">
                         <list editable="bottom">
@@ -179,7 +215,8 @@
                             <field name="quantity" readonly="component_use_unit_tracking" optional="hide"/>
                             <field name="component_qty_on_hand" readonly="1"/>
                             <field name="component_package_count" readonly="1"/>
-                            <field name="is_consumed" readonly="1"/>
+                            <field name="issue_line_id" optional="hide" readonly="1"/>
+                            <field name="is_consumed" readonly="1" string="Issued"/>
                         </list>
                     </field>
                 </page>

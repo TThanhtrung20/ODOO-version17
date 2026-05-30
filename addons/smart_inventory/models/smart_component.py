@@ -208,7 +208,11 @@ class SmartComponent(models.Model):
             return
         reserved = self._read_group_qty_by_component(
             "smart.product.component.line",
-            [("is_consumed", "=", False)],
+            [("is_consumed", "=", False), ("issue_line_id", "=", False)],
+        )
+        reserved_issue = self._read_group_qty_by_component(
+            "smart.component.issue.line",
+            [("issue_id.state", "=", "draft")],
         )
         incoming_inbound = self._read_group_qty_by_component(
             "smart.inbound.receipt.component.line",
@@ -220,7 +224,7 @@ class SmartComponent(models.Model):
         )
         for component in self:
             on_hand = component._available_qty()
-            outgoing = reserved.get(component.id, 0.0)
+            outgoing = reserved.get(component.id, 0.0) + reserved_issue.get(component.id, 0.0)
             incoming = incoming_inbound.get(component.id, 0.0) + incoming_receipt.get(
                 component.id, 0.0
             )
@@ -283,7 +287,16 @@ class SmartComponent(models.Model):
             "context": {"default_component_id": self.id},
         }
 
-    def consume_units(self, units, product_tmpl=None, product=None, line=None):
+    def consume_units(
+        self,
+        units,
+        product_tmpl=None,
+        product=None,
+        line=None,
+        issue_id=None,
+        issue_line_id=None,
+        note=None,
+    ):
         self.ensure_one()
         units = units.filtered(lambda u: u.component_id == self)
         if not units:
@@ -298,19 +311,34 @@ class SmartComponent(models.Model):
 
         self._invalidate_stock_overview()
 
-        return self.env["smart.component.usage"].sudo().create(
-            {
-                "component_id": self.id,
-                "product_tmpl_id": product_tmpl.id if product_tmpl else False,
-                "product_id": product.id if product else False,
-                "quantity": len(units),
-                "unit_ids": [(6, 0, units.ids)],
-                "qty_on_hand_after": self._available_qty(),
-                "package_count_after": self.package_count,
-            }
-        )
+        usage_vals = {
+            "component_id": self.id,
+            "product_tmpl_id": product_tmpl.id if product_tmpl else False,
+            "product_id": product.id if product else False,
+            "quantity": len(units),
+            "unit_ids": [(6, 0, units.ids)],
+            "qty_on_hand_after": self._available_qty(),
+            "package_count_after": self.package_count,
+        }
+        if issue_id:
+            usage_vals["issue_id"] = issue_id
+        if issue_line_id:
+            usage_vals["issue_line_id"] = issue_line_id
+        if note:
+            usage_vals["note"] = note
+        return self.env["smart.component.usage"].sudo().create(usage_vals)
 
-    def consume(self, quantity, product_tmpl=None, product=None, unit_ids=None, line=None):
+    def consume(
+        self,
+        quantity,
+        product_tmpl=None,
+        product=None,
+        unit_ids=None,
+        line=None,
+        issue_id=None,
+        issue_line_id=None,
+        note=None,
+    ):
         self.ensure_one()
         if self.use_unit_tracking:
             if not unit_ids:
@@ -318,7 +346,15 @@ class SmartComponent(models.Model):
                     _("%(name)s uses unit tracking. Select specific unit codes when picking.")
                     % {"name": self.name}
                 )
-            return self.consume_units(unit_ids, product_tmpl=product_tmpl, product=product, line=line)
+            return self.consume_units(
+                unit_ids,
+                product_tmpl=product_tmpl,
+                product=product,
+                line=line,
+                issue_id=issue_id,
+                issue_line_id=issue_line_id,
+                note=note,
+            )
 
         if quantity <= 0:
             raise UserError(_("Component quantity must be greater than zero."))
@@ -336,17 +372,22 @@ class SmartComponent(models.Model):
         self.qty_on_hand -= quantity
         self._invalidate_stock_overview()
 
-        return self.env["smart.component.usage"].sudo().create(
-            {
-                "component_id": self.id,
-                "product_tmpl_id": product_tmpl.id if product_tmpl else False,
-                "product_id": product.id if product else False,
-                "quantity": quantity,
-                "package_count": packages_used,
-                "qty_on_hand_after": self._available_qty(),
-                "package_count_after": self.package_count,
-            }
-        )
+        usage_vals = {
+            "component_id": self.id,
+            "product_tmpl_id": product_tmpl.id if product_tmpl else False,
+            "product_id": product.id if product else False,
+            "quantity": quantity,
+            "package_count": packages_used,
+            "qty_on_hand_after": self._available_qty(),
+            "package_count_after": self.package_count,
+        }
+        if issue_id:
+            usage_vals["issue_id"] = issue_id
+        if issue_line_id:
+            usage_vals["issue_line_id"] = issue_line_id
+        if note:
+            usage_vals["note"] = note
+        return self.env["smart.component.usage"].sudo().create(usage_vals)
 
     @api.model
     def _smart_inventory_init_unit_tracking(self):
@@ -423,5 +464,30 @@ class SmartComponent(models.Model):
                 "default_component_id": self.id,
                 "default_warehouse_id": warehouse.id if warehouse else False,
                 "default_quantity": 1.0,
+            },
+        }
+
+    def action_issue_stock(self):
+        self.ensure_one()
+        warehouse = self.warehouse_id or self.env["res.users"]._get_smart_inventory_warehouse()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Issue Component"),
+            "res_model": "smart.component.issue",
+            "view_mode": "form",
+            "target": "current",
+            "context": {
+                "default_warehouse_id": warehouse.id if warehouse else False,
+                "default_issue_type": "internal",
+                "default_line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "component_id": self.id,
+                            "quantity": 1.0,
+                        },
+                    )
+                ],
             },
         }

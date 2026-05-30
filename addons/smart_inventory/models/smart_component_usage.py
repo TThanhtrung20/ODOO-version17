@@ -31,6 +31,19 @@ class SmartComponentUsage(models.Model):
     package_count_after = fields.Integer(string="Packages Left After")
     date = fields.Datetime(string="Date", default=fields.Datetime.now, required=True)
     note = fields.Char(string="Notes")
+    issue_id = fields.Many2one(
+        "smart.component.issue",
+        string="Component Issue",
+        ondelete="set null",
+        readonly=True,
+        index=True,
+    )
+    issue_line_id = fields.Many2one(
+        "smart.component.issue.line",
+        string="Issue Line",
+        ondelete="set null",
+        readonly=True,
+    )
 
     @api.depends("unit_ids", "unit_ids.unit_code")
     def _compute_unit_codes_display(self):

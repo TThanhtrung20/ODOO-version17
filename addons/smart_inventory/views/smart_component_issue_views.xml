@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_component_issue_list_view" model="ir.ui.view">
+        <field name="name">smart.component.issue.list</field>
+        <field name="model">smart.component.issue</field>
+        <field name="arch" type="xml">
+            <list string="Component Issues" decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="scheduled_date"/>
+                <field name="issue_type"/>
+                <field name="warehouse_id"/>
+                <field name="product_tmpl_id" optional="show"/>
+                <field name="product_id" optional="hide"/>
+                <field name="production_reference" optional="hide"/>
+                <field name="line_count" string="Lines"/>
+                <field name="origin" optional="show"/>
+                <field name="user_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'draft'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="smart_component_issue_form_view" model="ir.ui.view">
+        <field name="name">smart.component.issue.form</field>
+        <field name="model">smart.component.issue</field>
+        <field name="arch" type="xml">
+            <form string="Component Issue">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Issue"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="stock.group_stock_user"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Print"
+                            invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_usage" type="object"
+                                class="oe_stat_button" icon="fa-history"
+                                invisible="usage_count == 0">
+                            <field name="usage_count" widget="statinfo" string="Usage"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="issue_type" readonly="state != 'draft'"/>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="scheduled_date" readonly="state != 'draft'"/>
+                            <field name="product_tmpl_id" readonly="state != 'draft'"
+                                   invisible="issue_type not in ('assembly', 'production')"/>
+                            <field name="product_id" readonly="state != 'draft'"
+                                   invisible="issue_type not in ('assembly', 'production')"/>
+                            <field name="production_reference" readonly="state != 'draft'"
+                                   invisible="issue_type != 'production'"/>
+                        </group>
+                        <group>
+                            <field name="origin" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                            <field name="date_done" invisible="state != 'done'"/>
+                            <field name="line_count" invisible="1"/>
+                            <field name="usage_count" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" readonly="state != 'draft'"/>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="component_id"/>
+                                    <field name="use_unit_tracking" column_invisible="1"/>
+                                    <field name="quantity"
+                                           readonly="use_unit_tracking"
+                                           optional="show"/>
+                                    <field name="unit_codes_text"
+                                           invisible="not use_unit_tracking"
+                                           optional="show"
+                                           placeholder="One unit code per line"/>
+                                    <field name="unit_code_count"
+                                           invisible="not use_unit_tracking"
+                                           optional="show"/>
+                                    <field name="product_tmpl_id" optional="hide"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="usage_id" optional="hide" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Units Issued" name="units" invisible="state != 'done'">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="component_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="smart_component_issue_search_view" model="ir.ui.view">
+        <field name="name">smart.component.issue.search</field>
+        <field name="model">smart.component.issue</field>
+        <field name="arch" type="xml">
+            <search string="Component Issues">
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="product_id"/>
+                <field name="production_reference"/>
+                <field name="origin"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Assembly" name="assembly" domain="[('issue_type', '=', 'assembly')]"/>
+                <filter string="Production" name="production" domain="[('issue_type', '=', 'production')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Issue Type" name="group_type" context="{'group_by': 'issue_type'}"/>
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_tmpl_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_component_issue" model="ir.actions.act_window">
+        <field name="name">Component Issues</field>
+        <field name="res_model">smart.component.issue</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_draft': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a component issue slip
+            </p>
+            <p>
+                Issue components from Smart Inventory stock for product assembly, production,
+                internal use, or scrap. Confirm the issue to deduct stock and record usage history.
+            </p>
+        </field>
+    </record>
+
+</odoo>

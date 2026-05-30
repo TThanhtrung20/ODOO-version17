@@ -55,6 +55,8 @@ class ProductTemplate(models.Model):
     )
     smart_variant_component_count = fields.Integer(compute="_compute_smart_variant_component_count")
     smart_component_usage_count = fields.Integer(compute="_compute_smart_component_usage_count")
+    smart_planned_component_count = fields.Integer(compute="_compute_smart_planned_component_count")
+    smart_component_issue_count = fields.Integer(compute="_compute_smart_component_issue_count")
 
     @api.model
     def _default_smart_warehouse_id(self):
@@ -130,6 +132,32 @@ class ProductTemplate(models.Model):
                 usage_ids |= variant.smart_component_line_ids.usage_id
             product.smart_component_usage_count = len(usage_ids)
 
+    @api.depends(
+        "smart_component_line_ids.is_consumed",
+        "smart_component_line_ids.issue_line_id",
+        "product_variant_ids.smart_component_line_ids.is_consumed",
+        "product_variant_ids.smart_component_line_ids.issue_line_id",
+    )
+    def _compute_smart_planned_component_count(self):
+        for product in self:
+            tmpl_lines = product.smart_component_line_ids.filtered(
+                lambda line: not line.is_consumed and not line.issue_line_id
+            )
+            variant_lines = self.env["smart.product.component.line"]
+            for variant in product.product_variant_ids:
+                variant_lines |= variant.smart_component_line_ids.filtered(
+                    lambda line: not line.is_consumed and not line.issue_line_id
+                )
+            product.smart_planned_component_count = len(tmpl_lines | variant_lines)
+
+    @api.depends("smart_component_line_ids.issue_line_id.issue_id")
+    def _compute_smart_component_issue_count(self):
+        Issue = self.env["smart.component.issue"]
+        for product in self:
+            product.smart_component_issue_count = Issue.search_count(
+                [("product_tmpl_id", "=", product.id)]
+            )
+
     def action_view_component_usage(self):
         self.ensure_one()
         usage_ids = self.smart_component_line_ids.usage_id.ids
@@ -149,6 +177,42 @@ class ProductTemplate(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Product Variants"),
             "res_model": "product.product",
+            "view_mode": "list,form",
+            "domain": [("product_tmpl_id", "=", self.id)],
+            "context": {"default_product_tmpl_id": self.id},
+        }
+
+    def _get_planned_component_lines(self):
+        self.ensure_one()
+        lines = self.smart_component_line_ids.filtered(
+            lambda line: not line.is_consumed and not line.issue_line_id
+        )
+        if self.product_variant_count > 1:
+            for variant in self.product_variant_ids:
+                lines |= variant.smart_component_line_ids.filtered(
+                    lambda line: not line.is_consumed and not line.issue_line_id
+                )
+        return lines
+
+    def action_create_component_issue(self):
+        self.ensure_one()
+        lines = self._get_planned_component_lines()
+        Issue = self.env["smart.component.issue"]
+        issue = Issue.create(Issue._prepare_from_product_component_lines(lines))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Component Issue"),
+            "res_model": "smart.component.issue",
+            "view_mode": "form",
+            "res_id": issue.id,
+        }
+
+    def action_view_component_issues(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Component Issues"),
+            "res_model": "smart.component.issue",
             "view_mode": "list,form",
             "domain": [("product_tmpl_id", "=", self.id)],
             "context": {"default_product_tmpl_id": self.id},

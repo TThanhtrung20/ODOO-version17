@@ -48,12 +48,34 @@ class ProductProduct(models.Model):
         string="Variant Components",
     )
     smart_component_usage_count = fields.Integer(compute="_compute_smart_component_usage_count")
+    smart_planned_component_count = fields.Integer(compute="_compute_smart_planned_component_count")
+    smart_component_issue_count = fields.Integer(compute="_compute_smart_component_issue_count")
 
     @api.depends("smart_component_line_ids", "smart_component_line_ids.usage_id")
     def _compute_smart_component_usage_count(self):
         for product in self:
             product.smart_component_usage_count = len(
                 product.smart_component_line_ids.filtered("is_consumed")
+            )
+
+    @api.depends(
+        "smart_component_line_ids.is_consumed",
+        "smart_component_line_ids.issue_line_id",
+    )
+    def _compute_smart_planned_component_count(self):
+        for product in self:
+            product.smart_planned_component_count = len(
+                product.smart_component_line_ids.filtered(
+                    lambda line: not line.is_consumed and not line.issue_line_id
+                )
+            )
+
+    @api.depends("product_tmpl_id")
+    def _compute_smart_component_issue_count(self):
+        Issue = self.env["smart.component.issue"]
+        for product in self:
+            product.smart_component_issue_count = Issue.search_count(
+                ["|", ("product_id", "=", product.id), ("product_tmpl_id", "=", product.product_tmpl_id.id)]
             )
 
     def _get_smart_qty_available(self):
@@ -165,5 +187,38 @@ class ProductProduct(models.Model):
             "context": {
                 "default_product_id": self.id,
                 "default_product_tmpl_id": self.product_tmpl_id.id,
+            },
+        }
+
+    def action_create_component_issue(self):
+        self.ensure_one()
+        lines = self.smart_component_line_ids.filtered(
+            lambda line: not line.is_consumed and not line.issue_line_id
+        )
+        Issue = self.env["smart.component.issue"]
+        issue = Issue.create(Issue._prepare_from_product_component_lines(lines))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Component Issue"),
+            "res_model": "smart.component.issue",
+            "view_mode": "form",
+            "res_id": issue.id,
+        }
+
+    def action_view_component_issues(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Component Issues"),
+            "res_model": "smart.component.issue",
+            "view_mode": "list,form",
+            "domain": [
+                "|",
+                ("product_id", "=", self.id),
+                ("product_tmpl_id", "=", self.product_tmpl_id.id),
+            ],
+            "context": {
+                "default_product_tmpl_id": self.product_tmpl_id.id,
+                "default_product_id": self.id,
             },
         }

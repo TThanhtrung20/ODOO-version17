@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class SmartProductComponentLine(models.Model):
@@ -38,8 +38,15 @@ class SmartProductComponentLine(models.Model):
         domain="[('component_id', '=', component_id), ('state', '=', 'in_stock')]",
     )
     quantity = fields.Float(string="Quantity", default=1, required=True)
-    is_consumed = fields.Boolean(string="Picked", default=False, readonly=True)
+    is_consumed = fields.Boolean(string="Issued", default=False, readonly=True)
     usage_id = fields.Many2one("smart.component.usage", readonly=True, ondelete="set null")
+    issue_line_id = fields.Many2one(
+        "smart.component.issue.line",
+        string="Draft Issue Line",
+        readonly=True,
+        copy=False,
+        ondelete="set null",
+    )
     component_qty_on_hand = fields.Float(
         string="Current Stock",
         compute="_compute_component_qty_on_hand",
@@ -117,10 +124,12 @@ class SmartProductComponentLine(models.Model):
             if tmpl and tmpl.product_variant_count > 1 and not line.product_id:
                 raise ValidationError(_("Please select a product variant for this component line."))
 
-    @api.constrains("component_id", "unit_ids", "quantity")
+    @api.constrains("component_id", "unit_ids", "quantity", "is_consumed", "issue_line_id")
     def _check_units(self):
         for line in self:
-            if not line.component_id.use_unit_tracking or line.is_consumed:
+            if line.is_consumed or line.issue_line_id:
+                continue
+            if not line.component_id.use_unit_tracking:
                 continue
             if not line.unit_ids:
                 continue
@@ -137,16 +146,22 @@ class SmartProductComponentLine(models.Model):
                 product = self.env["product.product"].browse(vals["product_id"])
                 vals["product_tmpl_id"] = product.product_tmpl_id.id
             component = self.env["smart.component"].browse(vals["component_id"]) if vals.get("component_id") else False
-            if component.use_unit_tracking and vals.get("unit_ids"):
+            if component and component.use_unit_tracking and vals.get("unit_ids"):
                 vals["quantity"] = float(self._m2m_command_length(vals["unit_ids"]))
             prepared.append(vals)
         lines = super().create(prepared)
         lines.mapped("component_id")._invalidate_stock_overview()
-        lines._consume()
-        lines.mapped("component_id")._invalidate_stock_overview()
         return lines
 
     def write(self, vals):
+        if self.filtered("is_consumed") and any(
+            key in vals for key in ("component_id", "quantity", "unit_ids")
+        ):
+            raise UserError(_("Issued component lines cannot be modified."))
+        if self.filtered("issue_line_id") and any(
+            key in vals for key in ("component_id", "quantity", "unit_ids")
+        ):
+            raise UserError(_("Component lines on a draft issue cannot be modified. Cancel or confirm the issue first."))
         if "unit_ids" in vals and not self.env.context.get("smart_skip_unit_qty_sync"):
             if len(self) == 1:
                 vals = self._sync_quantity_from_units_vals(vals, self.unit_ids)
@@ -161,38 +176,18 @@ class SmartProductComponentLine(models.Model):
         return res
 
     def unlink(self):
+        blocked = self.filtered(lambda line: line.issue_line_id and line.issue_line_id.issue_id.state == "draft")
+        if blocked:
+            raise UserError(
+                _("Remove these lines from draft issue %(name)s before deleting them.")
+                % {"name": blocked[0].issue_line_id.issue_id.name}
+            )
         components = self.mapped("component_id")
         for line in self.filtered("is_consumed"):
             line._reverse_consume()
         res = super().unlink()
         components._invalidate_stock_overview()
         return res
-
-    def _consume(self):
-        for line in self.filtered(lambda item: not item.is_consumed):
-            if line.component_id.use_unit_tracking:
-                if not line.unit_ids:
-                    raise ValidationError(
-                        _("Select unit code(s) for %(component)s.")
-                        % {"component": line.component_id.name}
-                    )
-                if line.quantity != len(line.unit_ids):
-                    line.quantity = float(len(line.unit_ids))
-                usage = line.component_id.consume(
-                    line.quantity,
-                    product_tmpl=line.product_tmpl_id,
-                    product=line.product_id,
-                    unit_ids=line.unit_ids,
-                    line=line,
-                )
-            else:
-                usage = line.component_id.consume(
-                    line.quantity,
-                    product_tmpl=line.product_tmpl_id,
-                    product=line.product_id,
-                    line=line,
-                )
-            line.write({"is_consumed": True, "usage_id": usage.id})
 
     def _reverse_consume(self):
         self.ensure_one()
@@ -202,3 +197,11 @@ class SmartProductComponentLine(models.Model):
             self.component_id.qty_on_hand += self.quantity
             if self.usage_id:
                 self.usage_id.sudo().unlink()
+        self.write({"is_consumed": False, "usage_id": False, "issue_line_id": False})
+
+    @api.model
+    def _planned_lines_domain(self):
+        return [
+            ("is_consumed", "=", False),
+            ("issue_line_id", "=", False),
+        ]

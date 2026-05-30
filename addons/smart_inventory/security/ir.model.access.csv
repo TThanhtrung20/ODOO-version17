@@ -8,3 +8,5 @@ access_smart_component_receipt_user,smart.component.receipt.user,model_smart_com
 access_smart_inbound_receipt_user,smart.inbound.receipt.user,model_smart_inbound_receipt,stock.group_stock_user,1,1,1,1
 access_smart_inbound_receipt_line_user,smart.inbound.receipt.line.user,model_smart_inbound_receipt_line,stock.group_stock_user,1,1,1,1
 access_smart_inbound_receipt_component_line_user,smart.inbound.receipt.component.line.user,model_smart_inbound_receipt_component_line,stock.group_stock_user,1,1,1,1
+access_smart_component_issue_user,smart.component.issue.user,model_smart_component_issue,stock.group_stock_user,1,1,1,1
+access_smart_component_issue_line_user,smart.component.issue.line.user,model_smart_component_issue_line,stock.group_stock_user,1,1,1,1

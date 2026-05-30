@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_report_smart_component_issue" model="ir.actions.report">
+        <field name="name">Component Issue</field>
+        <field name="model">smart.component.issue</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">smart_inventory.report_smart_component_issue_document</field>
+        <field name="report_file">smart_inventory.report_smart_component_issue_document</field>
+        <field name="print_report_name">'Component Issue - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_smart_component_issue"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_smart_component_issue_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-3">
+                            <span>Component Issue / Phiếu xuất linh kiện</span>
+                            <span class="text-muted" t-field="doc.name"/>
+                        </h2>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Issue type / Loại xuất:</strong>
+                                <span t-field="doc.issue_type"/>
+                                <br/>
+                                <strong>Product / Sản phẩm:</strong>
+                                <span t-field="doc.product_id" t-if="doc.product_id"/>
+                                <span t-field="doc.product_tmpl_id" t-if="not doc.product_id and doc.product_tmpl_id"/>
+                                <span t-if="not doc.product_id and not doc.product_tmpl_id">—</span>
+                                <br/>
+                                <strong>Production order / Lệnh SX:</strong>
+                                <span t-esc="doc.production_reference or '—'"/>
+                                <br/>
+                                <strong>Source document / Chứng từ gốc:</strong>
+                                <span t-esc="doc.origin or '—'"/>
+                                <br/>
+                                <strong>Issued by / Người xuất:</strong>
+                                <span t-field="doc.user_id"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Warehouse / Kho:</strong>
+                                <span t-field="doc.warehouse_id"/>
+                                <br/>
+                                <strong>Scheduled date / Ngày xuất:</strong>
+                                <span t-field="doc.scheduled_date" t-options="{'widget': 'datetime'}"/>
+                                <br/>
+                                <strong>Status / Trạng thái:</strong>
+                                <span t-field="doc.state"/>
+                                <br/>
+                                <t t-if="doc.date_done">
+                                    <strong>Done date / Ngày hoàn tất:</strong>
+                                    <span t-field="doc.date_done" t-options="{'widget': 'datetime'}"/>
+                                    <br/>
+                                </t>
+                            </div>
+                        </div>
+
+                        <t t-if="doc.line_ids">
+                            <h4>Components / Linh kiện</h4>
+                            <table class="table table-sm table-bordered o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Component / Linh kiện</th>
+                                        <th class="text-end">Qty / SL</th>
+                                        <th>Unit codes / Mã seri</th>
+                                        <th>Notes / Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="line_no" t-value="0"/>
+                                    <tr t-foreach="doc.line_ids" t-as="line">
+                                        <t t-set="line_no" t-value="line_no + 1"/>
+                                        <td><t t-esc="line_no"/></td>
+                                        <td><span t-field="line.component_id"/></td>
+                                        <td class="text-end">
+                                            <t t-if="line.use_unit_tracking">
+                                                <span t-esc="line.unit_code_count"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-field="line.quantity"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <t t-if="line.unit_ids">
+                                                <span t-esc="', '.join(line.unit_ids.mapped('unit_code'))"/>
+                                            </t>
+                                            <t t-elif="line.unit_codes_text">
+                                                <t t-foreach="(line.unit_codes_text or '').split('\n')" t-as="code">
+                                                    <t t-if="code.strip()">
+                                                        <div t-esc="code.strip()"/>
+                                                    </t>
+                                                </t>
+                                            </t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                        <td><span t-esc="line.note or ''"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="doc.note">
+                            <h4 class="mt-4">Notes / Ghi chú</h4>
+                            <p t-field="doc.note"/>
+                        </t>
+
+                        <div class="row mt-5">
+                            <div class="col-4 text-center">
+                                <p>Prepared by / Người lập</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>Warehouse / Thủ kho</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>Receiver / Người nhận</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>
