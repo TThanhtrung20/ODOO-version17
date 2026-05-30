@@ -5,7 +5,7 @@
         <field name="name">smart.component.receipt.list</field>
         <field name="model">smart.component.receipt</field>
         <field name="arch" type="xml">
-            <list string="Component Receipts" decoration-muted="state == 'done'">
+            <tree string="Component Receipts" decoration-muted="state == 'done'">
                 <field name="name"/>
                 <field name="date"/>
                 <field name="component_id"/>
@@ -18,7 +18,7 @@
                 <field name="state" widget="badge"
                        decoration-success="state == 'done'"
                        decoration-info="state == 'draft'"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -32,6 +32,7 @@
                             class="btn-primary" invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
+                <field name="company_id" invisible="1"/>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -62,11 +63,11 @@
                     <notebook invisible="not unit_ids">
                         <page string="Units Received" name="units">
                             <field name="unit_ids" readonly="1">
-                                <list>
+                                <tree>
                                     <field name="unit_code"/>
                                     <field name="model_code" optional="show"/>
                                     <field name="state"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                     </notebook>
@@ -97,7 +98,7 @@
     <record id="action_smart_component_receipt" model="ir.actions.act_window">
         <field name="name">Component Receipts</field>
         <field name="res_model">smart.component.receipt</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="context">{'search_default_draft': 0}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

@@ -13,8 +13,9 @@ services:
     ports:
       - "17083:5432"
 
+  # Đổi image: odoo:17 hoặc odoo:18 (addon dùng tree + version 1.x, tương thích cả hai)
   odoo:
-    image: odoo:18
+    image: odoo:17
     container_name: odoo
     restart: always
     depends_on:

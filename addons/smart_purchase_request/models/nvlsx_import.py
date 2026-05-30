@@ -6,6 +6,8 @@ from datetime import datetime
 
 from odoo import _, api, fields, models
 
+from odoo.addons.smart_inventory.models.product_compat import product_storable_vals
+
 _logger = logging.getLogger(__name__)
 
 RECEIVED_KEYWORDS = ("da nhan", "da giao", "đã nhận", "đã giao")
@@ -247,8 +249,8 @@ class SmartNvlsxImporter(models.AbstractModel):
             "name": name,
             "default_code": code,
             "type": "consu",
-            "is_storable": True,
             "purchase_ok": True,
+            **product_storable_vals(self.env, storable=True),
             "uom_id": uom.id,
             "uom_po_id": uom.id,
             "standard_price": data["unit_price"] or 0.0,

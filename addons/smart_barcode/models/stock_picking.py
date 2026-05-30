@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.smart_inventory.models.product_compat import product_is_storable
+
 
 class StockPicking(models.Model):
     _inherit = "stock.picking"
@@ -55,7 +57,7 @@ class StockPicking(models.Model):
 
     def _smart_add_product_move(self, product, qty=1.0):
         self.ensure_one()
-        if not product.is_storable:
+        if not product_is_storable(product):
             raise UserError(
                 _("Product %(name)s is not storable. Enable inventory tracking on the product.")
                 % {"name": product.display_name}

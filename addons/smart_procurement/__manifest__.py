@@ -1,6 +1,6 @@
 {
     "name": "Smart Procurement",
-    "version": "18.0.1.0.1",
+    "version": "1.0.1",
     "author": "LongDevLor",
     "category": "Inventory/Purchase",
     "summary": "Purchase and vendor menus integrated with Smart Inventory",

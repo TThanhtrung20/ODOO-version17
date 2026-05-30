@@ -21,7 +21,7 @@ class SmartComponentCategory(models.Model):
         ondelete="restrict",
         index=True,
     )
-    parent_path = fields.Char(index=True)
+    parent_path = fields.Char(index=True, unaccent=False)
     child_ids = fields.One2many("smart.component.category", "parent_id", string="Child Categories")
     sequence = fields.Integer(default=10)
     description = fields.Text(string="Description", translate=True)
@@ -66,7 +66,7 @@ class SmartComponentCategory(models.Model):
             "type": "ir.actions.act_window",
             "name": self.name,
             "res_model": "smart.component",
-            "view_mode": "list,form,kanban",
+            "view_mode": "tree,form,kanban",
             "domain": [("category_id", "child_of", self.id)],
             "context": {"default_category_id": self.id},
         }

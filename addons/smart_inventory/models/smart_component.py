@@ -3,6 +3,8 @@ import math
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .product_compat import product_storable_vals
+
 
 class SmartComponent(models.Model):
     _name = "smart.component"
@@ -144,13 +146,13 @@ class SmartComponent(models.Model):
             "name": self.name,
             "default_code": self.code or False,
             "type": "consu",
-            "is_storable": False,
             "purchase_ok": True,
             "sale_ok": False,
             "uom_id": uom.id,
             "uom_po_id": uom.id,
             "standard_price": self.standard_price,
             "smart_component_id": self.id,
+            **product_storable_vals(self.env, storable=False),
         }
         if warehouse:
             vals["company_id"] = warehouse.company_id.id
@@ -276,7 +278,7 @@ class SmartComponent(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Usage History"),
             "res_model": "smart.component.usage",
-            "view_mode": "list",
+            "view_mode": "tree",
             "domain": [("component_id", "=", self.id)],
             "context": {"default_component_id": self.id},
         }
@@ -287,7 +289,7 @@ class SmartComponent(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Units"),
             "res_model": "smart.component.unit",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "domain": [("component_id", "=", self.id)],
             "context": {"default_component_id": self.id},
         }

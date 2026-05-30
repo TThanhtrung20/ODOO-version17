@@ -1,5 +1,11 @@
 from odoo import _, api, fields, models
 
+from .product_compat import (
+    product_is_storable,
+    product_storable_compute_depends,
+    product_storable_domain,
+)
+
 
 class ProductProduct(models.Model):
     _inherit = "product.product"
@@ -20,6 +26,23 @@ class ProductProduct(models.Model):
         default=lambda self: self._default_smart_warehouse_id(),
         check_company=True,
     )
+    smart_is_storable_compat = fields.Boolean(
+        string="Storable (compat)",
+        compute="_compute_smart_is_storable_compat",
+        search="_search_smart_is_storable_compat",
+    )
+
+    @api.depends(lambda self: product_storable_compute_depends(self))
+    def _compute_smart_is_storable_compat(self):
+        for product in self:
+            product.smart_is_storable_compat = product_is_storable(product)
+
+    @api.model
+    def _search_smart_is_storable_compat(self, operator, value):
+        if operator != "=" or not isinstance(value, bool):
+            return NotImplemented
+        domain = product_storable_domain(self.env)
+        return domain if value else ["!"] + domain
 
     @api.model
     def _default_smart_warehouse_id(self):
@@ -92,8 +115,7 @@ class ProductProduct(models.Model):
     @api.model
     def _smart_stock_alert_base_domain(self):
         """Products that have configured thresholds and can trigger alerts."""
-        return [
-            ("is_storable", "=", True),
+        return product_storable_domain(self.env) + [
             "|",
             ("smart_min_qty", ">", 0),
             ("smart_is_critical", "=", True),
@@ -182,7 +204,7 @@ class ProductProduct(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Usage"),
             "res_model": "smart.component.usage",
-            "view_mode": "list",
+            "view_mode": "tree",
             "domain": [("id", "in", usage_ids)],
             "context": {
                 "default_product_id": self.id,
@@ -211,7 +233,7 @@ class ProductProduct(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Issues"),
             "res_model": "smart.component.issue",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "domain": [
                 "|",
                 ("product_id", "=", self.id),

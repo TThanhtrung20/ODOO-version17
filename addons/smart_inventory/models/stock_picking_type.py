@@ -95,7 +95,7 @@ class StockPickingType(models.Model):
                     "value": to_receive,
                     "icon": "fa-arrow-down",
                     "tone": "receive",
-                    "action_xmlid": "stock.method_action_picking_tree_incoming",
+                    "action_xmlid": "stock.action_picking_tree_incoming",
                     "action_context": {"search_default_available": 1},
                 },
                 {
@@ -104,7 +104,7 @@ class StockPickingType(models.Model):
                     "value": to_deliver,
                     "icon": "fa-arrow-up",
                     "tone": "deliver",
-                    "action_xmlid": "stock.method_action_picking_tree_outgoing",
+                    "action_xmlid": "stock.action_picking_tree_outgoing",
                     "action_context": {"search_default_available": 1},
                 },
                 {

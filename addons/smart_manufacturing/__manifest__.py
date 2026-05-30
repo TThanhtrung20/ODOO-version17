@@ -1,6 +1,6 @@
 {
     "name": "Smart Manufacturing & Maintenance",
-    "version": "18.0.1.0.0",
+    "version": "1.0.0",
     "author": "LongDevLor",
     "category": "Manufacturing",
     "summary": "MRP and equipment maintenance integrated with Smart Inventory",

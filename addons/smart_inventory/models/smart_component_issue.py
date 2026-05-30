@@ -187,7 +187,7 @@ class SmartComponentIssue(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Usage"),
             "res_model": "smart.component.usage",
-            "view_mode": "list",
+            "view_mode": "tree",
             "domain": [("issue_id", "=", self.id)],
         }
 

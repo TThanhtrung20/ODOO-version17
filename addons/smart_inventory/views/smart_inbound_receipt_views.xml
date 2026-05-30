@@ -5,7 +5,7 @@
         <field name="name">smart.inbound.receipt.list</field>
         <field name="model">smart.inbound.receipt</field>
         <field name="arch" type="xml">
-            <list string="Inbound Receipts" decoration-muted="state == 'cancel'">
+            <tree string="Inbound Receipts" decoration-muted="state == 'cancel'">
                 <field name="name"/>
                 <field name="origin" optional="show"/>
                 <field name="purchase_order_id" optional="show"/>
@@ -19,7 +19,7 @@
                        decoration-success="state == 'done'"
                        decoration-info="state == 'draft'"
                        decoration-danger="state == 'cancel'"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -85,14 +85,14 @@
                     <notebook>
                         <page string="Operations" name="operations">
                             <field name="line_ids" readonly="state != 'draft'">
-                                <list editable="bottom" string="Product Lines">
+                                <tree editable="bottom" string="Product Lines">
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id"/>
                                     <field name="product_default_code" optional="show"/>
                                     <field name="name" optional="show"/>
                                     <field name="quantity" string="Demand"/>
                                     <field name="product_uom_id" string="Unit" optional="hide" force_save="1"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                         <page string="Components" name="components">
@@ -101,7 +101,7 @@
                                 <strong>Unit-tracked</strong> (sensors, devices): enter each <strong>serial / unit code</strong> on its own line — quantity is counted automatically.
                             </div>
                             <field name="component_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
+                                <tree editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="component_id"/>
                                     <field name="use_unit_tracking" string="By serial" widget="boolean" optional="show"/>
@@ -119,7 +119,7 @@
                                            widget="text"
                                            placeholder="SN-001&#10;SN-002&#10;SN-003"/>
                                     <field name="note" optional="hide"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                         <page string="Notes" name="notes">
@@ -155,7 +155,7 @@
     <record id="action_smart_inbound_receipt" model="ir.actions.act_window">
         <field name="name">Inbound Receipts</field>
         <field name="res_model">smart.inbound.receipt</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create a unified inbound receipt for products and components.

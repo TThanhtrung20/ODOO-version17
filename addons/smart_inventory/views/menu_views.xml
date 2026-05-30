@@ -44,7 +44,7 @@
         id="menu_smart_receipts"
         name="Stock Receipts (Odoo)"
         parent="menu_smart_transfers"
-        action="stock.method_action_picking_tree_incoming"
+        action="stock.action_picking_tree_incoming"
         sequence="25"
     />
 
@@ -52,7 +52,7 @@
         id="menu_smart_deliveries"
         name="Deliveries"
         parent="menu_smart_transfers"
-        action="stock.method_action_picking_tree_outgoing"
+        action="stock.action_picking_tree_outgoing"
         sequence="21"
     />
 
@@ -60,7 +60,7 @@
         id="menu_smart_internal"
         name="Internal"
         parent="menu_smart_transfers"
-        action="stock.method_action_picking_tree_internal"
+        action="stock.action_picking_tree_internal"
         sequence="22"
     />
 
