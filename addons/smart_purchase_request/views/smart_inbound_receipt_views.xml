@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_inbound_receipt_form_purchase_request" model="ir.ui.view">
+        <field name="name">smart.inbound.receipt.form.purchase.request</field>
+        <field name="model">smart.inbound.receipt</field>
+        <field name="inherit_id" ref="smart_inventory.smart_inbound_receipt_form_view"/>
+        <field name="arch" type="xml">
+            <field name="purchase_order_id" position="before">
+                <field name="purchase_request_id"
+                       readonly="state != 'draft'"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

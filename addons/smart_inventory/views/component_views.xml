@@ -10,6 +10,9 @@
                 <field name="warehouse_id"/>
                 <field name="category_id"/>
                 <field name="use_unit_tracking"/>
+                <field name="currency_id"/>
+                <field name="standard_price"/>
+                <field name="inventory_value"/>
                 <field name="unit_in_stock_count"/>
                 <field name="qty_on_hand"/>
                 <field name="package_count"/>
@@ -30,6 +33,8 @@
                                 </div>
                             </div>
                             <div class="o_kanban_record_body">
+                                <div>Unit cost: <field name="standard_price" widget="monetary"/></div>
+                                <div>Total value: <field name="inventory_value" widget="monetary"/></div>
                                 <div invisible="use_unit_tracking">Stock: <field name="qty_on_hand"/> <field name="uom"/></div>
                                 <div invisible="not use_unit_tracking">In stock: <field name="unit_in_stock_count"/> / <field name="unit_count"/> units</div>
                                 <div>Packages left: <field name="package_count"/></div>
@@ -47,13 +52,17 @@
         <field name="model">smart.component</field>
         <field name="arch" type="xml">
             <list>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="warehouse_id" optional="show"/>
                 <field name="category_id"/>
                 <field name="name"/>
                 <field name="code" optional="hide"/>
+                <field name="standard_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="inventory_value" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
                 <field name="use_unit_tracking" optional="hide"/>
                 <field name="unit_in_stock_count" optional="show"/>
                 <field name="unit_used_count" optional="hide"/>
+                <field name="qty_on_hand" optional="hide"/>
                 <field name="uom"/>
                 <field name="qty_per_package" optional="show"/>
                 <field name="active"/>
@@ -68,20 +77,25 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <list create="0">
+                <field name="currency_id" column_invisible="1"/>
                 <field name="warehouse_id"/>
                 <field name="category_id"/>
                 <field name="name"/>
                 <field name="code" optional="hide"/>
                 <field name="use_unit_tracking" column_invisible="1"/>
-                <field name="unit_in_stock_count" string="In Stock"
-                       decoration-danger="unit_in_stock_count &lt;= 0 and use_unit_tracking"
-                       decoration-warning="unit_in_stock_count &gt; 0 and package_count &lt;= 1"/>
-                <field name="qty_on_hand" optional="hide"
-                       decoration-danger="qty_on_hand &lt;= 0 and not use_unit_tracking"/>
+                <field name="standard_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="inventory_value" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="qty_on_hand_stock" string="On Hand"
+                       decoration-danger="qty_on_hand_stock &lt;= 0"
+                       decoration-warning="qty_on_hand_stock &gt; 0 and package_count &lt;= 1"/>
+                <field name="qty_available" string="Available"
+                       decoration-danger="qty_available &lt;= 0"/>
+                <field name="qty_incoming" string="Incoming"/>
+                <field name="qty_outgoing" string="Outgoing"/>
                 <field name="uom"/>
                 <field name="qty_per_package" optional="hide"/>
-                <field name="package_count" decoration-danger="package_count &lt;= 0"/>
-                <field name="usage_count" optional="show"/>
+                <field name="package_count" optional="hide" decoration-danger="package_count &lt;= 0"/>
+                <field name="usage_count" optional="hide"/>
             </list>
         </field>
     </record>
@@ -121,11 +135,18 @@
                             <field name="category_id" options="{'no_create_edit': False}"/>
                             <field name="name"/>
                             <field name="code"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="standard_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                             <field name="use_unit_tracking"/>
                             <field name="uom"/>
                             <field name="active"/>
                         </group>
                         <group string="Stock">
+                            <field name="inventory_value" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            <field name="qty_on_hand_stock"/>
+                            <field name="qty_available"/>
+                            <field name="qty_incoming"/>
+                            <field name="qty_outgoing"/>
                             <field name="unit_count" invisible="not use_unit_tracking"/>
                             <field name="unit_in_stock_count" invisible="not use_unit_tracking"/>
                             <field name="unit_used_count" invisible="not use_unit_tracking"/>
@@ -210,10 +231,10 @@
     <record id="action_smart_component_stock" model="ir.actions.act_window">
         <field name="name">Component Stock</field>
         <field name="res_model">smart.component</field>
-        <field name="view_mode">kanban,list,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'kanban', 'view_id': ref('smart_component_kanban_view')}),
             (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_stock_list_view')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('smart_component_kanban_view')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
         <field name="context">{'search_default_in_stock': 0}</field>
         <field name="help" type="html">

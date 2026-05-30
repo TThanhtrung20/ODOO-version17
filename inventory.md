@@ -105,34 +105,52 @@ Quyền:
 
 ### Mô tả
 
-Nhập vật tư từ nhà cung cấp.
+Nhập vật tư từ nhà cung cấp — gồm **sản phẩm Odoo** (thép BOM, hàng hóa) và **linh kiện Smart Inventory** (vật tư theo mã linh kiện / serial).
 
-### Luồng xử lý
+### Luồng xử lý (triển khai)
 
-Purchase Order
+**Cách 1 — Phiếu nhập tổng hợp (khuyến nghị, `smart.inbound.receipt`):**
+
+Đề xuất mua / PO (tuỳ chọn)
 ↓
 Nhà cung cấp giao hàng
 ↓
-Thủ kho kiểm tra
+Thủ kho tạo **Inbound Receipt** (Kho thông minh → Transfers)
 ↓
-Tạo phiếu nhập kho
+Tab Products: sản phẩm + SL | Tab Components: linh kiện + SL hoặc mã đơn vị
 ↓
-Cập nhật tồn kho
+**Confirm Receipt**
+↓
+Tự sinh: `stock.picking` (done) + `smart.component.receipt` (done)
+↓
+Tồn sản phẩm ↑ (stock) và tồn linh kiện ↑ (smart.component)
 
-### Thông tin phiếu nhập
+**Cách 2 — Chỉ sản phẩm qua Odoo chuẩn:**
 
-* Mã phiếu
-* Nhà cung cấp
-* Ngày nhập
-* Kho nhận
-* Danh sách vật tư
-* Số lượng đặt
-* Số lượng nhận
+PO → Phiếu IN (`stock.picking`) → Validate → Tồn sản phẩm ↑
+
+**Cách 3 — Chỉ linh kiện:**
+
+**Component Receipts** hoặc nút **Receive** trên form linh kiện
+
+### Thông tin phiếu nhập tổng hợp
+
+| Trường | Mô tả |
+|--------|--------|
+| Mã phiếu | `INB/YYYY/xxxxx` |
+| Nhập từ | Nhà cung cấp (`res.partner`) |
+| Kho / Loại thao tác | `stock.warehouse`, incoming picking type |
+| Ngày | Scheduled date |
+| Chứng từ gốc | PO, phiếu giao hàng, … |
+| Dòng Products | `product.product`, số lượng, UoM |
+| Dòng Components | `smart.component`, số lượng hoặc danh sách mã đơn vị |
 
 ### Kết quả
 
-* Tăng tồn kho
-* Sinh lịch sử giao dịch
+* Tăng tồn **sản phẩm** (stock.quant) khi có dòng Products
+* Tăng tồn **linh kiện** (`qty_on_hand` hoặc `smart.component.unit`) khi có dòng Components
+* Liên kết chứng từ con: phiếu IN Odoo, phiếu CPR từng linh kiện
+* Hướng dẫn thao tác: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) mục 3.2
 
 ---
 

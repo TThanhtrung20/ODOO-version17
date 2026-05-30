@@ -141,7 +141,9 @@ class SmartProductComponentLine(models.Model):
                 vals["quantity"] = float(self._m2m_command_length(vals["unit_ids"]))
             prepared.append(vals)
         lines = super().create(prepared)
+        lines.mapped("component_id")._invalidate_stock_overview()
         lines._consume()
+        lines.mapped("component_id")._invalidate_stock_overview()
         return lines
 
     def write(self, vals):
@@ -153,12 +155,18 @@ class SmartProductComponentLine(models.Model):
                     line_vals = self._sync_quantity_from_units_vals(dict(vals), line.unit_ids)
                     super(SmartProductComponentLine, line).write(line_vals)
                 return True
-        return super().write(vals)
+        components = self.mapped("component_id")
+        res = super().write(vals)
+        (components | self.mapped("component_id"))._invalidate_stock_overview()
+        return res
 
     def unlink(self):
+        components = self.mapped("component_id")
         for line in self.filtered("is_consumed"):
             line._reverse_consume()
-        return super().unlink()
+        res = super().unlink()
+        components._invalidate_stock_overview()
+        return res
 
     def _consume(self):
         for line in self.filtered(lambda item: not item.is_consumed):

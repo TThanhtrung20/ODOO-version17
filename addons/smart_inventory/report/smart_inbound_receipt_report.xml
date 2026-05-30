@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_report_smart_inbound_receipt" model="ir.actions.report">
+        <field name="name">Inbound Receipt</field>
+        <field name="model">smart.inbound.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">smart_inventory.report_smart_inbound_receipt_document</field>
+        <field name="report_file">smart_inventory.report_smart_inbound_receipt_document</field>
+        <field name="print_report_name">'Inbound Receipt - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_smart_inbound_receipt"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_smart_inbound_receipt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-3">
+                            <span>Inbound Receipt / Phiếu nhập tổng hợp</span>
+                            <span class="text-muted" t-field="doc.name"/>
+                        </h2>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Receive from / Nhập từ:</strong>
+                                <span t-field="doc.partner_id"/>
+                                <br/>
+                                <strong>Vendor ref. / Tham chiếu NCC:</strong>
+                                <span t-esc="doc.partner_ref or '—'"/>
+                                <br/>
+                                <strong>Source document / Chứng từ gốc:</strong>
+                                <span t-esc="doc.origin or '—'"/>
+                                <br/>
+                                <strong>Purchase order / Đơn mua:</strong>
+                                <span t-field="doc.purchase_order_id"/>
+                                <br/>
+                                <strong>Responsible / Người phụ trách:</strong>
+                                <span t-field="doc.user_id"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Operation / Loại thao tác:</strong>
+                                <span t-field="doc.picking_type_id"/>
+                                <br/>
+                                <strong>Warehouse / Kho:</strong>
+                                <span t-field="doc.warehouse_id"/>
+                                <br/>
+                                <strong>From / Từ:</strong>
+                                <span t-field="doc.location_id"/>
+                                <br/>
+                                <strong>To / Đến:</strong>
+                                <span t-field="doc.location_dest_id"/>
+                                <br/>
+                                <strong>Scheduled date / Ngày nhập:</strong>
+                                <span t-field="doc.scheduled_date" t-options="{'widget': 'datetime'}"/>
+                                <br/>
+                                <strong>Status / Trạng thái:</strong>
+                                <span t-field="doc.state"/>
+                                <br/>
+                                <t t-if="doc.date_done">
+                                    <strong>Done date / Ngày hoàn tất:</strong>
+                                    <span t-field="doc.date_done" t-options="{'widget': 'datetime'}"/>
+                                    <br/>
+                                </t>
+                                <strong>Stock receipt / Phiếu IN:</strong>
+                                <span t-esc="doc.picking_name or '—'"/>
+                                <br/>
+                            </div>
+                        </div>
+
+                        <t t-if="doc.line_ids">
+                            <h4>Products / Sản phẩm</h4>
+                            <table class="table table-sm table-bordered o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Product / Sản phẩm</th>
+                                        <th>Ref / Mã</th>
+                                        <th class="text-end">Demand / Nhu cầu</th>
+                                        <th>UoM / ĐVT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="line_no" t-value="0"/>
+                                    <tr t-foreach="doc.line_ids" t-as="line">
+                                        <t t-set="line_no" t-value="line_no + 1"/>
+                                        <td><t t-esc="line_no"/></td>
+                                        <td>
+                                            <span t-field="line.product_id"/>
+                                            <t t-if="line.name and line.name != line.product_id.display_name">
+                                                <br/><small t-field="line.name"/>
+                                            </t>
+                                        </td>
+                                        <td><span t-esc="line.product_default_code or ''"/></td>
+                                        <td class="text-end">
+                                            <span t-field="line.quantity"/>
+                                        </td>
+                                        <td><span t-field="line.product_uom_id"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="doc.component_line_ids">
+                            <h4 class="mt-4">Components / Linh kiện</h4>
+                            <table class="table table-sm table-bordered o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Component / Linh kiện</th>
+                                        <th class="text-end">Qty / SL</th>
+                                        <th>Unit codes / Mã seri</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="cline_no" t-value="0"/>
+                                    <tr t-foreach="doc.component_line_ids" t-as="cline">
+                                        <t t-set="cline_no" t-value="cline_no + 1"/>
+                                        <td><t t-esc="cline_no"/></td>
+                                        <td><span t-field="cline.component_id"/></td>
+                                        <td class="text-end">
+                                            <t t-if="cline.use_unit_tracking">
+                                                <span t-esc="cline.unit_code_count"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-field="cline.quantity"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <t t-if="cline.use_unit_tracking and cline.unit_codes_text">
+                                                <t t-foreach="(cline.unit_codes_text or '').split('\n')" t-as="code">
+                                                    <t t-if="code.strip()">
+                                                        <div t-esc="code.strip()"/>
+                                                    </t>
+                                                </t>
+                                            </t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="doc.note">
+                            <h4 class="mt-4">Notes / Ghi chú</h4>
+                            <p t-field="doc.note"/>
+                        </t>
+
+                        <div class="row mt-5">
+                            <div class="col-4 text-center">
+                                <p>Prepared by / Người lập</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>Warehouse / Thủ kho</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                            <div class="col-4 text-center">
+                                <p>Supplier / Nhà cung cấp</p>
+                                <p class="mt-4">_______________________</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

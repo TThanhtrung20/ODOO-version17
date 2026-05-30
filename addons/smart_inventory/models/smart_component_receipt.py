@@ -63,6 +63,13 @@ class SmartComponentReceipt(models.Model):
         default=lambda self: self.env.user,
         readonly=True,
     )
+    inbound_receipt_id = fields.Many2one(
+        "smart.inbound.receipt",
+        string="Unified Inbound Receipt",
+        ondelete="set null",
+        copy=False,
+        index=True,
+    )
 
     @api.onchange("component_id")
     def _onchange_component_id(self):
@@ -75,7 +82,21 @@ class SmartComponentReceipt(models.Model):
         for vals in vals_list:
             if vals.get("name", _("New")) == _("New"):
                 vals["name"] = seq.next_by_code("smart.component.receipt") or _("New")
-        return super().create(vals_list)
+        receipts = super().create(vals_list)
+        receipts.mapped("component_id")._invalidate_stock_overview()
+        return receipts
+
+    def write(self, vals):
+        components = self.mapped("component_id")
+        res = super().write(vals)
+        (components | self.mapped("component_id"))._invalidate_stock_overview()
+        return res
+
+    def unlink(self):
+        components = self.mapped("component_id")
+        res = super().unlink()
+        components._invalidate_stock_overview()
+        return res
 
     def _parse_unit_codes(self):
         self.ensure_one()

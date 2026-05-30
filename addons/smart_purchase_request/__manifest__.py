@@ -11,6 +11,7 @@
         "security/smart_purchase_request_security.xml",
         "data/ir_sequence_data.xml",
         "views/smart_purchase_request_views.xml",
+        "views/smart_inbound_receipt_views.xml",
         "views/menu_views.xml",
         "wizard/smart_nvlsx_import_wizard_views.xml",
     ],
