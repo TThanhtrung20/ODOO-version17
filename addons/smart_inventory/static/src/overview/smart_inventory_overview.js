@@ -28,8 +28,13 @@ export class SmartInventoryOverview extends Component {
         });
     }
 
+    tr(source) {
+        return source ? _t(source) : "";
+    }
+
     get title() {
-        return this.props.action.name || _t("Warehouse Overview");
+        const name = this.props.action?.name;
+        return name ? _t(name) : _t("Warehouse Overview");
     }
 
     get subtitle() {
@@ -108,6 +113,18 @@ export class SmartInventoryOverview extends Component {
             return _t("OUT");
         }
         return _t("INT");
+    }
+
+    kpiLabel(kpi) {
+        return this.tr(kpi.label);
+    }
+
+    linkLabel(link) {
+        return this.tr(link.label);
+    }
+
+    operationName(operation) {
+        return this.tr(operation.name);
     }
 }
 

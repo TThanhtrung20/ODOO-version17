@@ -30,7 +30,7 @@
                                     </div>
                                     <div class="o_smart_kpi_body">
                                         <div class="o_smart_kpi_value" t-esc="kpi.value"/>
-                                        <div class="o_smart_kpi_label" t-esc="kpi.label"/>
+                                        <div class="o_smart_kpi_label" t-esc="this.kpiLabel(kpi)"/>
                                     </div>
                                 </button>
                             </div>
@@ -47,7 +47,7 @@
                                     t-on-click="() => this.onQuickLinkClick(link)"
                                 >
                                     <i t-attf-class="fa {{ link.icon }} me-2"/>
-                                    <span t-esc="link.label"/>
+                                    <span t-esc="this.linkLabel(link)"/>
                                 </button>
                             </t>
                         </div>
@@ -66,7 +66,7 @@
                                                     t-esc="operationBadge(op)"
                                                 />
                                                 <div class="flex-grow-1 min-w-0">
-                                                    <div class="o_smart_op_name text-truncate" t-esc="op.name"/>
+                                                    <div class="o_smart_op_name text-truncate" t-esc="this.operationName(op)"/>
                                                     <div
                                                         t-if="op.warehouse"
                                                         class="o_smart_op_warehouse text-truncate"
