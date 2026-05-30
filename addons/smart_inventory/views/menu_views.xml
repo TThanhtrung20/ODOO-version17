@@ -143,6 +143,24 @@
     />
 
     <menuitem
+        id="menu_smart_component_issues"
+        name="Component Issues"
+        parent="menu_smart_transfers"
+        action="action_smart_component_issue"
+        sequence="19"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
+        id="menu_smart_component_issues_ops"
+        name="Component Issues"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_issue"
+        sequence="12"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
         id="menu_smart_component_units"
         name="Component Units"
         parent="menu_smart_component_ops"
