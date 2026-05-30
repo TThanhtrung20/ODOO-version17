@@ -125,6 +125,15 @@
     />
 
     <menuitem
+        id="menu_smart_component_receipts"
+        name="Component Receipts"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_receipt"
+        sequence="15"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
         id="menu_smart_component_units"
         name="Component Units"
         parent="menu_smart_component_ops"

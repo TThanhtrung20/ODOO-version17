@@ -929,3 +929,79 @@ msgstr "Biến thể"
 #: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_category_form_view
 msgid "Child Categories"
 msgstr "Loại con"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_component_receipt
+msgid "Component Receipt"
+msgstr "Phiếu nhập linh kiện"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_receipt
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_receipts
+msgid "Component Receipts"
+msgstr "Nhập linh kiện"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_receipt_form_view
+msgid "Confirm Receipt"
+msgstr "Xác nhận nhập"
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/smart_component.py:0
+msgid "Receive Component"
+msgstr "Nhập linh kiện"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Receive"
+msgstr "Nhập kho"
+
+#. module: smart_inventory
+#: model_terms:ir.actions.act_window,help:smart_inventory.action_smart_component_receipt
+msgid "Record a component receipt into Smart Inventory stock."
+msgstr "Ghi nhận nhập linh kiện vào tồn Kho thông minh."
+
+#. module: smart_inventory
+#: model_terms:ir.actions.act_window,help:smart_inventory.action_smart_component_receipt
+msgid ""
+"Use this for spare parts and components that are <strong>not</strong> Odoo "
+"products on a standard receipt. Product receipts still use "
+"<strong>Receipts</strong> (purchase / transfer)."
+msgstr ""
+"Dùng cho linh kiện/vật tư <strong>không</strong> phải sản phẩm Odoo trên "
+"phiếu nhập chuẩn. Nhập sản phẩm vẫn dùng <strong>Phiếu nhập</strong> (mua hàng / chuyển kho)."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "%(name)s is tracked by unit code. Enter at least one unit code."
+msgstr "%(name)s theo dõi theo mã đơn vị. Nhập ít nhất một mã."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "These unit codes already exist: %s"
+msgstr "Các mã đơn vị đã tồn tại: %s"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "Received quantity must be greater than zero."
+msgstr "Số lượng nhập phải lớn hơn 0."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component_receipt.py:0
+#, python-format
+msgid "Duplicate unit code in list: %s"
+msgstr "Mã đơn vị trùng trong danh sách: %s"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component_receipt.py:0
+#, python-format
+msgid "Component receipts cannot be cancelled once confirmed."
+msgstr "Phiếu nhập linh kiện đã xác nhận không thể hủy."

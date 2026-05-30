@@ -101,8 +101,16 @@ Dashboard tùy chỉnh (client action), gồm:
 | **Receipts** | Phiếu nhập kho |
 | **Deliveries** | Lệnh giao hàng |
 | **Internal** | Chuyển kho nội bộ |
+| **Component Receipts** | **Nhập linh kiện** (tồn `smart.component`, không qua phiếu nhập sản phẩm) |
 
-Màn hình trống hiển thị hướng dẫn tiếng Việt (không còn link cài Barcode trả phí của Odoo).
+**Phân biệt nhập hàng:**
+
+| Loại | Menu / thao tác | Tăng tồn |
+|------|------------------|----------|
+| **Sản phẩm Odoo** | Operations → **Receipts** (PO, quét mã sản phẩm) | `stock.quant` / sản phẩm |
+| **Linh kiện Smart** | Operations → Components → **Component Receipts**, hoặc nút **Receive** trên form linh kiện | `smart.component` (số lượng hoặc mã đơn vị) |
+
+Màn hình trống phiếu nhập sản phẩm hiển thị hướng dẫn tiếng Việt (không còn link cài Barcode trả phí của Odoo).
 
 #### Điều chỉnh (Adjustments)
 
@@ -385,7 +393,7 @@ addons/
 
 | Module | Version |
 |--------|---------|
-| smart_inventory | 18.0.9.1.4 |
+| smart_inventory | 18.0.9.1.6 |
 | smart_procurement | 18.0.1.0.1 |
 | smart_purchase_request | 18.0.1.2.0 |
 | smart_manufacturing | 18.0.1.0.0 |

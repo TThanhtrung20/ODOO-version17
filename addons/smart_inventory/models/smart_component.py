@@ -199,3 +199,57 @@ class SmartComponent(models.Model):
         self.qty_on_hand += quantity
         if usage:
             usage.unlink()
+
+    def receive_stock(self, quantity=0.0, unit_codes=None, warehouse=None, origin=None):
+        """Increase component stock (bulk qty or new unit codes)."""
+        self.ensure_one()
+        if warehouse and (not self.warehouse_id or warehouse.id != self.warehouse_id.id):
+            self.warehouse_id = warehouse
+
+        Unit = self.env["smart.component.unit"]
+        if self.use_unit_tracking:
+            codes = unit_codes or []
+            if not codes:
+                raise UserError(
+                    _("%(name)s is tracked by unit code. Enter at least one unit code.")
+                    % {"name": self.name}
+                )
+            existing = Unit.search(
+                [("component_id", "=", self.id), ("unit_code", "in", codes)]
+            )
+            if existing:
+                dup = ", ".join(existing.mapped("unit_code"))
+                raise UserError(_("These unit codes already exist: %s") % dup)
+            units = Unit.create(
+                [
+                    {
+                        "component_id": self.id,
+                        "unit_code": code,
+                        "state": "in_stock",
+                    }
+                    for code in codes
+                ]
+            )
+            return units
+
+        qty = quantity or 0.0
+        if qty <= 0:
+            raise UserError(_("Received quantity must be greater than zero."))
+        self.qty_on_hand += qty
+        return Unit
+
+    def action_receive_stock(self):
+        self.ensure_one()
+        warehouse = self.warehouse_id or self.env["res.users"]._get_smart_inventory_warehouse()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Receive Component"),
+            "res_model": "smart.component.receipt",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_component_id": self.id,
+                "default_warehouse_id": warehouse.id if warehouse else False,
+                "default_quantity": 1.0,
+            },
+        }

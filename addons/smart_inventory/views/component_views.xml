@@ -93,6 +93,14 @@
             <form>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_receive_stock"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-download">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Receive</span>
+                            </div>
+                        </button>
                         <button name="action_view_units"
                                 type="object"
                                 class="oe_stat_button"
