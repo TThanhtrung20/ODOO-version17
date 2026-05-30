@@ -5,7 +5,7 @@
         <field name="name">smart.purchase.request.list</field>
         <field name="model">smart.purchase.request</field>
         <field name="arch" type="xml">
-            <list string="Purchase Requests" decoration-muted="state == 'cancelled'" decoration-danger="state == 'rejected'">
+            <tree string="Purchase Requests" decoration-muted="state == 'cancelled'" decoration-danger="state == 'rejected'">
                 <field name="name"/>
                 <field name="request_type"/>
                 <field name="requester_id"/>
@@ -18,7 +18,7 @@
                     decoration-success="state in ('approved', 'po_created', 'done')"
                     decoration-danger="state == 'rejected'"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -85,7 +85,7 @@
                             <field name="date_request" readonly="state != 'draft'"/>
                             <field name="date_required" readonly="state != 'draft'"/>
                             <field name="vendor_id" readonly="state != 'draft'"/>
-                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="company_id" invisible="1"/>
                         </group>
                     </group>
                     <group>
@@ -95,7 +95,7 @@
                     <notebook>
                         <page string="Lines" name="lines">
                             <field name="line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
+                                <tree editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id"/>
                                     <field name="name"/>
@@ -104,7 +104,7 @@
                                     <field name="estimated_price"/>
                                     <field name="estimated_subtotal"/>
                                     <field name="notes"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                     </notebook>
@@ -146,7 +146,7 @@
     <record id="action_smart_purchase_request" model="ir.actions.act_window">
         <field name="name">Purchase Requests</field>
         <field name="res_model">smart.purchase.request</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="context">{'search_default_my_requests': 0}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

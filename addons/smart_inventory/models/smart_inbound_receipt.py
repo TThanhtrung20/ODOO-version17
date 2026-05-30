@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .product_compat import product_is_storable, product_storable_domain
+
 
 class SmartInboundReceipt(models.Model):
     _name = "smart.inbound.receipt"
@@ -171,7 +173,7 @@ class SmartInboundReceipt(models.Model):
                         },
                     )
                 )
-            elif pol.product_id and pol.product_id.is_storable:
+            elif pol.product_id and product_is_storable(pol.product_id):
                 product_commands.append(
                     (
                         0,
@@ -339,7 +341,7 @@ class SmartInboundReceipt(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Receipts"),
             "res_model": "smart.component.receipt",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "domain": [("inbound_receipt_id", "=", self.id)],
         }
 
@@ -360,7 +362,7 @@ class SmartInboundReceiptLine(models.Model):
         "product.product",
         string="Product",
         required=True,
-        domain="[('is_storable', '=', True)]",
+        domain=lambda self: product_storable_domain(self.env),
     )
     product_default_code = fields.Char(
         related="product_id.default_code",

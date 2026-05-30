@@ -1,6 +1,12 @@
 # Odoo Tutorial — Smart ERP
 
-Triển khai Odoo 18 (Docker) với bộ addon **Smart** cho kho, mua hàng, sản xuất và bảo trì.
+Triển khai Odoo **17 hoặc 18** (Docker) với bộ addon **Smart** cho kho, mua hàng, sản xuất và bảo trì.
+
+Trong `docker-compose.yml` đổi `image: odoo:17` hoặc `odoo:18`. Addon dùng view `tree` và version dạng `9.3.2` (Odoo tự gắn `17.0` / `18.0`).
+
+**Mỗi major version cần database riêng** — DB `odoo_tutorial` tạo trên Odoo 18 không mở được trên 17 (lỗi schema, ví dụ `res_partner.date`). Trên 17: tạo DB mới hoặc restore backup 17.
+
+Sau khi đổi bản: `docker compose up -d` rồi `-u` module; trình duyệt **Ctrl+Shift+R** (xóa cache web Odoo 18 nếu vừa hạ từ 18).
 
 ## Tài liệu
 

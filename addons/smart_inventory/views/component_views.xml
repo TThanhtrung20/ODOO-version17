@@ -51,7 +51,7 @@
         <field name="name">smart.component.list</field>
         <field name="model">smart.component</field>
         <field name="arch" type="xml">
-            <list>
+            <tree>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="warehouse_id" optional="show"/>
                 <field name="category_id"/>
@@ -67,7 +67,7 @@
                 <field name="qty_per_package" optional="show"/>
                 <field name="active"/>
                 <field name="usage_count" optional="hide"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -76,7 +76,7 @@
         <field name="model">smart.component</field>
         <field name="priority">20</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <tree create="0">
                 <field name="currency_id" column_invisible="1"/>
                 <field name="warehouse_id"/>
                 <field name="category_id"/>
@@ -96,7 +96,7 @@
                 <field name="qty_per_package" optional="hide"/>
                 <field name="package_count" optional="hide" decoration-danger="package_count &lt;= 0"/>
                 <field name="usage_count" optional="hide"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -105,6 +105,7 @@
         <field name="model">smart.component</field>
         <field name="arch" type="xml">
             <form>
+                <field name="company_id" invisible="1"/>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_receive_stock"
@@ -176,19 +177,19 @@
                     <notebook>
                         <page string="Unit Codes" name="units" invisible="not use_unit_tracking">
                             <field name="unit_ids" context="{'default_component_id': id}">
-                                <list editable="bottom">
+                                <tree editable="bottom">
                                     <field name="model_code" optional="show"/>
                                     <field name="unit_code"/>
                                     <field name="state"/>
                                     <field name="product_tmpl_id" optional="show" readonly="1"/>
                                     <field name="product_id" optional="hide" readonly="1"/>
                                     <field name="note" optional="hide"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                         <page string="Usage History" name="usage_history">
                             <field name="usage_ids" readonly="1">
-                                <list>
+                                <tree>
                                     <field name="date"/>
                                     <field name="product_tmpl_id"/>
                                     <field name="unit_codes_display"/>
@@ -196,7 +197,7 @@
                                     <field name="package_count"/>
                                     <field name="qty_on_hand_after"/>
                                     <field name="package_count_after"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                     </notebook>
@@ -249,9 +250,9 @@
     <record id="action_smart_component_master" model="ir.actions.act_window">
         <field name="name">Components</field>
         <field name="res_model">smart.component</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_list_view')}),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('smart_component_list_view')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
         <field name="context">{'search_default_my_warehouse': 1}</field>
         <field name="help" type="html">
@@ -267,9 +268,9 @@
     <record id="action_smart_component_stock" model="ir.actions.act_window">
         <field name="name">Component Stock</field>
         <field name="res_model">smart.component</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">tree,kanban,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_stock_list_view')}),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('smart_component_stock_list_view')}),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('smart_component_kanban_view')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
         <field name="context">{'search_default_in_stock': 0, 'search_default_my_warehouse': 1}</field>
@@ -286,9 +287,9 @@
     <record id="action_smart_alerts" model="ir.actions.act_window">
         <field name="name">Stock Alerts</field>
         <field name="res_model">product.product</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="domain">[
-            ('is_storable', '=', True),
+            ('smart_is_storable_compat', '=', True),
             '|', ('smart_min_qty', '>', 0), ('smart_is_critical', '=', True),
             ('smart_stock_status', 'in', ['low', 'out', 'over']),
         ]</field>
@@ -299,7 +300,7 @@
         <field name="name">smart.component.usage.list</field>
         <field name="model">smart.component.usage</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0" delete="0">
+            <tree create="0" edit="0" delete="0">
                 <field name="date"/>
                 <field name="warehouse_id" optional="show"/>
                 <field name="component_id"/>
@@ -312,7 +313,7 @@
                 <field name="qty_on_hand_after"/>
                 <field name="package_count_after"/>
                 <field name="note"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -339,7 +340,7 @@
     <record id="action_smart_component_usage" model="ir.actions.act_window">
         <field name="name">Component Usage</field>
         <field name="res_model">smart.component.usage</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">tree</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No usage history yet
@@ -353,7 +354,7 @@
     <record id="action_smart_components" model="ir.actions.act_window">
         <field name="name">Components</field>
         <field name="res_model">smart.component</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
     </record>
 
 </odoo>

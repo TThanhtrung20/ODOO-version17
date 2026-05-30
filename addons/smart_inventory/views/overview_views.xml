@@ -4,7 +4,6 @@
         <field name="name">Warehouse Overview</field>
         <field name="tag">smart_inventory_overview</field>
         <field name="target">main</field>
-        <field name="path">smart-inventory</field>
     </record>
 
     <record id="smart_stock_picking_type_kanban" model="ir.ui.view">

@@ -30,7 +30,8 @@ class IrActionsActWindow(models.Model):
         ctx = dict(ctx)
         ctx.setdefault("search_default_my_warehouse", 1)
         ctx.setdefault("default_warehouse_id", user_wh.id)
-        ctx.setdefault("searchpanel_default_warehouse_id", user_wh.id)
+        # Odoo 17+ search panel expects an iterable of value ids, not a scalar.
+        ctx.setdefault("searchpanel_default_warehouse_id", [user_wh.id])
         action["context"] = ctx
         return action
 

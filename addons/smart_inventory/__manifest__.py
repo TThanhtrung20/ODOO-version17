@@ -1,6 +1,6 @@
 {
     "name": "Smart Inventory",
-    "version": "18.0.9.3.2",
+    "version": "9.3.2",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Smart warehouse, component categories and stock tracking",
@@ -15,7 +15,6 @@
         "data/component_issue_sequence.xml",
         "data/inbound_receipt_sequence.xml",
         "data/component_unit_init.xml",
-        "data/fix_orphan_menu_action.xml",
         "views/component_category_views.xml",
         "views/component_unit_views.xml",
         "views/component_views.xml",
@@ -28,7 +27,8 @@
         "views/overview_views.xml",
         "views/product_views.xml",
         "views/res_users_views.xml",
-        "views/menu_views.xml"
+        "views/menu_views.xml",
+        "data/fix_orphan_menu_action.xml",
     ],
     "assets": {
         "web.assets_backend": [

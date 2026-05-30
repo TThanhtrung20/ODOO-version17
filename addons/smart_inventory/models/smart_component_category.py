@@ -66,7 +66,7 @@ class SmartComponentCategory(models.Model):
             "type": "ir.actions.act_window",
             "name": self.name,
             "res_model": "smart.component",
-            "view_mode": "list,form,kanban",
+            "view_mode": "tree,form,kanban",
             "domain": [("category_id", "child_of", self.id)],
             "context": {"default_category_id": self.id},
         }

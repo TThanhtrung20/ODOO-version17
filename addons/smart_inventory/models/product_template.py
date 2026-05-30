@@ -1,8 +1,28 @@
 from odoo import _, api, fields, models
 
+from .product_compat import template_is_storable, template_storable_domain
+
 
 class ProductTemplate(models.Model):
     _inherit = "product.template"
+
+    smart_is_storable_compat = fields.Boolean(
+        string="Storable (compat)",
+        compute="_compute_smart_is_storable_compat",
+        search="_search_smart_is_storable_compat",
+    )
+
+    @api.depends("detailed_type", "product_variant_ids")
+    def _compute_smart_is_storable_compat(self):
+        for template in self:
+            template.smart_is_storable_compat = template_is_storable(template)
+
+    @api.model
+    def _search_smart_is_storable_compat(self, operator, value):
+        if operator != "=" or not isinstance(value, bool):
+            return NotImplemented
+        domain = template_storable_domain(self.env)
+        return domain if value else ["!"] + domain
 
     smart_min_qty = fields.Float(
         string="Min Quantity",
@@ -167,7 +187,7 @@ class ProductTemplate(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Usage"),
             "res_model": "smart.component.usage",
-            "view_mode": "list",
+            "view_mode": "tree",
             "domain": [("id", "in", usage_ids)],
         }
 
@@ -177,7 +197,7 @@ class ProductTemplate(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Product Variants"),
             "res_model": "product.product",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "domain": [("product_tmpl_id", "=", self.id)],
             "context": {"default_product_tmpl_id": self.id},
         }
@@ -213,7 +233,7 @@ class ProductTemplate(models.Model):
             "type": "ir.actions.act_window",
             "name": _("Component Issues"),
             "res_model": "smart.component.issue",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "domain": [("product_tmpl_id", "=", self.id)],
             "context": {"default_product_tmpl_id": self.id},
         }
