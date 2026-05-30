@@ -1,12 +1,17 @@
 from ast import literal_eval
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class StockPickingType(models.Model):
     _inherit = "stock.picking.type"
 
     SMART_INVENTORY_OPERATION_CODES = ("incoming", "outgoing", "internal")
+    SMART_OPERATION_TITLES = {
+        "incoming": "Receipts",
+        "outgoing": "Deliveries",
+        "internal": "Internal Transfers",
+    }
 
     def _get_action(self, action_xmlid):
         action = super()._get_action(action_xmlid)
@@ -70,7 +75,9 @@ class StockPickingType(models.Model):
             operations.append(
                 {
                     "id": picking_type.id,
-                    "name": picking_type.name,
+                    "name": self.SMART_OPERATION_TITLES.get(
+                        picking_type.code, picking_type.name
+                    ),
                     "warehouse": picking_type.warehouse_id.display_name or "",
                     "code": picking_type.code,
                     "ready": ready_counts[picking_type.id],
@@ -84,7 +91,7 @@ class StockPickingType(models.Model):
             "kpis": [
                 {
                     "key": "to_receive",
-                    "label": _("To Receive"),
+                    "label": "To Receive",
                     "value": to_receive,
                     "icon": "fa-arrow-down",
                     "tone": "receive",
@@ -93,7 +100,7 @@ class StockPickingType(models.Model):
                 },
                 {
                     "key": "to_deliver",
-                    "label": _("To Deliver"),
+                    "label": "To Deliver",
                     "value": to_deliver,
                     "icon": "fa-arrow-up",
                     "tone": "deliver",
@@ -102,7 +109,7 @@ class StockPickingType(models.Model):
                 },
                 {
                     "key": "waiting",
-                    "label": _("Waiting"),
+                    "label": "Waiting",
                     "value": waiting,
                     "icon": "fa-hourglass-half",
                     "tone": "waiting",
@@ -111,7 +118,7 @@ class StockPickingType(models.Model):
                 },
                 {
                     "key": "late",
-                    "label": _("Late"),
+                    "label": "Late",
                     "value": late,
                     "icon": "fa-clock-o",
                     "tone": "late",
@@ -120,7 +127,7 @@ class StockPickingType(models.Model):
                 },
                 {
                     "key": "alerts",
-                    "label": _("Stock Alerts"),
+                    "label": "Stock Alerts",
                     "value": alerts,
                     "icon": "fa-exclamation-triangle",
                     "tone": "alerts",
@@ -129,22 +136,22 @@ class StockPickingType(models.Model):
             ],
             "quick_links": [
                 {
-                    "label": _("Products"),
+                    "label": "Products",
                     "icon": "fa-cubes",
                     "action_xmlid": "stock.product_template_action_product",
                 },
                 {
-                    "label": _("Components"),
+                    "label": "Components",
                     "icon": "fa-puzzle-piece",
                     "action_xmlid": "smart_inventory.action_smart_component_stock",
                 },
                 {
-                    "label": _("Replenishment"),
+                    "label": "Replenishment",
                     "icon": "fa-refresh",
                     "action_xmlid": "stock.action_replenishment",
                 },
                 {
-                    "label": _("Physical Inventory"),
+                    "label": "Physical Inventory",
                     "icon": "fa-clipboard",
                     "action_xmlid": "stock.action_view_inventory_tree",
                 },

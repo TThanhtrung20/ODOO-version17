@@ -402,13 +402,6 @@ msgstr "Chỉ đề xuất đã gửi mới được trưởng bộ phận duy�
 #. odoo-python
 #: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
 #, python-format
-msgid "Request is not ready for purchasing approval."
-msgstr "Đề xuất chưa sẵn sàng để phòng mua hàng duyệt."
-
-#. module: smart_purchase_request
-#. odoo-python
-#: code:addons/smart_purchase_request/models/smart_purchase_request.py:0
-#, python-format
 msgid "Cannot reject this request."
 msgstr "Không thể từ chối đề xuất này."
 
@@ -477,3 +470,77 @@ msgstr "Đề xuất mua: đa công ty"
 #: model:ir.sequence,name:smart_purchase_request.seq_smart_purchase_request
 msgid "Smart Purchase Request"
 msgstr "Đề xuất mua hàng"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__nvlsx_import_key
+msgid "NVLSX Import Key"
+msgstr "Khóa import NVLSX"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__nvlsx_sheet
+msgid "NVLSX Sheet"
+msgstr "Sheet NVLSX"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__nvlsx_category
+msgid "NVLSX Category"
+msgstr "Nhóm NVLSX"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "NVLSX Import"
+msgstr "Import NVLSX"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_purchase_request_search
+msgid "NVLSX Sheet"
+msgstr "Sheet NVLSX"
+
+#. module: smart_purchase_request
+#: model:ir.model,name:smart_purchase_request.model_smart_nvlsx_import_wizard
+msgid "Import NVLSX Excel"
+msgstr "Import file Excel NVLSX"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_nvlsx_import_wizard__file_path
+msgid "File path on server"
+msgstr "Đường dẫn file trên server"
+
+#. module: smart_purchase_request
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_nvlsx_import_wizard__skip_existing
+msgid "Skip already imported rows"
+msgstr "Bỏ qua dòng đã import"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_nvlsx_import_wizard_form
+msgid "Import NVLSX Excel"
+msgstr "Import file Excel NVLSX"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.view_smart_nvlsx_import_wizard_form
+msgid "Import"
+msgstr "Import"
+
+#. module: smart_purchase_request
+#: model:ir.actions.act_window,name:smart_purchase_request.action_smart_nvlsx_import_wizard
+msgid "Import NVLSX Excel"
+msgstr "Import file Excel NVLSX"
+
+#. module: smart_purchase_request
+#: model:ir.ui.menu,name:smart_purchase_request.menu_smart_nvlsx_import
+msgid "Import NVLSX"
+msgstr "Import NVLSX"
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/wizard/smart_nvlsx_import_wizard.py:0
+#, python-format
+msgid "NVLSX import done: %(created)s created, %(skipped)s skipped, %(errors)s errors."
+msgstr "Import NVLSX xong: tạo %(created)s, bỏ qua %(skipped)s, lỗi %(errors)s."
+
+#. module: smart_purchase_request
+#. odoo-python
+#: code:addons/smart_purchase_request/wizard/smart_nvlsx_import_wizard.py:0
+#, python-format
+msgid "NVLSX Import"
+msgstr "Import NVLSX"

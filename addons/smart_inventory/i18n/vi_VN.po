@@ -444,3 +444,488 @@ msgstr "Ống nước & van"
 #: model:smart.component.category,name:smart_inventory.component_category_general
 msgid "General Supplies"
 msgstr "Vật tư chung"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "No receipts to process yet."
+msgstr "Chưa có phiếu nhập cần xử lý."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "Create a receipt from a purchase order or register goods when they arrive."
+msgstr "Tạo phiếu nhập từ đơn mua hoặc ghi nhận hàng khi nhận được."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "No delivery orders to process."
+msgstr "Chưa có lệnh giao hàng cần xử lý."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "Ready delivery orders will appear here."
+msgstr "Lệnh giao sẵn sàng sẽ hiển thị tại đây."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "No transfers to process."
+msgstr "Chưa có phiếu chuyển kho cần xử lý."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking.py:0
+#, python-format
+msgid "Use internal transfers to move stock between locations."
+msgstr "Dùng chuyển kho nội bộ để di chuyển hàng giữa các vị trí."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "To Receive"
+msgstr "Cần nhập"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "To Deliver"
+msgstr "Cần giao"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "Late"
+msgstr "Trễ hạn"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "Replenishment"
+msgstr "Bổ sung tồn"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+#, python-format
+msgid "Physical Inventory"
+msgstr "Kiểm kê"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Inbound, outbound, transfers and stock alerts at a glance"
+msgstr "Nhập, xuất, chuyển kho và cảnh báo tồn trong một màn hình"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Quick access"
+msgstr "Truy cập nhanh"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Operations by warehouse"
+msgstr "Hoạt động theo kho"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Open"
+msgstr "Mở"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "No warehouse operations configured yet."
+msgstr "Chưa cấu hình thao tác kho."
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "To Process"
+msgstr "Cần xử lý"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "IN"
+msgstr "NHẬP"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "OUT"
+msgstr "XUẤT"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "INT"
+msgstr "NỘI BỘ"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "Component Units"
+msgstr "Mã đơn vị linh kiện"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "No component units selected."
+msgstr "Chưa chọn mã đơn vị linh kiện."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "These units are not in stock: %s"
+msgstr "Các mã sau không còn trong kho: %s"
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component.py:0
+#, python-format
+msgid "%(name)s uses unit tracking. Select specific unit codes when picking."
+msgstr "%(name)s theo dõi theo mã đơn vị. Chọn mã cụ thể khi lấy linh kiện."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_product_component_line.py:0
+#, python-format
+msgid "Some unit codes do not belong to the selected component."
+msgstr "Một số mã đơn vị không thuộc linh kiện đã chọn."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_product_component_line.py:0
+#, python-format
+msgid "Select unit code(s) for %(component)s."
+msgstr "Chọn mã đơn vị cho %(component)s."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component_unit.py:0
+#, python-format
+msgid "A unit in use must be linked to a product."
+msgstr "Đơn vị đang sử dụng phải gắn với sản phẩm."
+
+#. module: smart_inventory
+#. odoo-python
+#: code:addons/smart_inventory/models/smart_component_unit.py:0
+#, python-format
+msgid "Unit %(code)s is not available (status: %(state)s)."
+msgstr "Mã %(code)s không khả dụng (trạng thái: %(state)s)."
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_overview
+msgid "Overview"
+msgstr "Tổng quan"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_operations
+msgid "Operations"
+msgstr "Vận hành"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_transfers
+msgid "Transfers"
+msgstr "Chuyển kho"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_receipts
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+msgid "Receipts"
+msgstr "Phiếu nhập kho"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_deliveries
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+msgid "Deliveries"
+msgstr "Lệnh giao hàng"
+
+#. module: smart_inventory
+#: code:addons/smart_inventory/models/stock_picking_type.py:0
+msgid "Internal Transfers"
+msgstr "Chuyển kho nội bộ"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_internal
+msgid "Internal"
+msgstr "Chuyển nội bộ"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_adjustments
+msgid "Adjustments"
+msgstr "Điều chỉnh"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_physical_inventory
+msgid "Physical Inventory"
+msgstr "Kiểm kê"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_scrap
+msgid "Scrap"
+msgstr "Thanh lý"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_procurement
+msgid "Procurement"
+msgstr "Mua hàng"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_replenishment
+msgid "Replenishment"
+msgstr "Bổ sung tồn"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_ops
+msgid "Components"
+msgstr "Linh kiện"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_component_units
+msgid "Component Units"
+msgstr "Mã đơn vị linh kiện"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_products_root
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_products
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_product_config
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_lots
+msgid "Lots/Serial Numbers"
+msgstr "Lô / Số seri"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_reporting
+msgid "Reporting"
+msgstr "Báo cáo"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_moves_analysis
+msgid "Moves Analysis"
+msgstr "Phân tích luân chuyển"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_configuration
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_warehouse_config
+msgid "Warehouse Management"
+msgstr "Quản lý kho"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_warehouses
+msgid "Warehouses"
+msgstr "Kho hàng"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_locations
+msgid "Locations"
+msgstr "Vị trí"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_routes
+msgid "Routes"
+msgstr "Tuyến"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_rules
+msgid "Rules"
+msgstr "Quy tắc"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_operation_types
+msgid "Operations Types"
+msgstr "Loại thao tác"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_storage_categories
+msgid "Storage Categories"
+msgstr "Loại vị trí lưu"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_putaway
+msgid "Putaway Rules"
+msgstr "Quy tắc xếp chỗ"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_product_categories
+msgid "Product Categories"
+msgstr "Nhóm sản phẩm"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_product_attributes
+msgid "Attributes"
+msgstr "Thuộc tính"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_reordering_rules
+msgid "Reordering Rules"
+msgstr "Quy tắc đặt hàng lại"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_uom
+msgid "Units of Measures"
+msgstr "Đơn vị tính"
+
+#. module: smart_inventory
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_uom_categories
+msgid "UoM Categories"
+msgstr "Nhóm đơn vị tính"
+
+#. module: smart_inventory
+#: model:ir.model,name:smart_inventory.model_smart_component_unit
+msgid "Component Unit (Serial / Device Code)"
+msgstr "Đơn vị linh kiện (mã seri / thiết bị)"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__code
+msgid "Internal Reference"
+msgstr "Mã nội bộ"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__use_unit_tracking
+msgid "Track by Unit Code"
+msgstr "Theo dõi theo mã đơn vị"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__unit_in_stock_count
+msgid "Units In Stock"
+msgstr "Đơn vị còn kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component__unit_used_count
+msgid "Units In Use"
+msgstr "Đơn vị đang dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_unit__model_code
+msgid "Model Code"
+msgstr "Mã model"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_unit__unit_code
+msgid "Unit Serial"
+msgstr "Số seri đơn vị"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__smart_component_unit__state__in_stock
+msgid "In Stock"
+msgstr "Còn kho"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__smart_component_unit__state__used
+msgid "In Use"
+msgstr "Đang dùng"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__smart_component_unit__state__damaged
+msgid "Damaged"
+msgstr "Hư hỏng"
+
+#. module: smart_inventory
+#: model:ir.model.fields.selection,name:smart_inventory.selection__smart_component_unit__state__scrapped
+msgid "Scrapped"
+msgstr "Thanh lý"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "General Information"
+msgstr "Thông tin chung"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Stock"
+msgstr "Tồn kho"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Unit Codes"
+msgstr "Mã đơn vị"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
+msgid "Picks"
+msgstr "Lần lấy"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_search_view
+msgid "Out of Stock"
+msgstr "Hết hàng"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_search_view
+msgid "In Stock"
+msgstr "Còn hàng"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_search_view
+msgid "Low Packages"
+msgstr "Ít bao"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_search_view
+msgid "Group By"
+msgstr "Nhóm theo"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_search_smart_inventory
+msgid "Critical Items"
+msgstr "Hàng quan trọng"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_search_smart_inventory
+msgid "Overstock"
+msgstr "Tồn vượt"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Open All Variants"
+msgstr "Mở tất cả biến thể"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.product_template_form_smart_inventory
+msgid "Variant"
+msgstr "Biến thể"
+
+#. module: smart_inventory
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_category_form_view
+msgid "Child Categories"
+msgstr "Loại con"

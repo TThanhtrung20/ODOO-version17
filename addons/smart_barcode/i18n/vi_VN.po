@@ -1,0 +1,157 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_barcode
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-05-30 12:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_barcode
+#: model:ir.model,name:smart_barcode.model_smart_barcode_scan_wizard
+msgid "Barcode Scan Wizard"
+msgstr "Quét mã vạch"
+
+#. module: smart_barcode
+#: model:ir.model.fields,field_description:smart_barcode.field_smart_barcode_scan_wizard__picking_id
+msgid "Transfer"
+msgstr "Phiếu chuyển kho"
+
+#. module: smart_barcode
+#: model:ir.model.fields,field_description:smart_barcode.field_smart_barcode_scan_wizard__barcode
+msgid "Barcode / Serial"
+msgstr "Mã vạch / Seri"
+
+#. module: smart_barcode
+#: model:ir.model.fields,field_description:smart_barcode.field_smart_barcode_scan_wizard__last_message
+msgid "Last result"
+msgstr "Kết quả lần quét cuối"
+
+#. module: smart_barcode
+#: model:ir.model.fields,field_description:smart_barcode.field_stock_picking__smart_last_scan_message
+msgid "Last Scan"
+msgstr "Lần quét cuối"
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "You cannot scan barcodes on a completed or cancelled transfer."
+msgstr "Không thể quét mã trên phiếu đã hoàn thành hoặc đã hủy."
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "Scan Barcode"
+msgstr "Quét mã vạch"
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "Barcode is empty."
+msgstr "Mã vạch trống."
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "No product or component unit found for \"%s\"."
+msgstr "Không tìm thấy sản phẩm hoặc mã linh kiện cho \"%s\"."
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "Product %(name)s is not storable. Enable inventory tracking on the product."
+msgstr "Sản phẩm %(name)s không theo dõi tồn kho. Bật theo dõi tồn trên sản phẩm."
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid "Added %(qty)s × %(product)s (total on transfer: %(total)s)"
+msgstr "Đã thêm %(qty)s × %(product)s (tổng trên phiếu: %(total)s)"
+
+#. module: smart_barcode
+#. odoo-python
+#: code:addons/smart_barcode/models/stock_picking.py:0
+#, python-format
+msgid ""
+"Component unit %(serial)s — %(component)s (%(state)s). Component stock is "
+"managed in Smart Inventory, not on this transfer."
+msgstr ""
+"Mã linh kiện %(serial)s — %(component)s (%(state)s). Tồn linh kiện quản lý "
+"trong Kho thông minh, không ghi trên phiếu chuyển này."
+
+#. module: smart_barcode
+#: model_terms:ir.ui.view,arch_db:smart_barcode.smart_barcode_scan_wizard_form
+msgid "Scan Barcode"
+msgstr "Quét mã vạch"
+
+#. module: smart_barcode
+#: model_terms:ir.ui.view,arch_db:smart_barcode.smart_barcode_scan_wizard_form
+msgid "Scan with USB scanner or type code, then click Add"
+msgstr "Quét bằng máy USB hoặc gõ mã, rồi bấm Thêm"
+
+#. module: smart_barcode
+#: model_terms:ir.ui.view,arch_db:smart_barcode.smart_barcode_scan_wizard_form
+msgid "Add"
+msgstr "Thêm"
+
+#. module: smart_barcode
+#: model_terms:ir.ui.view,arch_db:smart_barcode.smart_barcode_scan_wizard_form
+msgid "Close"
+msgstr "Đóng"
+
+#. module: smart_barcode
+#: model_terms:ir.ui.view,arch_db:smart_barcode.view_picking_form_smart_barcode
+msgid "Scan Barcode"
+msgstr "Quét mã vạch"
+
+#. module: smart_barcode
+#: model:ir.actions.act_window,name:smart_barcode.action_smart_barcode_receipts
+msgid "Scan on Receipts"
+msgstr "Quét trên phiếu nhập"
+
+#. module: smart_barcode
+#: model:ir.ui.menu,name:smart_barcode.menu_smart_barcode
+msgid "Barcode Scan"
+msgstr "Quét mã vạch"
+
+#. module: smart_barcode
+#: model_terms:ir.actions.act_window,help:smart_barcode.action_smart_barcode_receipts
+msgid "Create a receipt, then scan barcodes"
+msgstr "Tạo phiếu nhập, sau đó quét mã vạch"
+
+#. module: smart_barcode
+#: model_terms:ir.actions.act_window,help:smart_barcode.action_smart_barcode_receipts
+msgid ""
+"<strong>Step 1:</strong> Click <strong>New</strong> to create a receipt (or "
+"open an existing one).<br/> <strong>Step 2:</strong> On the receipt form, "
+"click <strong>Scan Barcode</strong> at the top.<br/> <strong>Step 3:</"
+"strong> Scan product barcodes with a USB scanner or type the code, then "
+"click <strong>Add</strong>."
+msgstr ""
+"<strong>Bước 1:</strong> Bấm <strong>Mới</strong> để tạo phiếu nhập (hoặc "
+"mở phiếu có sẵn).<br/> <strong>Bước 2:</strong> Trên form phiếu nhập, bấm "
+"<strong>Quét mã vạch</strong> ở trên.<br/> <strong>Bước 3:</strong> Quét mã "
+"sản phẩm bằng máy USB hoặc gõ mã, rồi bấm <strong>Thêm</strong>."
+
+#. module: smart_barcode
+#: model_terms:ir.actions.act_window,help:smart_barcode.action_smart_barcode_receipts
+msgid ""
+"This is <strong>Smart Barcode</strong> (free, Community). Ignore the link to "
+"install Odoo's paid <em>Barcode / Mã vạch</em> app — you do not need it."
+msgstr ""
+"Đây là <strong>Smart Barcode</strong> (miễn phí, Community). Bỏ qua link cài "
+"app <em>Barcode / Mã vạch</em> trả phí của Odoo — bạn không cần dùng."
