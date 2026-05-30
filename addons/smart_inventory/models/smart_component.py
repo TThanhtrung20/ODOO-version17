@@ -191,9 +191,14 @@ class SmartComponent(models.Model):
         )
         result = {}
         for row in rows:
-            component = row["component_id"]
+            # Odoo 18 _read_group returns (group, aggregate) tuples.
+            if isinstance(row, dict):
+                component = row.get("component_id")
+                qty = row.get(qty_field, 0.0)
+            else:
+                component, qty = row[0], row[1]
             if component:
-                result[component.id] = row[qty_field]
+                result[component.id] = qty or 0.0
         return result
 
     @api.depends(

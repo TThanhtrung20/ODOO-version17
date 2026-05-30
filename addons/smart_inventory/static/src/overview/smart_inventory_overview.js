@@ -38,6 +38,10 @@ export class SmartInventoryOverview extends Component {
     }
 
     get subtitle() {
+        const warehouse = this.state.data?.smart_warehouse?.name;
+        if (warehouse) {
+            return _t("Default warehouse: %s", warehouse);
+        }
         return _t("Inbound, outbound, transfers and stock alerts at a glance");
     }
 

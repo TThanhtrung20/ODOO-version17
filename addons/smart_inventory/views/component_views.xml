@@ -216,6 +216,8 @@
                 <field name="category_complete_name"/>
                 <field name="warehouse_id"/>
                 <separator/>
+                <filter string="My Warehouse" name="my_warehouse"
+                        domain="[('matches_user_warehouse', '=', True)]"/>
                 <filter string="In Stock" name="in_stock" domain="[('qty_on_hand', '>', 0)]"/>
                 <filter string="Out of Stock" name="out_of_stock" domain="[('qty_on_hand', '&lt;=', 0)]"/>
                 <filter string="Low Packages" name="low_package"
@@ -251,6 +253,7 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_list_view')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
+        <field name="context">{'search_default_my_warehouse': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create your first component
@@ -269,7 +272,7 @@
             (0, 0, {'view_mode': 'list', 'view_id': ref('smart_component_stock_list_view')}),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('smart_component_kanban_view')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('smart_component_form_view')})]"/>
-        <field name="context">{'search_default_in_stock': 0}</field>
+        <field name="context">{'search_default_in_stock': 0, 'search_default_my_warehouse': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No components yet
