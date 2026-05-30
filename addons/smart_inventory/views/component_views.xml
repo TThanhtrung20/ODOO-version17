@@ -210,18 +210,36 @@
         <field name="model">smart.component</field>
         <field name="arch" type="xml">
             <search>
-                <field name="warehouse_id"/>
-                <field name="category_id"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="category_id"/>
+                <field name="category_complete_name"/>
+                <field name="warehouse_id"/>
                 <separator/>
-                <filter string="Out of Stock" name="out_of_stock" domain="[('qty_on_hand', '&lt;=', 0)]"/>
                 <filter string="In Stock" name="in_stock" domain="[('qty_on_hand', '>', 0)]"/>
-                <filter string="Low Packages" name="low_package" domain="[('package_count', '&lt;=', 1), ('qty_on_hand', '>', 0)]"/>
+                <filter string="Out of Stock" name="out_of_stock" domain="[('qty_on_hand', '&lt;=', 0)]"/>
+                <filter string="Low Packages" name="low_package"
+                        domain="[('package_count', '&lt;=', 1), ('qty_on_hand', '>', 0)]"/>
+                <separator/>
+                <filter string="Uncategorized" name="no_category" domain="[('category_id', '=', False)]"/>
+                <filter string="Sanitary Supplies" name="cat_sanitary"
+                        domain="[('category_id', 'child_of', %(smart_inventory.component_category_sanitary)d)]"/>
+                <filter string="Electrical &amp; Lighting" name="cat_electric"
+                        domain="[('category_id', 'child_of', %(smart_inventory.component_category_electric)d)]"/>
+                <filter string="Plumbing &amp; Valves" name="cat_plumbing"
+                        domain="[('category_id', 'child_of', %(smart_inventory.component_category_plumbing)d)]"/>
+                <filter string="General Supplies" name="cat_general"
+                        domain="[('category_id', 'child_of', %(smart_inventory.component_category_general)d)]"/>
                 <group expand="0" string="Group By">
-                    <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
-                    <filter string="Component Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Component Category" name="group_category"
+                            context="{'group_by': 'category_id'}"/>
+                    <filter string="Warehouse" name="group_warehouse"
+                            context="{'group_by': 'warehouse_id'}"/>
                 </group>
+                <searchpanel>
+                    <field name="category_id" icon="fa-tag" enable_counters="1" hierarchize="1"/>
+                    <field name="warehouse_id" icon="fa-building-o" enable_counters="1" select="multi"/>
+                </searchpanel>
             </search>
         </field>
     </record>
