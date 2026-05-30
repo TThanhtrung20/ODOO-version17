@@ -21,7 +21,7 @@ class SmartComponentCategory(models.Model):
         ondelete="restrict",
         index=True,
     )
-    parent_path = fields.Char(index=True)
+    parent_path = fields.Char(index=True, unaccent=False)
     child_ids = fields.One2many("smart.component.category", "parent_id", string="Child Categories")
     sequence = fields.Integer(default=10)
     description = fields.Text(string="Description", translate=True)

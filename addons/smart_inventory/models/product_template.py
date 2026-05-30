@@ -1,6 +1,10 @@
 from odoo import _, api, fields, models
 
-from .product_compat import template_is_storable, template_storable_domain
+from .product_compat import (
+    template_is_storable,
+    template_storable_compute_depends,
+    template_storable_domain,
+)
 
 
 class ProductTemplate(models.Model):
@@ -12,7 +16,7 @@ class ProductTemplate(models.Model):
         search="_search_smart_is_storable_compat",
     )
 
-    @api.depends("detailed_type", "product_variant_ids")
+    @api.depends(lambda self: template_storable_compute_depends(self.env))
     def _compute_smart_is_storable_compat(self):
         for template in self:
             template.smart_is_storable_compat = template_is_storable(template)

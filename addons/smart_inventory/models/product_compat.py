@@ -29,6 +29,19 @@ def template_storable_domain(env):
     return [("product_variant_ids.is_storable", "=", True)]
 
 
+def product_storable_compute_depends(product_model):
+    """@api.depends fields valid on both Odoo 17 and 18."""
+    if "is_storable" in product_model._fields:
+        return ["is_storable"]
+    return ["detailed_type", "type"]
+
+
+def template_storable_compute_depends(env):
+    if "is_storable" in env["product.product"]._fields:
+        return ["product_variant_ids.is_storable"]
+    return ["detailed_type", "product_variant_ids"]
+
+
 def template_is_storable(template):
     if not template:
         return False

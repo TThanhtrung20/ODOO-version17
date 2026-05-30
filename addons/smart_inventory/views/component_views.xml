@@ -19,7 +19,7 @@
                 <field name="uom"/>
                 <field name="usage_count"/>
                 <templates>
-                    <t t-name="card">
+                    <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
                             <div class="o_kanban_record_top mb-2">
                                 <strong class="o_kanban_record_title">

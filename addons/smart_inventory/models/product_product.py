@@ -1,6 +1,10 @@
 from odoo import _, api, fields, models
 
-from .product_compat import product_is_storable, product_storable_domain
+from .product_compat import (
+    product_is_storable,
+    product_storable_compute_depends,
+    product_storable_domain,
+)
 
 
 class ProductProduct(models.Model):
@@ -28,7 +32,7 @@ class ProductProduct(models.Model):
         search="_search_smart_is_storable_compat",
     )
 
-    @api.depends("detailed_type", "type")
+    @api.depends(lambda self: product_storable_compute_depends(self))
     def _compute_smart_is_storable_compat(self):
         for product in self:
             product.smart_is_storable_compat = product_is_storable(product)
