@@ -13,6 +13,8 @@
                 <field name="worked_hours" widget="float_time"/>
                 <field name="expected_hours" widget="float_time" optional="show"/>
                 <field name="is_late" optional="show"/>
+                <field name="in_location" string="Check-in GPS" optional="show"/>
+                <field name="out_location" string="Check-out GPS" optional="show"/>
                 <field name="is_public_holiday" optional="hide"/>
                 <field name="color" column_invisible="1"/>
             </tree>
@@ -43,6 +45,31 @@
                             <field name="out_mode" invisible="not check_out"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Location" name="location">
+                            <group>
+                                <group string="Check in">
+                                    <field name="in_location"/>
+                                    <field name="in_map_url" widget="url" string="Open on map" invisible="not in_map_url"/>
+                                    <field name="in_latitude" invisible="not in_latitude"/>
+                                    <field name="in_longitude" invisible="not in_latitude"/>
+                                    <field name="in_ip_address"/>
+                                    <field name="in_browser"/>
+                                </group>
+                                <group string="Check out" invisible="not check_out">
+                                    <field name="out_location"/>
+                                    <field name="out_map_url" widget="url" string="Open on map" invisible="not out_map_url"/>
+                                    <field name="out_latitude" invisible="not out_latitude"/>
+                                    <field name="out_longitude" invisible="not out_latitude"/>
+                                    <field name="out_ip_address"/>
+                                    <field name="out_browser"/>
+                                </group>
+                            </group>
+                            <div class="text-muted" invisible="in_map_url and (out_map_url or not check_out)">
+                                GPS is recorded when employees check in/out from the top bar and allow browser location access. Manual check-in or blocked location permission leaves this empty.
+                            </div>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
