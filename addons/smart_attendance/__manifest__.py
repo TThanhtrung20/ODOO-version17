@@ -1,6 +1,6 @@
 {
     "name": "Smart Attendance",
-    "version": "2.1.2",
+    "version": "2.2.0",
     "author": "LongDevLor",
     "category": "Human Resources/Attendances",
     "summary": "Employee check-in/out on standard HR employees (hr.employee)",
@@ -10,7 +10,9 @@
         "security/smart_attendance_security.xml",
         "security/ir.model.access.csv",
         "data/attendance_officer_actions.xml",
+        "data/leave_request_sequence.xml",
         "views/smart_attendance_config_views.xml",
+        "views/smart_attendance_leave_views.xml",
         "views/hr_employee_views.xml",
         "views/smart_hr_attendance_views.xml",
         "views/res_users_views.xml",

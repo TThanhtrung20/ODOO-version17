@@ -57,4 +57,22 @@
         groups="base.group_user"
     />
 
+    <menuitem
+        id="menu_smart_attendance_leave_requests"
+        name="Leave requests"
+        parent="menu_smart_attendance_root"
+        action="action_smart_attendance_leave_request"
+        sequence="20"
+        groups="smart_attendance.group_smart_attendance_officer"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_leave_my"
+        name="My leave requests"
+        parent="hr.menu_hr_root"
+        action="action_smart_attendance_leave_request_my"
+        sequence="26"
+        groups="base.group_user"
+    />
+
 </odoo>

@@ -191,7 +191,10 @@ class SmartHrAttendance(models.Model):
             start_t = config._float_to_time(work_line.hour_from)
             start_minutes = config._minutes_since_midnight(start_t)
             check_minutes = config._minutes_since_midnight(local_dt.time())
-            attendance.is_late = check_minutes > start_minutes + config.late_tolerance_minutes
+            extra_late = self.env["smart.attendance.leave.request"]._approved_late_minutes(
+                attendance.employee_id, check_date
+            )
+            attendance.is_late = check_minutes > start_minutes + config.late_tolerance_minutes + extra_late
 
     @api.depends("check_in", "check_out")
     def _compute_worked_hours(self):

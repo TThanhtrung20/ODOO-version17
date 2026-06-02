@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_smart_attendance_leave_request_tree" model="ir.ui.view">
+        <field name="name">smart.attendance.leave.request.tree</field>
+        <field name="model">smart.attendance.leave.request</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'approved'" decoration-danger="state == 'refused'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="request_type"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="days_count"/>
+                <field name="late_minutes" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'refused'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_smart_attendance_leave_request_form" model="ir.ui.view">
+        <field name="name">smart.attendance.leave.request.form</field>
+        <field name="model">smart.attendance.leave.request</field>
+        <field name="arch" type="xml">
+            <form string="Leave request">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state not in ('submitted', 'draft')" groups="smart_attendance.group_smart_attendance_officer"/>
+                    <button name="action_refuse" string="Refuse" type="object" invisible="state != 'submitted'" groups="smart_attendance.group_smart_attendance_officer"/>
+                    <button name="action_reset_draft" string="Reset to draft" type="object" invisible="state not in ('refused', 'submitted')" groups="smart_attendance.group_smart_attendance_officer"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="request_type" readonly="state != 'draft'"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="days_count"/>
+                        </group>
+                        <group>
+                            <field name="late_minutes" invisible="request_type != 'late'" readonly="state != 'draft'"/>
+                            <field name="expected_arrival" widget="float_time" invisible="request_type != 'late'" readonly="state != 'draft'"/>
+                            <field name="approver_id"/>
+                            <field name="approval_date"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" nolabel="1" readonly="state != 'draft'" placeholder="Describe the reason..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_smart_attendance_leave_request_search" model="ir.ui.view">
+        <field name="name">smart.attendance.leave.request.search</field>
+        <field name="model">smart.attendance.leave.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="name"/>
+                <filter string="My requests" name="my_requests" domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter string="To approve" name="to_approve" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter string="Monthly paid leave" name="monthly_paid" domain="[('request_type', '=', 'monthly_paid')]"/>
+                <filter string="Late arrival" name="late" domain="[('request_type', '=', 'late')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Type" name="type" context="{'group_by': 'request_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_attendance_leave_request" model="ir.actions.act_window">
+        <field name="name">Leave requests</field>
+        <field name="res_model">smart.attendance.leave.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_to_approve': 1}</field>
+        <field name="help" type="html">
+            <p>Employees submit paid leave, monthly leave, or late arrival requests. HR approves them.</p>
+        </field>
+    </record>
+
+    <record id="action_smart_attendance_leave_request_my" model="ir.actions.act_window">
+        <field name="name">My leave requests</field>
+        <field name="res_model">smart.attendance.leave.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'default_employee_id': False, 'search_default_my_requests': 1}</field>
+    </record>
+
+</odoo>

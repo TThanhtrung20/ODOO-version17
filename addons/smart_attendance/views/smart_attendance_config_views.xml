@@ -22,6 +22,9 @@
                             <field name="max_hours_per_shift" widget="float_time"/>
                         </group>
                     </group>
+                    <group string="Leave policy">
+                        <field name="monthly_paid_leave_days"/>
+                    </group>
                     <group string="Time rules">
                         <group>
                             <field name="late_tolerance_minutes"/>

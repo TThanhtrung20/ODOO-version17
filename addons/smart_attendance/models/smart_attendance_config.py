@@ -139,6 +139,12 @@ class SmartAttendanceConfig(models.Model):
         help="Used for overtime / long-shift warnings.",
     )
 
+    monthly_paid_leave_days = fields.Float(
+        string="Monthly paid leave (days / employee)",
+        default=1.0,
+        help="Number of paid leave days each employee may use per calendar month (monthly paid leave requests).",
+    )
+
     work_day_ids = fields.One2many(
         "smart.attendance.work.day",
         "config_id",
@@ -251,6 +257,10 @@ class SmartAttendanceConfig(models.Model):
         work_line = self.get_work_day_line(weekday)
         holiday = self.is_public_holiday(check_date)
         strict = self.schedule_enforcement == "strict"
+        LeaveRequest = self.env["smart.attendance.leave.request"]
+
+        if LeaveRequest._has_approved_leave_day(employee, check_date):
+            return False
 
         if holiday and self.block_check_in_on_holiday:
             msg = _("Today is a public holiday: %(name)s.", name=holiday.name)
@@ -290,8 +300,11 @@ class SmartAttendanceConfig(models.Model):
                 raise UserError(msg)
             return msg
 
-        late_limit = start_minutes + self.late_tolerance_minutes
+        extra_late = LeaveRequest._approved_late_minutes(employee, check_date)
+        late_limit = start_minutes + self.late_tolerance_minutes + extra_late
         if now_minutes > late_limit:
+            if extra_late:
+                return False
             return _(
                 "Check-in is late (after %(time)s + %(min)s min tolerance).",
                 time=start_t.strftime("%H:%M"),

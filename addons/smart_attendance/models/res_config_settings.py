@@ -38,6 +38,10 @@ class ResConfigSettings(models.TransientModel):
         related="smart_attendance_config_id.block_check_in_on_rest_day",
         readonly=False,
     )
+    smart_attendance_monthly_paid_leave = fields.Float(
+        related="smart_attendance_config_id.monthly_paid_leave_days",
+        readonly=False,
+    )
 
     def action_open_smart_attendance_config(self):
         config = self.company_id.smart_attendance_config()
