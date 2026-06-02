@@ -1,0 +1,435 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_attendance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-06-02 08:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_attendance
+#: model:ir.module.category,name:smart_attendance.module_category_smart_attendance
+msgid "Smart Attendance"
+msgstr "Chấm công thông minh"
+
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_own_reader
+msgid "User: Read own attendances"
+msgstr "Người dùng: Xem chấm công của mình"
+
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_officer
+msgid "Officer: Manage attendances"
+msgstr "Nhân sự chấm công: Quản lý chấm công"
+
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_manager
+msgid "Administrator"
+msgstr "Quản trị viên"
+
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_root
+msgid "Smart Attendance"
+msgstr "Chấm công thông minh"
+
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance
+msgid "Attendances"
+msgstr "Chấm công"
+
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_overview
+msgid "Overview"
+msgstr "Tổng quan"
+
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_reporting
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance_reporting
+msgid "Reporting"
+msgstr "Báo cáo"
+
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance_reporting
+msgid "Attendance Reporting"
+msgstr "Báo cáo chấm công"
+
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_smart_hr_attendance
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__employee_id
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__check_in
+msgid "Check In"
+msgstr "Giờ vào"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__check_out
+msgid "Check Out"
+msgstr "Giờ ra"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__worked_hours
+msgid "Worked Hours"
+msgstr "Giờ làm"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_mode
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_mode
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__manual
+msgid "Manual"
+msgstr "Thủ công"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__systray
+msgid "Systray"
+msgstr "Thanh menu"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__kiosk
+msgid "Kiosk"
+msgstr "Kiosk"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_employee__attendance_manager_id
+msgid "Attendance Manager"
+msgstr "Người quản lý chấm công"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_employee__attendance_ids
+msgid "Attendances"
+msgstr "Chấm công"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_employee__attendance_state
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_employee__attendance_state__checked_in
+msgid "Checked in"
+msgstr "Đang trong ca"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_employee__attendance_state__checked_out
+msgid "Checked out"
+msgstr "Đã ra ca"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_employee__hours_today
+msgid "Hours Today"
+msgstr "Giờ hôm nay"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_company__smart_attendance_from_systray
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_from_systray
+msgid "Attendance From Systray"
+msgstr "Chấm công từ thanh menu"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_employee_form_attendance
+msgid "Check In / Out"
+msgstr "Chấm vào / Chấm ra"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Smart Attendance"
+msgstr "Chấm công thông minh"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Check In / Out"
+msgstr "Chấm vào / ra"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Systray check in/out"
+msgstr "Chấm công trên thanh menu"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Show attendance menu in the top bar for linked users."
+msgstr "Hiển thị menu chấm công trên thanh trên cho người dùng đã gắn nhân viên."
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "My Attendances"
+msgstr "Chấm công của tôi"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "At Work"
+msgstr "Đang làm việc"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_tree
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_graph
+msgid "Worked Hours"
+msgstr "Giờ làm"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.action_smart_hr_attendance
+msgid "No attendance records found"
+msgstr "Không có bản ghi chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.action_smart_hr_attendance
+msgid "Employee check-in and check-out records appear here."
+msgstr "Bản ghi chấm vào/ra của nhân viên hiển thị tại đây."
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Check in"
+msgstr "Chấm vào"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Check out"
+msgstr "Chấm ra"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Before"
+msgstr "Trước"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Since"
+msgstr "Từ"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Total today"
+msgstr "Tổng hôm nay"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Connection lost. Check in/out could not be recorded."
+msgstr "Mất kết nối. Không ghi được chấm công."
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Attendance Error"
+msgstr "Lỗi chấm công"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Your login is not linked to any employee. Open an employee form and set the User field, or use Link my login."
+msgstr "Tài khoản chưa gắn nhân viên. Mở hồ sơ nhân viên → chọn trường User, hoặc bấm Gắn tài khoản của tôi."
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Current login: %s"
+msgstr "Đang đăng nhập: %s"
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Having employees in the list is not enough — set the User field on your employee record to this login."
+msgstr "Có danh sách nhân viên chưa đủ — trên hồ sơ nhân viên của bạn, trường User phải trùng tài khoản đang đăng nhập."
+
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+msgid "Open Employees"
+msgstr "Mở Nhân viên"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+#, python-format
+msgid "\"Check Out\" time cannot be earlier than \"Check In\" time."
+msgstr "Giờ ra không thể sớm hơn giờ vào."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+#, python-format
+msgid "You cannot duplicate an attendance record."
+msgstr "Không thể nhân đôi bản ghi chấm công."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+#, python-format
+msgid "You cannot change attendance for this employee."
+msgstr "Bạn không thể thay đổi chấm công của nhân viên này."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+#, python-format
+msgid "Cannot create new attendance record for %(empl_name)s: check-in time falls inside an existing shift (%(start)s – %(end)s). Check out first or ask HR to correct the attendance."
+msgstr "Không thể chấm vào cho %(empl_name)s: thời gian nằm trong ca đã có (%(start)s – %(end)s). Hãy chấm ra trước hoặc nhờ HR sửa phiếu chấm công."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+#, python-format
+msgid "You already have an attendance from %(start)s to %(end)s. Use Check out to close it, or contact HR if the end time is wrong."
+msgstr "Bạn đã có ca chấm công từ %(start)s đến %(end)s. Hãy chấm ra để kết thúc ca, hoặc liên hệ HR nếu giờ ra bị sai."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+msgid "You cannot create attendance records manually. Use the check-in button in the top bar, or ask HR."
+msgstr "Bạn không thể tạo phiếu chấm công thủ công. Dùng nút chấm công trên thanh trên cùng, hoặc liên hệ HR."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+msgid "You cannot edit check-in/out times on this screen. Use the check-in button in the top bar for your own shifts, or ask HR to correct this record."
+msgstr "Bạn không thể sửa giờ vào/ra trên màn hình này. Dùng nút chấm công trên thanh trên cùng cho ca của bạn, hoặc nhờ HR chỉnh sửa."
+
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance_my
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_my
+msgid "My Attendances"
+msgstr "Ca chấm công của tôi"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.action_smart_hr_attendance_my
+msgid "No attendance records yet"
+msgstr "Chưa có ca chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.action_smart_hr_attendance_my
+msgid "Use the check-in button in the top bar. To correct a time, contact HR."
+msgstr "Dùng nút chấm công trên thanh trên cùng. Nếu cần sửa giờ, liên hệ HR."
+
+#. module: smart_attendance
+#: model:ir.actions.server,name:smart_attendance.action_assign_attendance_manager_me
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_employee_form_attendance
+msgid "Assign me"
+msgstr "Gán tôi"
+
+#. module: smart_attendance
+#: model:ir.actions.server,name:smart_attendance.action_assign_attendance_manager_me
+msgid "Assign me as Attendance Manager"
+msgstr "Gán tôi làm người quản lý chấm công"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+msgid "Attendance manager assigned"
+msgstr "Đã gán người quản lý chấm công"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+#, python-format
+msgid "You can now edit attendance for: %(names)s"
+msgstr "Bạn có thể sửa chấm công cho: %(names)s"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+msgid "Enable the group “Officer: Manage attendances” on this user first (Settings → Users → Access Rights → Smart Attendance)."
+msgstr "Trước tiên bật nhóm “Officer: Manage attendances” cho user này (Cài đặt → Người dùng → Quyền truy cập → Smart Attendance)."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_employee.py:0
+msgid "As attendance officer you can only assign yourself. Ask an attendance administrator to assign someone else."
+msgstr "Với vai trò officer bạn chỉ được gán chính mình. Muốn gán người khác, nhờ quản trị chấm công."
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__attendance_admin_user
+msgid "Attendance administrator"
+msgstr "Quản trị chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Grant attendance admin"
+msgstr "Cấp quyền quản trị chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Attendance rights"
+msgstr "Quyền chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Grants the linked user full access: menu Attendance, edit all check-in/out times. Requires a user on this employee record."
+msgstr "User liên kết được mở menu Chấm công, xem/sửa mọi ca, chỉnh giờ vào/ra. Cần gán trường User cho nhân viên này."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+msgid "Only attendance administrators can change this."
+msgstr "Chỉ quản trị viên chấm công mới được thay đổi quyền này."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+msgid "Only attendance administrators can grant this right."
+msgstr "Chỉ quản trị viên chấm công mới được cấp quyền này."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Employee %(name)s has no linked user. Set the User field before granting attendance rights."
+msgstr "Nhân viên %(name)s chưa có User. Gán User trước khi cấp quyền chấm công."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Link a user to %(name)s first."
+msgstr "Hãy gán User cho %(name)s trước."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+msgid "Attendance rights updated"
+msgstr "Đã cập nhật quyền chấm công"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Granted attendance administration to: %(names)s"
+msgstr "Đã cấp quyền quản trị chấm công cho: %(names)s"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Revoked attendance administration from: %(names)s"
+msgstr "Đã thu hồi quyền quản trị chấm công của: %(names)s"
+
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_officer
+msgid "Officer: Manage attendances"
+msgstr "Quản lý chấm công (Officer)"
+
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_manager
+msgid "Administrator"
+msgstr "Quản trị chấm công"

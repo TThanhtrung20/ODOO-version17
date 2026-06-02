@@ -30,11 +30,13 @@ Truy cập: http://localhost:8069
 - `smart_purchase_request` — Đề xuất mua / thiết bị + import NVLSX
 - `smart_manufacturing` — Sản xuất & bảo trì
 - `smart_barcode` — Quét mã trên phiếu nhập stock
+- `smart_hr` — Nhân viên, phòng ban, chức vụ (thay thế `hr` để tùy biến)
+- `smart_attendance` — Chấm công check-in/out (thay thế `hr_attendance`)
 
 ## Cập nhật sau khi sửa code
 
 ```bash
-docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode -d odoo_tutorial --stop-after-init
+docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode,smart_hr,smart_attendance -d odoo_tutorial --stop-after-init
 docker restart odoo
 ```
 

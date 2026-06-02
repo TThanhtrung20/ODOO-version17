@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_smart_attendance" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.smart.attendance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Smart Attendance" name="smart_attendance" groups="smart_attendance.group_smart_attendance_manager">
+                    <block title="Check In / Out">
+                        <setting string="Systray check in/out" help="Show attendance menu in the top bar for linked users.">
+                            <field name="smart_attendance_from_systray"/>
+                        </setting>
+                    </block>
+                    <block title="Who can edit attendance times?">
+                        <div class="text-muted">
+                            <p><strong>1. HR toàn quyền:</strong> Users → Access Rights → Smart Attendance → <em>Administrator</em>.</p>
+                            <p><strong>2. Trưởng nhóm / HR phụ trách một nhóm:</strong> gán <em>Officer — Manage attendances</em>, rồi trên từng nhân viên (Nhân viên / HR → Employees) bấm <em>Assign me</em> ở tab Attendances.</p>
+                            <p><strong>3. Nhân viên:</strong> không gán nhóm trên; chỉ nút chấm công trên thanh.</p>
+                        </div>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

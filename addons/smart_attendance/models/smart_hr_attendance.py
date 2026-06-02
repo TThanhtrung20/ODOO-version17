@@ -1,0 +1,223 @@
+from datetime import datetime, timedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import format_datetime
+
+
+class SmartHrAttendance(models.Model):
+    _name = "smart.hr.attendance"
+    _description = "Attendance"
+    _order = "check_in desc"
+    _inherit = ["mail.thread"]
+
+    _TIME_EDIT_FIELDS = frozenset({
+        "employee_id",
+        "check_in",
+        "check_out",
+        "in_mode",
+        "out_mode",
+    })
+
+    def _default_employee(self):
+        return self.env.user._get_smart_attendance_employee()
+
+    employee_id = fields.Many2one(
+        "hr.employee",
+        string="Employee",
+        default=_default_employee,
+        required=True,
+        ondelete="cascade",
+        index=True,
+        tracking=True,
+    )
+    department_id = fields.Many2one(
+        "hr.department",
+        related="employee_id.department_id",
+        store=True,
+        readonly=True,
+    )
+    check_in = fields.Datetime(
+        string="Check In",
+        default=fields.Datetime.now,
+        required=True,
+        tracking=True,
+    )
+    check_out = fields.Datetime(string="Check Out", tracking=True)
+    worked_hours = fields.Float(
+        string="Worked Hours",
+        compute="_compute_worked_hours",
+        store=True,
+        readonly=True,
+    )
+    color = fields.Integer(compute="_compute_color")
+    in_mode = fields.Selection(
+        selection=[
+            ("kiosk", "Kiosk"),
+            ("systray", "Systray"),
+            ("manual", "Manual"),
+        ],
+        readonly=True,
+        default="manual",
+    )
+    out_mode = fields.Selection(
+        selection=[
+            ("kiosk", "Kiosk"),
+            ("systray", "Systray"),
+            ("manual", "Manual"),
+        ],
+        readonly=True,
+        default="manual",
+    )
+    in_latitude = fields.Float(digits=(10, 7), readonly=True)
+    in_longitude = fields.Float(digits=(10, 7), readonly=True)
+    in_ip_address = fields.Char(readonly=True)
+    in_browser = fields.Char(readonly=True)
+    out_latitude = fields.Float(digits=(10, 7), readonly=True)
+    out_longitude = fields.Float(digits=(10, 7), readonly=True)
+    out_ip_address = fields.Char(readonly=True)
+    out_browser = fields.Char(readonly=True)
+    can_edit_times = fields.Boolean(compute="_compute_can_edit_times")
+
+    @api.depends("employee_id", "employee_id.user_id", "employee_id.attendance_manager_id")
+    def _compute_can_edit_times(self):
+        for attendance in self:
+            attendance.can_edit_times = attendance._can_user_edit_times()
+
+    def _can_user_edit_times(self):
+        """Own shifts: systray only. HR may correct other employees' records."""
+        self.ensure_one()
+        user = self.env.user
+        employee = self.employee_id
+        if employee.user_id == user:
+            return False
+        if user.has_group("smart_attendance.group_smart_attendance_manager"):
+            return True
+        if user.has_group("smart_attendance.group_smart_attendance_officer"):
+            return employee.attendance_manager_id == user
+        return False
+
+    @api.depends("check_in", "check_out")
+    def _compute_worked_hours(self):
+        for attendance in self:
+            if attendance.check_out and attendance.check_in:
+                delta = attendance.check_out - attendance.check_in
+                attendance.worked_hours = delta.total_seconds() / 3600.0
+            else:
+                attendance.worked_hours = 0.0
+
+    def _compute_color(self):
+        for attendance in self:
+            if attendance.check_out:
+                attendance.color = 1 if attendance.worked_hours > 16 else 0
+            else:
+                attendance.color = (
+                    1
+                    if attendance.check_in < (datetime.today() - timedelta(days=1))
+                    else 10
+                )
+
+    @api.constrains("check_in", "check_out")
+    def _check_validity_check_in_check_out(self):
+        for attendance in self:
+            if attendance.check_in and attendance.check_out and attendance.check_out < attendance.check_in:
+                raise ValidationError(_('"Check Out" time cannot be earlier than "Check In" time.'))
+
+    @api.constrains("check_in", "check_out", "employee_id")
+    def _check_validity(self):
+        for attendance in self:
+            last_before_check_in = self.search([
+                ("employee_id", "=", attendance.employee_id.id),
+                ("check_in", "<=", attendance.check_in),
+                ("id", "!=", attendance.id),
+            ], order="check_in desc", limit=1)
+            if (
+                last_before_check_in
+                and last_before_check_in.check_out
+                and last_before_check_in.check_in <= attendance.check_in
+                and attendance.check_in < last_before_check_in.check_out
+            ):
+                raise ValidationError(
+                    _(
+                        "Cannot create new attendance record for %(empl_name)s: "
+                        "check-in time falls inside an existing shift (%(start)s – %(end)s). "
+                        "Check out first or ask HR to correct the attendance.",
+                        empl_name=attendance.employee_id.name,
+                        start=format_datetime(
+                            self.env, last_before_check_in.check_in, dt_format=False
+                        ),
+                        end=format_datetime(
+                            self.env, last_before_check_in.check_out, dt_format=False
+                        ),
+                    )
+                )
+
+            if not attendance.check_out:
+                open_attendance = self.search([
+                    ("employee_id", "=", attendance.employee_id.id),
+                    ("check_out", "=", False),
+                    ("id", "!=", attendance.id),
+                ], limit=1)
+                if open_attendance:
+                    raise ValidationError(
+                        _(
+                            "Cannot create new attendance record for %(empl_name)s, "
+                            "the employee has not checked out since %(datetime)s",
+                            empl_name=attendance.employee_id.name,
+                            datetime=format_datetime(self.env, open_attendance.check_in, dt_format=False),
+                        )
+                    )
+            else:
+                last_before_check_out = self.search([
+                    ("employee_id", "=", attendance.employee_id.id),
+                    ("check_in", "<", attendance.check_out),
+                    ("id", "!=", attendance.id),
+                ], order="check_in desc", limit=1)
+                if last_before_check_out and last_before_check_in != last_before_check_out:
+                    raise ValidationError(
+                        _(
+                            "Cannot create new attendance record for %(empl_name)s, "
+                            "the employee was already checked in on %(datetime)s",
+                            empl_name=attendance.employee_id.name,
+                            datetime=format_datetime(
+                                self.env, last_before_check_out.check_in, dt_format=False
+                            ),
+                        )
+                    )
+
+    def copy(self, default=None):
+        raise UserError(_("You cannot duplicate an attendance record."))
+
+    def _raise_cannot_edit_times(self):
+        raise AccessError(
+            _(
+                "You cannot edit check-in/out times on this screen. "
+                "Use the check-in button in the top bar for your own shifts, "
+                "or ask HR to correct this record."
+            )
+        )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self.env.su:
+            return super().create(vals_list)
+        for vals in vals_list:
+            employee = self.env["hr.employee"].browse(
+                vals.get("employee_id") or self.default_get(["employee_id"])["employee_id"]
+            )
+            attendance = self.new({"employee_id": employee.id})
+            if not attendance._can_user_edit_times():
+                raise AccessError(
+                    _(
+                        "You cannot create attendance records manually. "
+                        "Use the check-in button in the top bar, or ask HR."
+                    )
+                )
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and self._TIME_EDIT_FIELDS & set(vals):
+            for attendance in self:
+                if not attendance._can_user_edit_times():
+                    attendance._raise_cannot_edit_times()
+        return super().write(vals)

@@ -1,0 +1,11 @@
+cloudflared tunnel --url http://localhost:8069
+
+Module (Apps)	Tên thường gặp	Chức năng cơ bản
+
+Employees (hr)
+Nhân viên
+Hồ sơ nhân viên (bắt buộc trước)
+
+Attendances (hr_attendance)
+Chấm công
+Check-in / check-out, báo cáo giờ làm

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_smart_hr_root"
+        name="Smart HR"
+        sequence="90"
+        groups="smart_hr.group_smart_hr_user"
+    />
+
+    <menuitem
+        id="menu_smart_hr_employees"
+        name="Employees"
+        parent="menu_smart_hr_root"
+        action="action_smart_hr_employee"
+        sequence="1"
+    />
+
+    <menuitem
+        id="menu_smart_hr_departments"
+        name="Departments"
+        parent="menu_smart_hr_root"
+        action="action_smart_hr_department"
+        sequence="2"
+        groups="smart_hr.group_smart_hr_manager"
+    />
+
+    <menuitem
+        id="menu_smart_hr_jobs"
+        name="Job Positions"
+        parent="menu_smart_hr_root"
+        action="action_smart_hr_job"
+        sequence="3"
+        groups="smart_hr.group_smart_hr_manager"
+    />
+
+</odoo>

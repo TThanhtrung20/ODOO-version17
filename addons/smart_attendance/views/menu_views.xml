@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_smart_attendance_root"
+        name="Smart Attendance"
+        sequence="205"
+        groups="smart_attendance.group_smart_attendance_officer"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_overview"
+        name="Overview"
+        parent="menu_smart_attendance_root"
+        action="action_smart_hr_attendance"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_reporting"
+        name="Reporting"
+        parent="menu_smart_attendance_root"
+        action="action_smart_hr_attendance_reporting"
+        sequence="15"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_my"
+        name="My Attendances"
+        parent="hr.menu_hr_root"
+        action="action_smart_hr_attendance_my"
+        sequence="25"
+        groups="base.group_user"
+    />
+
+</odoo>
