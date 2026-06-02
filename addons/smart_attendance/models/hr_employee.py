@@ -218,6 +218,8 @@ class HrEmployee(models.Model):
                 raise UserError(_("You cannot change attendance for this employee."))
 
         action_date = fields.Datetime.now()
+        config = self.company_id.smart_attendance_config()
+        schedule_warning = config.validate_check_in(self, action_date)
         Attendance = self.env["smart.hr.attendance"].sudo()
         geo = dict(geo_information or {})
         mode = geo.pop("mode", "manual")
@@ -255,12 +257,19 @@ class HrEmployee(models.Model):
                 )
             )
 
-        return Attendance.create({
+        attendance = Attendance.create({
             "employee_id": self.id,
             "check_in": action_date,
             "in_mode": mode,
             **geo_write,
         })
+        if schedule_warning:
+            attendance.message_post(
+                body=schedule_warning,
+                message_type="notification",
+                subtype_xmlid="mail.mt_note",
+            )
+        return attendance
 
     def action_archive(self):
         res = super().action_archive()

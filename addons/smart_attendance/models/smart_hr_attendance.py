@@ -50,6 +50,30 @@ class SmartHrAttendance(models.Model):
         store=True,
         readonly=True,
     )
+    expected_hours = fields.Float(
+        string="Expected hours",
+        compute="_compute_schedule_info",
+        store=True,
+        readonly=True,
+    )
+    is_late = fields.Boolean(
+        string="Late",
+        compute="_compute_schedule_info",
+        store=True,
+        readonly=True,
+    )
+    is_rest_day = fields.Boolean(
+        string="Rest day",
+        compute="_compute_schedule_info",
+        store=True,
+        readonly=True,
+    )
+    is_public_holiday = fields.Boolean(
+        string="Public holiday",
+        compute="_compute_schedule_info",
+        store=True,
+        readonly=True,
+    )
     color = fields.Integer(compute="_compute_color")
     in_mode = fields.Selection(
         selection=[
@@ -96,6 +120,34 @@ class SmartHrAttendance(models.Model):
         if user.has_group("smart_attendance.group_smart_attendance_officer"):
             return employee.attendance_manager_id == user
         return False
+
+    @api.depends("check_in", "employee_id", "employee_id.company_id")
+    def _compute_schedule_info(self):
+        for attendance in self:
+            attendance.expected_hours = 0.0
+            attendance.is_late = False
+            attendance.is_rest_day = False
+            attendance.is_public_holiday = False
+            if not attendance.check_in or not attendance.employee_id:
+                continue
+            config = attendance.employee_id.company_id.smart_attendance_config()
+            tz = attendance.employee_id.tz or "UTC"
+            local_dt = config._local_dt(attendance.check_in, tz)
+            if not local_dt:
+                continue
+            check_date = local_dt.date()
+            weekday = local_dt.weekday()
+            work_line = config.get_work_day_line(weekday)
+            holiday = config.is_public_holiday(check_date)
+            attendance.is_public_holiday = bool(holiday)
+            attendance.expected_hours = config.expected_hours_on_date(check_date, weekday)
+            if holiday or not work_line or not work_line.is_work_day:
+                attendance.is_rest_day = not holiday
+                continue
+            start_t = config._float_to_time(work_line.hour_from)
+            start_minutes = config._minutes_since_midnight(start_t)
+            check_minutes = config._minutes_since_midnight(local_dt.time())
+            attendance.is_late = check_minutes > start_minutes + config.late_tolerance_minutes
 
     @api.depends("check_in", "check_out")
     def _compute_worked_hours(self):

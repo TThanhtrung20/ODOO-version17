@@ -11,6 +11,9 @@
                 <field name="check_in" readonly="not can_edit_times"/>
                 <field name="check_out" readonly="not can_edit_times"/>
                 <field name="worked_hours" widget="float_time"/>
+                <field name="expected_hours" widget="float_time" optional="show"/>
+                <field name="is_late" optional="show"/>
+                <field name="is_public_holiday" optional="hide"/>
                 <field name="color" column_invisible="1"/>
             </tree>
         </field>
@@ -32,6 +35,10 @@
                         </group>
                         <group>
                             <field name="worked_hours" widget="float_time"/>
+                            <field name="expected_hours" widget="float_time"/>
+                            <field name="is_late"/>
+                            <field name="is_public_holiday"/>
+                            <field name="is_rest_day"/>
                             <field name="in_mode"/>
                             <field name="out_mode" invisible="not check_out"/>
                         </group>

@@ -25,6 +25,30 @@
     />
 
     <menuitem
+        id="menu_smart_attendance_configuration"
+        name="Configuration"
+        parent="menu_smart_attendance_root"
+        sequence="90"
+        groups="smart_attendance.group_smart_attendance_manager"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_config"
+        name="Work rules &amp; schedule"
+        parent="menu_smart_attendance_configuration"
+        action="action_smart_attendance_config"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_smart_attendance_holidays"
+        name="Public holidays"
+        parent="menu_smart_attendance_configuration"
+        action="action_smart_attendance_holiday"
+        sequence="10"
+    />
+
+    <menuitem
         id="menu_smart_attendance_my"
         name="My Attendances"
         parent="hr.menu_hr_root"

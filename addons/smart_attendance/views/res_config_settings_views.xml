@@ -13,12 +13,31 @@
                             <field name="smart_attendance_from_systray"/>
                         </setting>
                     </block>
-                    <block title="Who can edit attendance times?">
-                        <div class="text-muted">
-                            <p><strong>1. HR toàn quyền:</strong> Users → Access Rights → Smart Attendance → <em>Administrator</em>.</p>
-                            <p><strong>2. Trưởng nhóm / HR phụ trách một nhóm:</strong> gán <em>Officer — Manage attendances</em>, rồi trên từng nhân viên (Nhân viên / HR → Employees) bấm <em>Assign me</em> ở tab Attendances.</p>
-                            <p><strong>3. Nhân viên:</strong> không gán nhóm trên; chỉ nút chấm công trên thanh.</p>
-                        </div>
+                    <block title="Work rules (quick)">
+                        <setting string="Standard hours per day">
+                            <field name="smart_attendance_work_hours_per_day" widget="float_time"/>
+                        </setting>
+                        <setting string="Rule enforcement">
+                            <field name="smart_attendance_schedule_enforcement"/>
+                        </setting>
+                        <setting string="Late tolerance (minutes)">
+                            <field name="smart_attendance_late_tolerance"/>
+                        </setting>
+                        <setting string="Block check-in on holidays">
+                            <field name="smart_attendance_block_holiday"/>
+                        </setting>
+                        <setting string="Block check-in on rest days">
+                            <field name="smart_attendance_block_rest_day"/>
+                        </setting>
+                        <setting>
+                            <button
+                                name="action_open_smart_attendance_config"
+                                type="object"
+                                string="Full configuration (schedule &amp; holidays)"
+                                class="btn-link"
+                                icon="oi-arrow-right"
+                            />
+                        </setting>
                     </block>
                 </app>
             </xpath>
