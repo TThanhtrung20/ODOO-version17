@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_smart_hr_employee_tree" model="ir.ui.view">
+        <field name="name">smart.hr.employee.tree</field>
+        <field name="model">smart.hr.employee</field>
+        <field name="arch" type="xml">
+            <tree string="Employees">
+                <field name="name"/>
+                <field name="user_id" optional="show"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="parent_id"/>
+                <field name="work_email"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_smart_hr_employee_kanban" model="ir.ui.view">
+        <field name="name">smart.hr.employee.kanban</field>
+        <field name="model">smart.hr.employee</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="department_id"/>
+                <field name="image_128"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="o_kanban_image_fill_left d-none d-md-block">
+                                <field name="image_128" widget="image" options="{'zoom': true, 'preview_image': 'image_128'}"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div><field name="job_id"/></div>
+                                <div><field name="department_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_smart_hr_employee_form" model="ir.ui.view">
+        <field name="name">smart.hr.employee.form</field>
+        <field name="model">smart.hr.employee</field>
+        <field name="arch" type="xml">
+            <form string="Employee">
+                <header>
+                    <button
+                        name="action_link_current_user"
+                        type="object"
+                        string="Link my login to this employee"
+                        class="oe_highlight"
+                        invisible="user_id"
+                        groups="base.group_user"
+                    />
+                </header>
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Employee Name"/></h1>
+                        <field name="job_title" placeholder="Job Title"/>
+                    </div>
+                    <group>
+                        <group string="Work Information">
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="parent_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Contact">
+                            <field name="work_email"/>
+                            <field name="work_phone"/>
+                            <field name="mobile_phone"/>
+                            <field name="user_id"/>
+                            <field name="tz"/>
+                            <field name="hr_employee_id" readonly="1" groups="smart_hr.group_smart_hr_manager"/>
+                        </group>
+                    </group>
+                    <group name="attendance_kiosk_group" string="Attendance / Kiosk" groups="smart_hr.group_smart_hr_user">
+                        <field name="barcode"/>
+                        <field name="pin" password="True"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_smart_hr_employee_search" model="ir.ui.view">
+        <field name="name">smart.hr.employee.search</field>
+        <field name="model">smart.hr.employee</field>
+        <field name="arch" type="xml">
+            <search string="Employees">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="parent_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Job" name="group_job" context="{'group_by': 'job_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_smart_hr_employee" model="ir.actions.act_window">
+        <field name="name">Employees</field>
+        <field name="res_model">smart.hr.employee</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_smart_hr_employee_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first employee</p>
+            <p>Centralize employee information for HR and attendance.</p>
+        </field>
+    </record>
+
+</odoo>

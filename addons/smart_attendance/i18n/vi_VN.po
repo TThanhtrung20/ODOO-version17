@@ -1,0 +1,853 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* smart_attendance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-06-02 09:00+0000\n"
+"Last-Translator: LongDevLor\n"
+"Language-Team: Vietnamese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+#, python-format
+msgid "\"Check Out\" time cannot be earlier than \"Check In\" time."
+msgstr "Giờ ra không thể sớm hơn giờ vào."
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "<span class=\"o_stat_text\">Attendances</span>"
+msgstr "<span class=\"o_stat_text\">Chấm công</span>"
+
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_needaction
+msgid "Action Needed"
+msgstr "Cần xử lý"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__active
+msgid "Active"
+msgstr "Hoạt động"
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_manager
+msgid "Administrator"
+msgstr "Quản trị chấm công"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Assign me"
+msgstr "Gán tôi"
+#. module: smart_attendance
+#: model:ir.actions.server,name:smart_attendance.action_assign_attendance_manager_me_hr
+msgid "Assign me as Attendance Manager"
+msgstr "Gán tôi làm người quản lý chấm công"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "At Work"
+msgstr "Đang làm việc"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_attachment_count
+msgid "Attachment Count"
+msgstr "Số tệp đính kèm"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#: model:ir.model,name:smart_attendance.model_smart_hr_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__attendance_ids
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+#, python-format
+msgid "Attendance"
+msgstr "Chấm công"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Attendance Error"
+msgstr "Lỗi chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_company__smart_attendance_from_systray
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_from_systray
+msgid "Attendance From Systray"
+msgstr "Chấm công từ thanh menu"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__attendance_manager_id
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Attendance Manager"
+msgstr "Người quản lý chấm công"
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance_reporting
+msgid "Attendance Reporting"
+msgstr "Báo cáo chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__attendance_state
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__attendance_state
+msgid "Attendance State"
+msgstr "Trạng thái chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__attendance_admin_user
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Attendance administrator"
+msgstr "Quản trị chấm công"
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_attendance_config
+#: model:ir.model,name:smart_attendance.model_smart_attendance_config
+#: model:ir.model.fields,field_description:smart_attendance.field_res_company__smart_attendance_config_id
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_config_id
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Attendance configuration"
+msgstr "Cấu hình chấm công"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Attendance manager assigned"
+msgstr "Đã gán người quản lý chấm công"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Attendance rights"
+msgstr "Quyền chấm công"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Attendance rights updated"
+msgstr "Đã cập nhật quyền chấm công"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_tree
+#, python-format
+msgid "Attendances"
+msgstr "Chấm công"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Before"
+msgstr "Trước"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Block check-in on holidays"
+msgstr "Chặn chấm công ngày lễ"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_block_holiday
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__block_check_in_on_holiday
+msgid "Block check-in on public holidays"
+msgstr "Chặn chấm công ngày nghỉ lễ"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_block_rest_day
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__block_check_in_on_rest_day
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Block check-in on rest days"
+msgstr "Chặn chấm công ngày nghỉ"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__break_minutes
+msgid "Break (minutes)"
+msgstr "Nghỉ trưa (phút)"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__can_edit_times
+msgid "Can Edit Times"
+msgstr "Được sửa giờ"
+#. module: smart_attendance
+#: model:res.groups,comment:smart_attendance.group_smart_attendance_officer
+msgid "Can open Attendance app and edit shifts for employees where this user is set as Attendance Manager. Cannot edit own shifts on the form (use systray)."
+msgstr "Mở app Chấm công và sửa ca của NV đã gán Người quản lý chấm công = user này. Không sửa ca của chính mình trên form (dùng nút trên thanh)."
+
+
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__last_check_in
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__last_check_in
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__check_in
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "Check In"
+msgstr "Giờ vào"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Check In / Out"
+msgstr "Chấm vào / Chấm ra"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "Check In Week"
+msgstr "Tuần chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__last_check_out
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__last_check_out
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__check_out
+msgid "Check Out"
+msgstr "Giờ ra"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Check in"
+msgstr "Chấm vào"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Check out"
+msgstr "Chấm ra"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_res_config_settings__smart_attendance_late_tolerance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_config__late_tolerance_minutes
+msgid "Check-in after scheduled start + this value is marked late."
+msgstr "Chấm sau giờ vào ca + số phút này được tính là muộn."
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Check-in is late (after %(time)s + %(min)s min tolerance)."
+msgstr "Chấm muộn (sau %(time)s + %(min)s phút cho phép)."
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Check-in is outside the allowed working window for today."
+msgstr "Chấm công ngoài khung giờ cho phép hôm nay."
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__hr_employee__attendance_state__checked_in
+msgid "Checked in"
+msgstr "Đang trong ca"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__hr_employee__attendance_state__checked_out
+msgid "Checked out"
+msgstr "Đã ra ca"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__color
+msgid "Color"
+msgstr "Màu"
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__company_id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__company_id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__company_id
+msgid "Company"
+msgstr "Công ty"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__config_id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__config_id
+msgid "Config"
+msgstr "Cấu hình"
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cài đặt cấu hình"
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_configuration
+msgid "Configuration"
+msgstr "Cấu hình"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Connection lost. Check in/out could not be recorded."
+msgstr "Mất kết nối. Không ghi được chấm công."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__create_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__create_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__create_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__create_uid
+msgid "Created by"
+msgstr "Tạo bởi"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__create_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__create_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__create_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__create_date
+msgid "Created on"
+msgstr "Tạo lúc"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Current login: %s"
+msgstr "Đang đăng nhập: %s"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__date_from
+msgid "Date From"
+msgstr "Từ ngày"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__date_to
+msgid "Date To"
+msgstr "Đến ngày"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__dayofweek
+msgid "Dayofweek"
+msgstr "Thứ trong tuần"
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_attendance_config
+msgid "Define working days, hours, public holidays, and check-in rules per company."
+msgstr "Thiết lập ngày làm việc, giờ làm, nghỉ lễ và quy tắc chấm công theo công ty."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__department_id
+msgid "Department"
+msgstr "Phòng ban"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__display_name
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__display_name
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__display_name
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__check_in_before_minutes
+msgid "Earliest check-in (minutes before start)"
+msgstr "Chấm sớm nhất (phút trước giờ vào)"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__early_leave_tolerance_minutes
+msgid "Early leave tolerance (minutes)"
+msgstr "Cho phép về sớm (phút)"
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_hr_employee
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__employee_id
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_hr_attendance
+msgid "Employee check-in and check-out records appear here."
+msgstr "Bản ghi chấm vào/ra của nhân viên hiển thị tại đây."
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__expected_hours
+msgid "Expected hours"
+msgstr "Giờ kỳ vọng"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_res_config_settings__smart_attendance_work_hours_per_day
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_config__work_hours_per_day
+msgid "Expected paid hours on a full work day (excluding break)."
+msgstr "Giờ công chuẩn một ngày làm đủ (trừ giờ nghỉ)."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_follower_ids
+msgid "Followers"
+msgstr "Người theo dõi"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Người theo dõi (đối tác)"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__4
+msgid "Friday"
+msgstr "Thứ sáu"
+#. module: smart_attendance
+#: model:res.groups,comment:smart_attendance.group_smart_attendance_manager
+msgid "Full access to all attendance records and can assign Attendance Manager on any employee."
+msgstr "Toàn quyền mọi ca chấm công và gán Người quản lý chấm công cho nhân viên."
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Full configuration (schedule & holidays)"
+msgstr "Cấu hình đầy đủ (lịch & ngày lễ)"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "General"
+msgstr "Chung"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Grant attendance admin"
+msgstr "Cấp quyền quản trị chấm công"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Granted attendance administration to: %(names)s"
+msgstr "Đã cấp quyền quản trị chấm công cho: %(names)s"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Grants the linked user full access: menu Attendance, edit all check-in/out times. Requires a user on this employee record."
+msgstr "User liên kết được mở menu Chấm công, xem/sửa mọi ca, chỉnh giờ vào/ra. Cần gán trường User cho nhân viên này."
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "Group By"
+msgstr "Nhóm theo"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__has_message
+msgid "Has Message"
+msgstr "Có tin nhắn"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Holiday end date must be on or after the start date."
+msgstr "Ngày kết thúc nghỉ lễ phải sau hoặc bằng ngày bắt đầu."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__hours_last_month
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__hours_last_month
+msgid "Hours Last Month"
+msgstr "Hours Last Month"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__hours_previously_today
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__hours_previously_today
+msgid "Hours Previously Today"
+msgstr "Hours Previously Today"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__hours_today
+#: model:ir.model.fields,field_description:smart_attendance.field_res_users__hours_today
+msgid "Hours Today"
+msgstr "Giờ hôm nay"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__id
+msgid "ID"
+msgstr "ID"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "If checked, new messages require your attention."
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__message_has_error
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "If checked, some messages have a delivery error."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_browser
+msgid "In Browser"
+msgstr "In Browser"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_ip_address
+msgid "In Ip Address"
+msgstr "In Ip Address"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_latitude
+msgid "In Latitude"
+msgstr "In Latitude"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_longitude
+msgid "In Longitude"
+msgstr "In Longitude"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_mode
+msgid "In Mode"
+msgstr "In Mode"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_is_follower
+msgid "Is Follower"
+msgstr "Đang theo dõi"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__kiosk
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__out_mode__kiosk
+msgid "Kiosk"
+msgstr "Kiosk"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__last_attendance_id
+msgid "Last Attendance"
+msgstr "Last Attendance"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__last_attendance_worked_hours
+msgid "Last Attendance Worked Hours"
+msgstr "Last Attendance Worked Hours"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__write_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__write_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__write_uid
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật bởi"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__write_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__write_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__write_date
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lúc"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__is_late
+msgid "Late"
+msgstr "Muộn"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_late_tolerance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__late_tolerance_minutes
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Late tolerance (minutes)"
+msgstr "Cho phép trễ (phút)"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__check_out_after_minutes
+msgid "Latest check-out (minutes after end)"
+msgstr "Chấm muộn nhất (phút sau giờ ra)"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Link a user to %(name)s first."
+msgstr "Gán User cho %(name)s trước."
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Management"
+msgstr "Quản lý"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__manual
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__out_mode__manual
+msgid "Manual"
+msgstr "Thủ công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__max_hours_per_shift
+msgid "Max hours per shift"
+msgstr "Tối đa giờ / ca"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_has_error
+msgid "Message Delivery error"
+msgstr "Lỗi gửi tin"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_ids
+msgid "Messages"
+msgstr "Tin nhắn"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__0
+msgid "Monday"
+msgstr "Thứ hai"
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_hr_attendance_my
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_my
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+msgid "My Attendances"
+msgstr "Ca chấm công của tôi"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__name
+msgid "Name"
+msgstr "Name"
+
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_hr_attendance
+msgid "No attendance records found"
+msgstr "Không có bản ghi chấm công"
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_hr_attendance_my
+msgid "No attendance records yet"
+msgstr "Chưa có ca chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_config__schedule_enforcement__none
+msgid "No enforcement"
+msgstr "Không áp dụng"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Số hành động"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_has_error_counter
+msgid "Number of errors"
+msgstr "Số lỗi"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Số tin cần xử lý"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Số tin lỗi gửi"
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_officer
+msgid "Officer: Manage attendances"
+msgstr "Quản lý chấm công (Officer)"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Only attendance administrators can change this."
+msgstr "Chỉ quản trị chấm công mới được thay đổi."
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Only attendance administrators can grant this right."
+msgstr "Chỉ quản trị chấm công mới được cấp quyền."
+#. module: smart_attendance
+#: model:ir.model.constraint,message:smart_attendance.constraint_smart_attendance_config_company_uniq
+msgid "Only one attendance configuration per company."
+msgstr "Mỗi công ty chỉ một cấu hình chấm công."
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Open Employees"
+msgstr "Mở Nhân viên"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_browser
+msgid "Out Browser"
+msgstr "Out Browser"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_ip_address
+msgid "Out Ip Address"
+msgstr "Out Ip Address"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_latitude
+msgid "Out Latitude"
+msgstr "Out Latitude"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_longitude
+msgid "Out Longitude"
+msgstr "Out Longitude"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_mode
+msgid "Out Mode"
+msgstr "Out Mode"
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_overview
+msgid "Overview"
+msgstr "Tổng quan"
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_smart_attendance_holiday
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__is_public_holiday
+msgid "Public holiday"
+msgstr "Ngày nghỉ lễ"
+#. module: smart_attendance
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_attendance_holiday
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__holiday_ids
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_holidays
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Public holidays"
+msgstr "Ngày nghỉ lễ"
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_reporting
+msgid "Reporting"
+msgstr "Báo cáo"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__is_rest_day
+msgid "Rest day"
+msgstr "Ngày nghỉ"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Restrictions"
+msgstr "Hạn chế"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Revoke"
+msgstr "Thu hồi"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "Revoked attendance administration from: %(names)s"
+msgstr "Đã thu hồi quyền quản trị chấm công của: %(names)s"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_schedule_enforcement
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__schedule_enforcement
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Rule enforcement"
+msgstr "Áp dụng quy tắc"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS Delivery error"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_holiday__yearly
+msgid "Same calendar dates every year (e.g. 30/4 – 1/5)."
+msgstr "Cùng ngày dương lịch mỗi năm (vd. 30/4 – 1/5)."
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__5
+msgid "Saturday"
+msgstr "Thứ bảy"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Show attendance menu in the top bar for linked users."
+msgstr ""
+"Hiển thị menu chấm công trên thanh trên cho người dùng đã gắn nhân viên.\n"
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Since"
+msgstr "Từ"
+#. module: smart_attendance
+#: model:ir.module.category,name:smart_attendance.module_category_smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_root
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Smart Attendance"
+msgstr "Chấm công thông minh"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_users_form_smart_attendance
+msgid "Smart Attendance — quick guide"
+msgstr "Hướng dẫn nhanh — Chấm công"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_work_hours_per_day
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__work_hours_per_day
+msgid "Standard hours / day"
+msgstr "Giờ chuẩn / ngày"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Standard hours per day"
+msgstr "Giờ chuẩn / ngày"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_config__schedule_enforcement__strict
+msgid "Strict (block outside rules)"
+msgstr "Chặt (chặn ngoài quy tắc)"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__6
+msgid "Sunday"
+msgstr "Chủ nhật"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__in_mode__systray
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_hr_attendance__out_mode__systray
+msgid "Systray"
+msgstr "Thanh menu"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Systray check in/out"
+msgstr "Chấm công trên thanh menu"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_hr_employee__attendance_admin_user
+msgid "The linked user can open the Attendance app, manage all records, and edit times."
+msgstr "User liên kết mở app Chấm công, quản lý mọi ca và chỉnh giờ."
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__3
+msgid "Thursday"
+msgstr "Thứ năm"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Time rules"
+msgstr "Quy tắc thời gian"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance
+msgid "Today"
+msgstr "Hôm nay"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Today is a public holiday: %(name)s."
+msgstr "Hôm nay là ngày lễ: %(name)s."
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Today is not a working day according to the attendance schedule."
+msgstr "Hôm nay không phải ngày làm việc theo lịch chấm công."
+#. module: smart_attendance
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
+#, python-format
+msgid "Total today"
+msgstr "Tổng hôm nay"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__1
+msgid "Tuesday"
+msgstr "Thứ ba"
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_hr_attendance_my
+msgid "Use the check-in button in the top bar. To correct a time, contact HR."
+msgstr "Dùng nút chấm công trên thanh. Cần sửa giờ thì liên hệ HR."
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_config__max_hours_per_shift
+msgid "Used for overtime / long-shift warnings."
+msgstr "Dùng cảnh báo làm quá giờ / ca quá dài."
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_res_users
+msgid "User"
+msgstr "User"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_hr_employee__attendance_manager_id
+msgid "User who can correct this employee's check-in/out on the attendance form."
+msgstr "User được sửa giờ vào/ra của nhân viên này trên form chấm công."
+#. module: smart_attendance
+#: model:res.groups,name:smart_attendance.group_smart_attendance_own_reader
+msgid "User: Read own attendances"
+msgstr "Người dùng: Xem chấm công của mình"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_config__schedule_enforcement__warn
+msgid "Warning only (allow check-in)"
+msgstr "Chỉ cảnh báo (vẫn cho chấm)"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__website_message_ids
+msgid "Website Messages"
+msgstr "Tin website"
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_hr_attendance__website_message_ids
+msgid "Website communication history"
+msgstr "Lịch sử liên hệ website"
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_work_day__dayofweek__2
+msgid "Wednesday"
+msgstr "Thứ tư"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__work_day_ids
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Weekly schedule"
+msgstr "Lịch tuần"
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_smart_attendance_work_day
+msgid "Work day schedule"
+msgstr "Lịch ngày làm việc"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Work end must be after work start on %(day)s."
+msgstr "Giờ ra phải sau giờ vào (%(day)s)."
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__hour_from
+msgid "Work from"
+msgstr "Giờ vào"
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_config
+msgid "Work rules & schedule"
+msgstr "Quy tắc & lịch làm việc"
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Work rules (quick)"
+msgstr "Quy tắc làm việc (nhanh)"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__hour_to
+msgid "Work to"
+msgstr "Giờ ra"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__worked_hours
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_graph
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_pivot
+msgid "Worked Hours"
+msgstr "Giờ làm"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__is_work_day
+msgid "Working day"
+msgstr "Ngày làm việc"
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__yearly
+msgid "Yearly recurring"
+msgstr "Lặp hàng năm"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "You are not allowed to change the attendance manager."
+msgstr "Bạn không được phép đổi người quản lý chấm công."
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "You can now edit attendance for: %(names)s"
+msgstr "Có thể sửa chấm công cho: %(names)s"
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/hr_employee.py:0
+#, python-format
+msgid "You cannot change attendance for this employee."
+msgstr "Bạn không thể thay đổi chấm công của nhân viên này."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+#, python-format
+msgid "You cannot duplicate an attendance record."
+msgstr "Không thể nhân đôi bản ghi chấm công."
+
+
+

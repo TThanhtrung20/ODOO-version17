@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_assign_attendance_manager_me_hr" model="ir.actions.server">
+        <field name="name">Assign me as Attendance Manager</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_assign_me_as_attendance_manager()</field>
+        <field name="groups_id" eval="[(4, ref('group_smart_attendance_officer'))]"/>
+    </record>
+
+</odoo>

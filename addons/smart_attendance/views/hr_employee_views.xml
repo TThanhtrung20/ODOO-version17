@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_hr_employee_form_attendance" model="ir.ui.view">
+        <field name="name">hr.employee.form.attendance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_smart_attendance_records"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar-check-o"
+                    groups="smart_attendance.group_smart_attendance_officer"
+                >
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Attendances</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Attendances" name="smart_attendances" groups="hr.group_hr_user">
+                    <field name="attendance_admin_user" invisible="1"/>
+                    <button
+                        name="action_check_in_out"
+                        type="object"
+                        string="Check In / Out"
+                        class="oe_highlight mb-3"
+                        groups="base.group_user"
+                    />
+                    <group groups="smart_attendance.group_smart_attendance_manager">
+                        <group string="Attendance rights" colspan="2">
+                            <label for="attendance_admin_user" string="Attendance administrator"/>
+                            <div class="o_row">
+                                <field
+                                    name="attendance_admin_user"
+                                    widget="boolean_toggle"
+                                    class="oe_inline"
+                                    readonly="not user_id"
+                                />
+                                <button
+                                    name="action_grant_attendance_admin"
+                                    type="object"
+                                    string="Grant attendance admin"
+                                    class="btn-primary"
+                                    invisible="attendance_admin_user or not user_id"
+                                />
+                                <button
+                                    name="action_revoke_attendance_admin"
+                                    type="object"
+                                    string="Revoke"
+                                    class="btn-secondary"
+                                    invisible="not attendance_admin_user or not user_id"
+                                />
+                            </div>
+                            <div class="text-muted" colspan="2">
+                                Grants the linked user full access: menu Attendance, edit all check-in/out times.
+                                Requires a user on this employee record.
+                            </div>
+                        </group>
+                    </group>
+                    <group groups="smart_attendance.group_smart_attendance_officer">
+                        <group string="Management">
+                            <label for="attendance_manager_id" string="Attendance Manager"/>
+                            <div class="o_row">
+                                <field name="attendance_manager_id" class="oe_inline"/>
+                                <button
+                                    name="action_assign_me_as_attendance_manager"
+                                    type="object"
+                                    string="Assign me"
+                                    class="btn-link"
+                                />
+                            </div>
+                        </group>
+                        <group string="Today">
+                            <field name="attendance_state" readonly="1"/>
+                            <field name="hours_today" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="attendance_ids" readonly="1">
+                        <tree>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="worked_hours" widget="float_time"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

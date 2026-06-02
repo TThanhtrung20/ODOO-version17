@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_smart_hr_sync_from_hr" model="ir.actions.server">
+        <field name="name">Sync from Odoo HR</field>
+        <field name="model_id" ref="model_smart_hr_employee"/>
+        <field name="binding_model_id" ref="model_smart_hr_employee"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_sync_all_from_hr()</field>
+        <field name="groups_id" eval="[(4, ref('group_smart_hr_manager'))]"/>
+    </record>
+
+    <menuitem
+        id="menu_smart_hr_sync"
+        name="Sync from Odoo HR"
+        parent="menu_smart_hr_root"
+        action="action_smart_hr_sync_from_hr"
+        sequence="99"
+        groups="smart_hr.group_smart_hr_manager"
+    />
+
+</odoo>

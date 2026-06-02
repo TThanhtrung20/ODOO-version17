@@ -93,7 +93,7 @@ docker restart odoo
 3. Upgrade module để nạp file `i18n/vi_VN.po`:
 
 ```bash
-docker exec odoo odoo -u smart_inventory,smart_barcode,smart_purchase_request,smart_procurement,smart_manufacturing -d odoo_tutorial --stop-after-init
+docker exec odoo odoo -u smart_inventory,smart_barcode,smart_purchase_request,smart_procurement,smart_manufacturing,smart_hr,smart_attendance -d odoo_tutorial --stop-after-init
 docker restart odoo
 ```
 
@@ -106,6 +106,8 @@ docker restart odoo
 | smart_purchase_request | `addons/smart_purchase_request/i18n/vi_VN.po` |
 | smart_procurement | `addons/smart_procurement/i18n/vi_VN.po` |
 | smart_manufacturing | `addons/smart_manufacturing/i18n/vi_VN.po` |
+| smart_hr | `addons/smart_hr/i18n/vi_VN.po` |
+| smart_attendance | `addons/smart_attendance/i18n/vi_VN.po` |
 
 Dashboard Overview dùng chuỗi tiếng Anh trong code + `_t()` trên JS; sau upgrade và chọn `vi_VN` sẽ hiển thị tiếng Việt thống nhất.
 

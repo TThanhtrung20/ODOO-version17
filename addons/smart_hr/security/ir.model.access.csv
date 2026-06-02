@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_smart_hr_department_user,smart.hr.department.user,model_smart_hr_department,group_smart_hr_user,1,1,1,1
+access_smart_hr_department_employee,smart.hr.department.employee,model_smart_hr_department,base.group_user,1,0,0,0
+access_smart_hr_job_user,smart.hr.job.user,model_smart_hr_job,group_smart_hr_user,1,1,1,1
+access_smart_hr_job_employee,smart.hr.job.employee,model_smart_hr_job,base.group_user,1,0,0,0
+access_smart_hr_employee_user,smart.hr.employee.user,model_smart_hr_employee,group_smart_hr_user,1,1,1,1
+access_smart_hr_employee_internal,smart.hr.employee.internal,model_smart_hr_employee,base.group_user,1,0,0,0
