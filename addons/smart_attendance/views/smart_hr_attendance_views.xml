@@ -13,6 +13,7 @@
                 <field name="worked_hours" widget="float_time"/>
                 <field name="expected_hours" widget="float_time" optional="show"/>
                 <field name="is_late" optional="show"/>
+                <field name="is_early_leave" optional="show"/>
                 <field name="in_location" string="Check-in GPS" optional="show"/>
                 <field name="out_location" string="Check-out GPS" optional="show"/>
                 <field name="is_public_holiday" optional="hide"/>
@@ -39,6 +40,7 @@
                             <field name="worked_hours" widget="float_time"/>
                             <field name="expected_hours" widget="float_time"/>
                             <field name="is_late"/>
+                            <field name="is_early_leave"/>
                             <field name="is_public_holiday"/>
                             <field name="is_rest_day"/>
                             <field name="in_mode"/>

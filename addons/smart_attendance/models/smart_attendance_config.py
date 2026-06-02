@@ -139,6 +139,12 @@ class SmartAttendanceConfig(models.Model):
         help="Used for overtime / long-shift warnings.",
     )
 
+    monthly_paid_leave_days = fields.Float(
+        string="Monthly paid leave (days / employee)",
+        default=1.0,
+        help="Number of paid leave days each employee may use per calendar month (monthly paid leave requests).",
+    )
+
     work_day_ids = fields.One2many(
         "smart.attendance.work.day",
         "config_id",
@@ -251,6 +257,10 @@ class SmartAttendanceConfig(models.Model):
         work_line = self.get_work_day_line(weekday)
         holiday = self.is_public_holiday(check_date)
         strict = self.schedule_enforcement == "strict"
+        LeaveRequest = self.env["smart.attendance.leave.request"]
+
+        if LeaveRequest._has_approved_leave_day(employee, check_date):
+            return False
 
         if holiday and self.block_check_in_on_holiday:
             msg = _("Today is a public holiday: %(name)s.", name=holiday.name)
@@ -290,13 +300,60 @@ class SmartAttendanceConfig(models.Model):
                 raise UserError(msg)
             return msg
 
-        late_limit = start_minutes + self.late_tolerance_minutes
+        extra_late = LeaveRequest._approved_late_minutes(employee, check_date)
+        late_limit = start_minutes + self.late_tolerance_minutes + extra_late
         if now_minutes > late_limit:
+            if extra_late:
+                return False
             return _(
                 "Check-in is late (after %(time)s + %(min)s min tolerance).",
                 time=start_t.strftime("%H:%M"),
                 min=self.late_tolerance_minutes,
             )
+        return False
+
+    def validate_check_out(self, employee, check_dt=None):
+        """Return warning message or raise UserError when checking out too early."""
+        self.ensure_one()
+        if self.schedule_enforcement == "none":
+            return False
+
+        check_dt = check_dt or fields.Datetime.now()
+        tz = employee.tz or self.env.user.tz or "UTC"
+        local_dt = self._local_dt(check_dt, tz)
+        if not local_dt:
+            return False
+
+        check_date = local_dt.date()
+        weekday = local_dt.weekday()
+        work_line = self.get_work_day_line(weekday)
+        holiday = self.is_public_holiday(check_date)
+        strict = self.schedule_enforcement == "strict"
+        LeaveRequest = self.env["smart.attendance.leave.request"]
+
+        if LeaveRequest._has_approved_leave_day(employee, check_date):
+            return False
+
+        if holiday or not work_line or not work_line.is_work_day:
+            return False
+
+        end_t = self._float_to_time(work_line.hour_to)
+        now_minutes = self._minutes_since_midnight(local_dt.time())
+        end_minutes = self._minutes_since_midnight(end_t)
+
+        extra_early = LeaveRequest._approved_early_leave_minutes(employee, check_date)
+        early_limit = end_minutes - self.early_leave_tolerance_minutes - extra_early
+        if now_minutes < early_limit:
+            if extra_early:
+                return False
+            msg = _(
+                "Check-out is early (before %(time)s − %(min)s min tolerance).",
+                time=end_t.strftime("%H:%M"),
+                min=self.early_leave_tolerance_minutes,
+            )
+            if strict:
+                raise UserError(msg)
+            return msg
         return False
 
     def expected_hours_on_date(self, check_date, weekday=None):

@@ -62,6 +62,12 @@ class SmartHrAttendance(models.Model):
         store=True,
         readonly=True,
     )
+    is_early_leave = fields.Boolean(
+        string="Early leave",
+        compute="_compute_schedule_info",
+        store=True,
+        readonly=True,
+    )
     is_rest_day = fields.Boolean(
         string="Rest day",
         compute="_compute_schedule_info",
@@ -165,11 +171,12 @@ class SmartHrAttendance(models.Model):
             return employee.attendance_manager_id == user
         return False
 
-    @api.depends("check_in", "employee_id", "employee_id.company_id")
+    @api.depends("check_in", "check_out", "employee_id", "employee_id.company_id")
     def _compute_schedule_info(self):
         for attendance in self:
             attendance.expected_hours = 0.0
             attendance.is_late = False
+            attendance.is_early_leave = False
             attendance.is_rest_day = False
             attendance.is_public_holiday = False
             if not attendance.check_in or not attendance.employee_id:
@@ -189,9 +196,23 @@ class SmartHrAttendance(models.Model):
                 attendance.is_rest_day = not holiday
                 continue
             start_t = config._float_to_time(work_line.hour_from)
+            end_t = config._float_to_time(work_line.hour_to)
             start_minutes = config._minutes_since_midnight(start_t)
+            end_minutes = config._minutes_since_midnight(end_t)
+            LeaveRequest = self.env["smart.attendance.leave.request"]
             check_minutes = config._minutes_since_midnight(local_dt.time())
-            attendance.is_late = check_minutes > start_minutes + config.late_tolerance_minutes
+            extra_late = LeaveRequest._approved_late_minutes(
+                attendance.employee_id, check_date
+            )
+            attendance.is_late = check_minutes > start_minutes + config.late_tolerance_minutes + extra_late
+            if attendance.check_out:
+                out_local = config._local_dt(attendance.check_out, tz)
+                if out_local:
+                    out_minutes = config._minutes_since_midnight(out_local.time())
+                    extra_early = LeaveRequest._approved_early_leave_minutes(
+                        attendance.employee_id, check_date
+                    )
+                    attendance.is_early_leave = out_minutes < end_minutes - config.early_leave_tolerance_minutes - extra_early
 
     @api.depends("check_in", "check_out")
     def _compute_worked_hours(self):

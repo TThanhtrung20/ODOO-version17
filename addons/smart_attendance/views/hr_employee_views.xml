@@ -8,6 +8,15 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button
+                    name="action_smart_leave_requests"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-plane"
+                    groups="hr.group_hr_user"
+                >
+                    <field name="monthly_leave_remaining" widget="statinfo" string="Leave left"/>
+                </button>
+                <button
                     name="action_smart_attendance_records"
                     type="object"
                     class="oe_stat_button"
@@ -22,6 +31,9 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Attendances" name="smart_attendances" groups="hr.group_hr_user">
                     <field name="attendance_admin_user" invisible="1"/>
+                    <field name="monthly_leave_quota" invisible="1"/>
+                    <field name="monthly_leave_used" invisible="1"/>
+                    <field name="monthly_leave_remaining" invisible="1"/>
                     <button
                         name="action_check_in_out"
                         type="object"

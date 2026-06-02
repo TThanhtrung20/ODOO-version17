@@ -74,6 +74,38 @@
             <field name="perm_read" eval="1"/>
         </record>
 
+        <record id="smart_attendance_leave_rule_company" model="ir.rule">
+            <field name="name">Leave request multi company</field>
+            <field name="model_id" ref="model_smart_attendance_leave_request"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="smart_attendance_leave_rule_manager" model="ir.rule">
+            <field name="name">Leave request Administrator</field>
+            <field name="model_id" ref="model_smart_attendance_leave_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_smart_attendance_manager'))]"/>
+        </record>
+
+        <record id="smart_attendance_leave_rule_officer" model="ir.rule">
+            <field name="name">Leave request Officer: managed employees</field>
+            <field name="model_id" ref="model_smart_attendance_leave_request"/>
+            <field name="domain_force">[('employee_id.attendance_manager_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_smart_attendance_officer'))]"/>
+        </record>
+
+        <record id="smart_attendance_leave_rule_own" model="ir.rule">
+            <field name="name">Leave request: own</field>
+            <field name="model_id" ref="model_smart_attendance_leave_request"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
     </data>
 
 </odoo>

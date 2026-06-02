@@ -219,7 +219,7 @@ class HrEmployee(models.Model):
 
         action_date = fields.Datetime.now()
         config = self.company_id.smart_attendance_config()
-        schedule_warning = config.validate_check_in(self, action_date)
+        schedule_warning = False
         Attendance = self.env["smart.hr.attendance"].sudo()
         geo = dict(geo_information or {})
         mode = geo.pop("mode", "manual")
@@ -236,11 +236,18 @@ class HrEmployee(models.Model):
         ], order="check_in desc", limit=1)
 
         if open_attendance:
+            schedule_warning = config.validate_check_out(self, action_date)
             open_attendance.write({
                 "check_out": action_date,
                 "out_mode": mode,
                 **geo_write_out,
             })
+            if schedule_warning:
+                open_attendance.message_post(
+                    body=schedule_warning,
+                    message_type="notification",
+                    subtype_xmlid="mail.mt_note",
+                )
             return open_attendance
 
         last_closed = Attendance.search([
@@ -257,6 +264,7 @@ class HrEmployee(models.Model):
                 )
             )
 
+        schedule_warning = config.validate_check_in(self, action_date)
         attendance = Attendance.create({
             "employee_id": self.id,
             "check_in": action_date,

@@ -29,6 +29,9 @@
                         <setting string="Block check-in on rest days">
                             <field name="smart_attendance_block_rest_day"/>
                         </setting>
+                        <setting string="Monthly paid leave (days / employee)">
+                            <field name="smart_attendance_monthly_paid_leave"/>
+                        </setting>
                         <setting>
                             <button
                                 name="action_open_smart_attendance_config"

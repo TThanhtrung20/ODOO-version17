@@ -206,11 +206,15 @@ msgstr "Vị trí"
 
 #. module: smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
 msgid "Check in"
 msgstr "Chấm vào"
 
 #. module: smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+#. odoo-javascript
+#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
 msgid "Check out"
 msgstr "Chấm ra"
 
@@ -248,18 +252,6 @@ msgstr "Tuần chấm công"
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__check_out
 msgid "Check Out"
 msgstr "Giờ ra"
-#. module: smart_attendance
-#. odoo-javascript
-#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
-#, python-format
-msgid "Check in"
-msgstr "Chấm vào"
-#. module: smart_attendance
-#. odoo-javascript
-#: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
-#, python-format
-msgid "Check out"
-msgstr "Chấm ra"
 #. module: smart_attendance
 #: model:ir.model.fields,help:smart_attendance.field_res_config_settings__smart_attendance_late_tolerance
 #: model:ir.model.fields,help:smart_attendance.field_smart_attendance_config__late_tolerance_minutes
@@ -342,10 +334,12 @@ msgid "Current login: %s"
 msgstr "Đang đăng nhập: %s"
 #. module: smart_attendance
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__date_from
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__date_from
 msgid "Date From"
 msgstr "Từ ngày"
 #. module: smart_attendance
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__date_to
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__date_to
 msgid "Date To"
 msgstr "Đến ngày"
 #. module: smart_attendance
@@ -365,6 +359,7 @@ msgstr "Phòng ban"
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_holiday__display_name
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_work_day__display_name
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__display_name
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 #. module: smart_attendance
@@ -378,7 +373,9 @@ msgstr "Cho phép về sớm (phút)"
 #. module: smart_attendance
 #: model:ir.model,name:smart_attendance.model_hr_employee
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__employee_id
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__employee_id
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
 msgid "Employee"
 msgstr "Nhân viên"
 
@@ -436,6 +433,7 @@ msgid "Grants the linked user full access: menu Attendance, edit all check-in/ou
 msgstr "User liên kết được mở menu Chấm công, xem/sửa mọi ca, chỉnh giờ vào/ra. Cần gán trường User cho nhân viên này."
 #. module: smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
 msgid "Group By"
 msgstr "Nhóm theo"
 #. module: smart_attendance
@@ -720,8 +718,7 @@ msgstr "Thứ bảy"
 #. module: smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
 msgid "Show attendance menu in the top bar for linked users."
-msgstr ""
-"Hiển thị menu chấm công trên thanh trên cho người dùng đã gắn nhân viên.\n"
+msgstr "Hiển thị menu chấm công trên thanh trên cho người dùng đã gắn nhân viên."
 #. module: smart_attendance
 #. odoo-javascript
 #: code:addons/smart_attendance/static/src/components/attendance_menu/attendance_menu.js:0
@@ -910,5 +907,311 @@ msgstr "Bạn không thể thay đổi chấm công của nhân viên này."
 msgid "You cannot duplicate an attendance record."
 msgstr "Không thể nhân đôi bản ghi chấm công."
 
+#. module: smart_attendance
+#: model:ir.model,name:smart_attendance.model_smart_attendance_leave_request
+msgid "Attendance leave / late request"
+msgstr "Đơn nghỉ phép / đi trễ"
+
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_leave_requests
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_attendance_leave_request
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__leave_request_ids
+msgid "Leave requests"
+msgstr "Đơn nghỉ phép"
+
+#. module: smart_attendance
+#: model:ir.ui.menu,name:smart_attendance.menu_smart_attendance_leave_my
+#: model:ir.actions.act_window,name:smart_attendance.action_smart_attendance_leave_request_my
+msgid "My leave requests"
+msgstr "Đơn nghỉ của tôi"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Leave request"
+msgstr "Đơn nghỉ phép"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__name
+msgid "Reference"
+msgstr "Mã đơn"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__request_type
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Type"
+msgstr "Loại"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__days_count
+msgid "Days"
+msgstr "Số ngày"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__reason
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__approver_id
+msgid "Approver"
+msgstr "Người duyệt"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__approval_date
+msgid "Approval Date"
+msgstr "Ngày duyệt"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__monthly_paid
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Monthly paid leave"
+msgstr "Nghỉ phép tháng (có lương)"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__paid_leave
+msgid "Paid leave"
+msgstr "Nghỉ phép có lương"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__unpaid_leave
+msgid "Unpaid leave"
+msgstr "Nghỉ không lương"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__late
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Late arrival"
+msgstr "Xin đi trễ"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__early_leave
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__is_early_leave
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Early leave"
+msgstr "Xin về sớm"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__early_leave_minutes
+msgid "Leave early by (minutes)"
+msgstr "Về sớm (phút)"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__expected_departure
+msgid "Expected departure"
+msgstr "Giờ ra dự kiến"
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__early_leave_minutes
+msgid "Extra minutes before scheduled end granted on approved early leave requests."
+msgstr "Số phút được phép về sớm hơn giờ tan ca khi đơn được duyệt."
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__expected_departure
+msgid "Planned check-out time (e.g. 16.5 = 16:30)."
+msgstr "Giờ chấm ra dự kiến (vd. 16.5 = 16:30)."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Check-out is early (before %(time)s − %(min)s min tolerance)."
+msgstr "Chấm ra sớm (trước %(time)s − %(min)s phút cho phép)."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Late arrival and early leave requests must be for a single day."
+msgstr "Đơn xin đi trễ và xin về sớm chỉ áp dụng cho một ngày."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Enter early leave minutes or expected departure time."
+msgstr "Nhập số phút về sớm hoặc giờ ra dự kiến."
+
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_attendance_leave_request
+msgid "Employees submit paid leave, monthly leave, late arrival, or early leave requests. HR approves them."
+msgstr "Nhân viên gửi đơn nghỉ phép, nghỉ tháng, xin đi trễ hoặc xin về sớm. HR duyệt tại đây."
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__monthly_paid_leave_days
+#: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_monthly_paid_leave
+#: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
+msgid "Monthly paid leave (days / employee)"
+msgstr "Nghỉ phép tháng (ngày / nhân viên)"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__monthly_leave_quota
+msgid "Monthly leave quota"
+msgstr "Phép tháng được hưởng"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__monthly_leave_used
+msgid "Monthly leave used"
+msgstr "Phép tháng đã dùng"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_hr_employee__monthly_leave_remaining
+msgid "Monthly leave remaining"
+msgstr "Phép tháng còn lại"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__late_minutes
+msgid "Late by (minutes)"
+msgstr "Đi trễ (phút)"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__expected_arrival
+msgid "Expected arrival"
+msgstr "Giờ đến dự kiến"
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__late_minutes
+msgid "Extra tolerance granted on approved late requests."
+msgstr "Số phút cho phép thêm khi đơn đi trễ được duyệt."
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__expected_arrival
+msgid "Planned check-in time (e.g. 8.5 = 08:30)."
+msgstr "Giờ chấm công dự kiến (vd. 8.5 = 08:30)."
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_config_form
+msgid "Leave policy"
+msgstr "Chính sách nghỉ phép"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__state__draft
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__state__submitted
+msgid "Submitted"
+msgstr "Đã gửi"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__state__approved
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__state__refused
+msgid "Refused"
+msgstr "Từ chối"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Submit"
+msgstr "Gửi duyệt"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Refuse"
+msgstr "Từ chối"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Reset to draft"
+msgstr "Đặt lại nháp"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_form
+msgid "Describe the reason..."
+msgstr "Mô tả lý do..."
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "To approve"
+msgstr "Chờ duyệt"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "My requests"
+msgstr "Đơn của tôi"
+
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_attendance_leave_request
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "End date must be on or after start date."
+msgstr "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Enter late minutes or expected arrival time."
+msgstr "Nhập số phút trễ hoặc giờ đến dự kiến."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "You can only manage your own requests."
+msgstr "Bạn chỉ được quản lý đơn của chính mình."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "You can only edit requests in draft."
+msgstr "Chỉ được sửa đơn ở trạng thái nháp."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Only draft requests can be deleted."
+msgstr "Chỉ được xóa đơn ở trạng thái nháp."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "You can only delete your own requests."
+msgstr "Bạn chỉ được xóa đơn của chính mình."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Only attendance officers can approve requests."
+msgstr "Chỉ cán bộ chấm công mới được duyệt đơn."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid ""
+"Not enough monthly paid leave balance. Remaining: %(bal)s day(s), requested:"
+" %(req)s."
+msgstr ""
+"Không đủ phép tháng. Còn lại: %(bal)s ngày, yêu cầu: %(req)s ngày."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Cannot approve: monthly paid leave balance is only %(bal)s day(s)."
+msgstr "Không thể duyệt: phép tháng còn %(bal)s ngày."
 
 
