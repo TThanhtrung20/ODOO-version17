@@ -172,6 +172,67 @@ msgstr "Mở app Chấm công và sửa ca của NV đã gán Người quản l�
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_search
 msgid "Check In"
 msgstr "Giờ vào"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_location
+msgid "Check-in location"
+msgstr "Vị trí chấm vào"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_location
+msgid "Check-out location"
+msgstr "Vị trí chấm ra"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__in_map_url
+msgid "Check-in map"
+msgstr "Bản đồ chấm vào"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__out_map_url
+msgid "Check-out map"
+msgstr "Bản đồ chấm ra"
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_hr_attendance.py:0
+msgid "No GPS location"
+msgstr "Không có vị trí GPS"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+msgid "Location"
+msgstr "Vị trí"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+msgid "Check in"
+msgstr "Chấm vào"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+msgid "Check out"
+msgstr "Chấm ra"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+msgid "Open on map"
+msgstr "Mở bản đồ"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_form
+msgid "GPS is recorded when employees check in/out from the top bar and allow browser location access. Manual check-in or blocked location permission leaves this empty."
+msgstr "GPS được ghi khi chấm qua nút trên thanh và trình duyệt được phép truy cập vị trí. Chấm thủ công hoặc từ chối quyền vị trí sẽ để trống."
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_tree
+msgid "Check-in GPS"
+msgstr "GPS vào"
+
+#. module: smart_attendance
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_hr_attendance_tree
+msgid "Check-out GPS"
+msgstr "GPS ra"
 #. module: smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
 #: model_terms:ir.ui.view,arch_db:smart_attendance.view_hr_employee_form_attendance

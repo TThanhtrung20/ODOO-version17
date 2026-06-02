@@ -101,7 +101,51 @@ class SmartHrAttendance(models.Model):
     out_longitude = fields.Float(digits=(10, 7), readonly=True)
     out_ip_address = fields.Char(readonly=True)
     out_browser = fields.Char(readonly=True)
+    in_location = fields.Char(
+        string="Check-in location",
+        compute="_compute_location_labels",
+        store=True,
+    )
+    out_location = fields.Char(
+        string="Check-out location",
+        compute="_compute_location_labels",
+        store=True,
+    )
+    in_map_url = fields.Char(string="Check-in map", compute="_compute_map_urls")
+    out_map_url = fields.Char(string="Check-out map", compute="_compute_map_urls")
     can_edit_times = fields.Boolean(compute="_compute_can_edit_times")
+
+    @api.depends("in_latitude", "in_longitude", "out_latitude", "out_longitude")
+    def _compute_location_labels(self):
+        for attendance in self:
+            attendance.in_location = attendance._location_label(
+                attendance.in_latitude, attendance.in_longitude
+            )
+            attendance.out_location = attendance._location_label(
+                attendance.out_latitude, attendance.out_longitude
+            )
+
+    @api.depends("in_latitude", "in_longitude", "out_latitude", "out_longitude")
+    def _compute_map_urls(self):
+        for attendance in self:
+            attendance.in_map_url = attendance._map_url(
+                attendance.in_latitude, attendance.in_longitude
+            )
+            attendance.out_map_url = attendance._map_url(
+                attendance.out_latitude, attendance.out_longitude
+            )
+
+    @api.model
+    def _location_label(self, latitude, longitude):
+        if latitude and longitude:
+            return f"{latitude:.6f}, {longitude:.6f}"
+        return _("No GPS location")
+
+    @api.model
+    def _map_url(self, latitude, longitude):
+        if latitude and longitude:
+            return f"https://www.google.com/maps?q={latitude},{longitude}"
+        return False
 
     @api.depends("employee_id", "employee_id.user_id", "employee_id.attendance_manager_id")
     def _compute_can_edit_times(self):

@@ -1,6 +1,6 @@
 {
     "name": "Smart Attendance",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "author": "LongDevLor",
     "category": "Human Resources/Attendances",
     "summary": "Employee check-in/out on standard HR employees (hr.employee)",
