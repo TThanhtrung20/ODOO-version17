@@ -990,6 +990,59 @@ msgid "Late arrival"
 msgstr "Xin đi trễ"
 
 #. module: smart_attendance
+#: model:ir.model.fields.selection,name:smart_attendance.selection__smart_attendance_leave_request__request_type__early_leave
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_hr_attendance__is_early_leave
+#: model_terms:ir.ui.view,arch_db:smart_attendance.view_smart_attendance_leave_request_search
+msgid "Early leave"
+msgstr "Xin về sớm"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__early_leave_minutes
+msgid "Leave early by (minutes)"
+msgstr "Về sớm (phút)"
+
+#. module: smart_attendance
+#: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_leave_request__expected_departure
+msgid "Expected departure"
+msgstr "Giờ ra dự kiến"
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__early_leave_minutes
+msgid "Extra minutes before scheduled end granted on approved early leave requests."
+msgstr "Số phút được phép về sớm hơn giờ tan ca khi đơn được duyệt."
+
+#. module: smart_attendance
+#: model:ir.model.fields,help:smart_attendance.field_smart_attendance_leave_request__expected_departure
+msgid "Planned check-out time (e.g. 16.5 = 16:30)."
+msgstr "Giờ chấm ra dự kiến (vd. 16.5 = 16:30)."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_config.py:0
+#, python-format
+msgid "Check-out is early (before %(time)s − %(min)s min tolerance)."
+msgstr "Chấm ra sớm (trước %(time)s − %(min)s phút cho phép)."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Late arrival and early leave requests must be for a single day."
+msgstr "Đơn xin đi trễ và xin về sớm chỉ áp dụng cho một ngày."
+
+#. module: smart_attendance
+#. odoo-python
+#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
+#, python-format
+msgid "Enter early leave minutes or expected departure time."
+msgstr "Nhập số phút về sớm hoặc giờ ra dự kiến."
+
+#. module: smart_attendance
+#: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_attendance_leave_request
+msgid "Employees submit paid leave, monthly leave, late arrival, or early leave requests. HR approves them."
+msgstr "Nhân viên gửi đơn nghỉ phép, nghỉ tháng, xin đi trễ hoặc xin về sớm. HR duyệt tại đây."
+
+#. module: smart_attendance
 #: model:ir.model.fields,field_description:smart_attendance.field_smart_attendance_config__monthly_paid_leave_days
 #: model:ir.model.fields,field_description:smart_attendance.field_res_config_settings__smart_attendance_monthly_paid_leave
 #: model_terms:ir.ui.view,arch_db:smart_attendance.res_config_settings_view_form_smart_attendance
@@ -1094,8 +1147,6 @@ msgstr "Đơn của tôi"
 
 #. module: smart_attendance
 #: model_terms:ir.actions.act_window,help:smart_attendance.action_smart_attendance_leave_request
-msgid "Employees submit paid leave, monthly leave, or late arrival requests. HR approves them."
-msgstr "Nhân viên gửi đơn nghỉ phép, nghỉ phép tháng hoặc xin đi trễ. HR duyệt đơn tại đây."
 
 #. module: smart_attendance
 #. odoo-python
@@ -1103,13 +1154,6 @@ msgstr "Nhân viên gửi đơn nghỉ phép, nghỉ phép tháng hoặc xin đi
 #, python-format
 msgid "End date must be on or after start date."
 msgstr "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."
-
-#. module: smart_attendance
-#. odoo-python
-#: code:addons/smart_attendance/models/smart_attendance_leave_request.py:0
-#, python-format
-msgid "Late arrival requests must be for a single day."
-msgstr "Đơn xin đi trễ chỉ áp dụng cho một ngày."
 
 #. module: smart_attendance
 #. odoo-python

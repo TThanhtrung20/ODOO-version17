@@ -12,7 +12,8 @@
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="days_count"/>
-                <field name="late_minutes" optional="show"/>
+                <field name="late_minutes" optional="hide"/>
+                <field name="early_leave_minutes" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'refused'"/>
             </tree>
         </field>
@@ -45,6 +46,8 @@
                         <group>
                             <field name="late_minutes" invisible="request_type != 'late'" readonly="state != 'draft'"/>
                             <field name="expected_arrival" widget="float_time" invisible="request_type != 'late'" readonly="state != 'draft'"/>
+                            <field name="early_leave_minutes" invisible="request_type != 'early_leave'" readonly="state != 'draft'"/>
+                            <field name="expected_departure" widget="float_time" invisible="request_type != 'early_leave'" readonly="state != 'draft'"/>
                             <field name="approver_id"/>
                             <field name="approval_date"/>
                         </group>
@@ -71,6 +74,7 @@
                 <separator/>
                 <filter string="Monthly paid leave" name="monthly_paid" domain="[('request_type', '=', 'monthly_paid')]"/>
                 <filter string="Late arrival" name="late" domain="[('request_type', '=', 'late')]"/>
+                <filter string="Early leave" name="early_leave" domain="[('request_type', '=', 'early_leave')]"/>
                 <group expand="0" string="Group By">
                     <filter string="Employee" name="employee" context="{'group_by': 'employee_id'}"/>
                     <filter string="Type" name="type" context="{'group_by': 'request_type'}"/>
@@ -85,7 +89,7 @@
         <field name="view_mode">tree,form</field>
         <field name="context">{'search_default_to_approve': 1}</field>
         <field name="help" type="html">
-            <p>Employees submit paid leave, monthly leave, or late arrival requests. HR approves them.</p>
+            <p>Employees submit paid leave, monthly leave, late arrival, or early leave requests. HR approves them.</p>
         </field>
     </record>
 

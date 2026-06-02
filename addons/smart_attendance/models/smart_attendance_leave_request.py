@@ -6,7 +6,9 @@ from odoo.exceptions import UserError, ValidationError
 
 class SmartAttendanceLeaveRequest(models.Model):
     _name = "smart.attendance.leave.request"
-    _description = "Attendance leave / late request"
+    _description = "Attendance leave / late / early leave request"
+
+    _SINGLE_DAY_TYPES = ("late", "early_leave")
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date_from desc, id desc"
 
@@ -34,6 +36,7 @@ class SmartAttendanceLeaveRequest(models.Model):
             ("paid_leave", "Paid leave"),
             ("unpaid_leave", "Unpaid leave"),
             ("late", "Late arrival"),
+            ("early_leave", "Early leave"),
         ],
         string="Type",
         required=True,
@@ -56,6 +59,14 @@ class SmartAttendanceLeaveRequest(models.Model):
         string="Expected arrival",
         help="Planned check-in time (e.g. 8.5 = 08:30).",
     )
+    early_leave_minutes = fields.Integer(
+        string="Leave early by (minutes)",
+        help="Extra minutes before scheduled end granted on approved early leave requests.",
+    )
+    expected_departure = fields.Float(
+        string="Expected departure",
+        help="Planned check-out time (e.g. 16.5 = 16:30).",
+    )
     reason = fields.Text(required=True, tracking=True)
     state = fields.Selection(
         selection=[
@@ -74,25 +85,27 @@ class SmartAttendanceLeaveRequest(models.Model):
     @api.depends("date_from", "date_to", "request_type")
     def _compute_days_count(self):
         for request in self:
-            if request.request_type == "late" or not request.date_from or not request.date_to:
+            if request.request_type in self._SINGLE_DAY_TYPES or not request.date_from or not request.date_to:
                 request.days_count = 0.0
             else:
                 request.days_count = (request.date_to - request.date_from).days + 1
 
     @api.onchange("request_type", "date_from")
     def _onchange_request_type_dates(self):
-        if self.request_type == "late" and self.date_from:
+        if self.request_type in self._SINGLE_DAY_TYPES and self.date_from:
             self.date_to = self.date_from
 
-    @api.constrains("date_from", "date_to", "request_type")
+    @api.constrains("date_from", "date_to", "request_type", "late_minutes", "expected_arrival", "early_leave_minutes", "expected_departure")
     def _check_dates(self):
         for request in self:
             if request.date_to < request.date_from:
                 raise ValidationError(_("End date must be on or after start date."))
-            if request.request_type == "late" and request.date_from != request.date_to:
-                raise ValidationError(_("Late arrival requests must be for a single day."))
+            if request.request_type in self._SINGLE_DAY_TYPES and request.date_from != request.date_to:
+                raise ValidationError(_("Late arrival and early leave requests must be for a single day."))
             if request.request_type == "late" and not request.late_minutes and not request.expected_arrival:
                 raise ValidationError(_("Enter late minutes or expected arrival time."))
+            if request.request_type == "early_leave" and not request.early_leave_minutes and not request.expected_departure:
+                raise ValidationError(_("Enter early leave minutes or expected departure time."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -246,6 +259,28 @@ class SmartAttendanceLeaveRequest(models.Model):
                 mins = int(round((late_req.expected_arrival - hours) * 60))
                 arrival_minutes = hours * 60 + mins
                 return max(0, arrival_minutes - start_minutes)
+        return 0
+
+    @api.model
+    def _approved_early_leave_minutes(self, employee, check_date):
+        early_req = self._approved_for_employee_on_date(employee, check_date).filtered(
+            lambda r: r.request_type == "early_leave"
+        )[:1]
+        if not early_req:
+            return 0
+        if early_req.early_leave_minutes:
+            return early_req.early_leave_minutes
+        if early_req.expected_departure:
+            config = employee.company_id.smart_attendance_config()
+            work_line = config.get_work_day_line(check_date.weekday())
+            if work_line and work_line.is_work_day:
+                end_minutes = config._minutes_since_midnight(
+                    config._float_to_time(work_line.hour_to)
+                )
+                hours = int(early_req.expected_departure)
+                mins = int(round((early_req.expected_departure - hours) * 60))
+                departure_minutes = hours * 60 + mins
+                return max(0, end_minutes - departure_minutes)
         return 0
 
     @api.model
