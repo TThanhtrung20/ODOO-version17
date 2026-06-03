@@ -1,8 +1,9 @@
-# Hướng dẫn hệ thống Smart ERP (Odoo 18)
+# Hướng dẫn hệ thống Smart ERP (Odoo 17 / 18)
 
-Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và cấu hình cho dự án **odoo-tutorial**.
+Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và cấu hình cho dự án **odoo-manager**.
 
-> **Tài liệu nghiệp vụ chi tiết (use case, vai trò):** xem [inventory.md](./inventory.md)
+> **Đánh giá sẵn sàng, luồng tổng hợp, module Apps cần bật:** [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)  
+> **Tài liệu nghiệp vụ chi tiết (use case, vai trò):** [inventory.md](./inventory.md)
 
 ---
 
@@ -10,7 +11,7 @@ Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và 
 
 | Hạng mục | Mô tả |
 |----------|--------|
-| **Nền tảng** | Odoo 18 Community |
+| **Nền tảng** | Odoo 17 hoặc 18 Community |
 | **Triển khai** | Docker Compose (`postgres` + `odoo`) |
 | **URL mặc định** | http://localhost:8069 |
 | **Database bắt buộc** | **`odoo_tutorial`** (đã cấu hình trong `config/odoo.conf`) |
@@ -25,12 +26,17 @@ Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và 
 | `smart_purchase_request` | Smart Purchase Request | Đề xuất mua / thiết bị + workflow |
 | `smart_manufacturing` | Smart Manufacturing & Maintenance | Sản xuất + bảo trì (menu tích hợp) |
 | `smart_barcode` | Smart Barcode | Quét mã vạch phiếu nhập (Community, miễn phí) |
+| `smart_attendance` | Smart Attendance | Chấm công trên `hr.employee`, đơn nghỉ, ca làm (không dùng `hr_attendance`) |
+| `smart_hr` | Smart HR | **Deprecated** — không cài; dùng `hr` chuẩn |
 | `hello_odoo` | Hello Odoo | Module demo (tùy chọn) |
 
 ### 1.2. Module Odoo chuẩn cần cài
 
+Bảng đầy đủ theo luồng: [CHUC_NANG_VA_LUONG.md §2](./CHUC_NANG_VA_LUONG.md).
+
 - **Inventory** (`stock`)
 - **Purchase** (`purchase`, `purchase_stock`)
+- **Employees** (`hr`) — bắt buộc cho Smart Attendance
 - **Manufacturing** (`mrp`) — nếu dùng sản xuất
 - **Maintenance** (`maintenance`) — nếu dùng thiết bị / bảo trì
 
@@ -63,7 +69,7 @@ Kết quả mong đợi: `smart_inventory|installed|18.0.9.2.0`
 ### 2.2. Cập nhật module sau khi sửa code
 
 ```bash
-docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode -d odoo_tutorial --stop-after-init
+docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode,smart_attendance -d odoo_tutorial -c /etc/odoo/odoo.conf --stop-after-init
 docker restart odoo
 ```
 
@@ -424,9 +430,47 @@ Quét mã vạch **miễn phí** trên Community (không cần app Barcode trả
 
 ---
 
-## 8. Luồng nghiệp vụ tổng hợp
+## 8. Smart Attendance — Chấm công
 
-### 8.1. Nhập kho từ mua hàng (UC-KHO-01)
+**Ứng dụng:** Smart Attendance (menu riêng) + icon systray (góc phải backend).
+
+**Yêu cầu:** module **`hr`**; mỗi nhân viên chấm công phải có **Related User** trên `hr.employee`. **Không** cài app `hr_attendance` của Odoo.
+
+### 8.1. Cấu hình
+
+| Màn hình | Nội dung |
+|----------|----------|
+| **Settings → Smart Attendance** | Bật check-in từ systray |
+| **Configuration → Work rules & schedule** | Giờ chuẩn/ngày, tolerance muộn/sớm, enforcement (none / warn / strict) |
+| **Configuration → Public holidays** | Ngày lễ (chặn check-in nếu bật) |
+
+### 8.2. Check-in / Check-out
+
+1. User đăng nhập → icon đồng hồ systray → **Check In** / **Check Out**
+2. HR/Officer: **Smart Attendance → Overview** — xem/sửa ca (Officer chỉ NV mình là Attendance Manager)
+3. **Employees → My Attendances** (menu dưới HR) — lịch sử cá nhân
+
+### 8.3. Đơn nghỉ / muộn / về sớm
+
+**Menu:** Smart Attendance → **Leave requests** (Officer) hoặc **My leave requests** (NV).
+
+```
+Draft → Submit → Approved / Refused
+```
+
+| Loại đơn | Ghi chú |
+|----------|---------|
+| Monthly paid leave | Trừ quota tháng (cấu hình trên Work rules) |
+| Paid / Unpaid leave | Theo khoảng ngày |
+| Late / Early leave | Một ngày; nhập phút hoặc giờ dự kiến |
+
+**Nhóm quyền:** Officer (duyệt), Administrator (toàn quyền + config). Chi tiết: [CHUC_NANG_VA_LUONG.md §4.5](./CHUC_NANG_VA_LUONG.md).
+
+---
+
+## 9. Luồng nghiệp vụ tổng hợp
+
+### 9.1. Nhập kho từ mua hàng (UC-KHO-01)
 
 **Luồng qua PO (sản phẩm):**
 
@@ -441,20 +485,20 @@ Quét mã vạch **miễn phí** trên Community (không cần app Barcode trả
     → stock.picking (done) + smart.component.receipt (done)
 ```
 
-### 8.2. Nhập linh kiện & gắn sản phẩm
+### 9.2. Nhập linh kiện & gắn sản phẩm
 
 ```
 Tạo Component → (tuỳ chọn) Track by Unit Code → Inbound Receipt / Component Receipt → tồn linh kiện ↑
 → Cấu hình BOM trên sản phẩm → Pick / Usage khi lắp → tồn linh kiện ↓
 ```
 
-### 8.3. Cảnh báo & bổ sung tồn
+### 9.3. Cảnh báo & bổ sung tồn
 
 ```
 Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenishment hoặc tạo đề xuất mua
 ```
 
-### 8.4. Thiết bị từ đề xuất (UC-EQP)
+### 9.4. Thiết bị từ đề xuất (UC-EQP)
 
 ```
 Đề xuất Equipment → Duyệt (kể cả Giám đốc) → PO → Nhập kho → Tạo Equipment trong Maintenance
@@ -462,7 +506,7 @@ Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenish
 
 ---
 
-## 9. Xử lý sự cố thường gặp
+## 10. Xử lý sự cố thường gặp
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |-------------|-------------|------------|
@@ -481,7 +525,7 @@ Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenish
 
 ---
 
-## 10. Cấu trúc thư mục addon
+## 11. Cấu trúc thư mục addon
 
 ```
 addons/
@@ -499,12 +543,13 @@ addons/
 ├── smart_purchase_request/   # Đề xuất mua + NVLSX + i18n
 ├── smart_manufacturing/      # Menu MRP + Maintenance + i18n
 ├── smart_barcode/            # Quét mã trên stock.picking + i18n
+├── smart_attendance/         # Chấm công + đơn nghỉ + systray OWL
 └── hello_odoo/               # Demo
 ```
 
 ---
 
-## 11. Phiên bản module (tham khảo)
+## 12. Phiên bản module (tham khảo)
 
 | Module | Version |
 |--------|---------|
@@ -513,10 +558,11 @@ addons/
 | smart_purchase_request | 18.0.1.2.0 |
 | smart_manufacturing | 18.0.1.0.0 |
 | smart_barcode | 18.0.1.0.1 |
+| smart_attendance | 18.0.2.2.1 (manifest `2.2.1`) |
 
 ---
 
-## 12. Liên hệ & mở rộng
+## 13. Liên hệ & mở rộng
 
 - **Nghiệp vụ / UC:** [inventory.md](./inventory.md)
 - **Tác giả addon:** LongDevLor
