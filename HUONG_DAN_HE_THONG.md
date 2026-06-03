@@ -2,6 +2,7 @@
 
 Tài liệu mô tả các chức năng đã triển khai, cách sử dụng và cấu hình cho dự án **odoo-manager**.
 
+> **Hướng dẫn sử dụng từng tính năng (các bước):** [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)  
 > **Đánh giá sẵn sàng, luồng tổng hợp, module Apps cần bật:** [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)  
 > **Tài liệu nghiệp vụ chi tiết (use case, vai trò):** [inventory.md](./inventory.md)
 
@@ -120,6 +121,8 @@ Dashboard Overview dùng chuỗi tiếng Anh trong code + `_t()` trên JS; sau u
 ---
 
 ## 3. Ứng dụng Kho thông minh (Smart Inventory)
+
+Hướng dẫn thao tác từng tính năng (bước 1-2-3): [HUONG_DAN_SU_DUNG.md — Phần A](./HUONG_DAN_SU_DUNG.md#phần-a--kho-thông-minh).
 
 **Menu gốc:** Kho thông minh (Smart Inventory)
 
@@ -271,6 +274,8 @@ Khi tạo sản phẩm / linh kiện, hệ thống gán kho mặc định theo u
 ---
 
 ## 4. Smart Procurement — Đề xuất & mua hàng
+
+Hướng dẫn từng tính năng: [HUONG_DAN_SU_DUNG.md — Phần B](./HUONG_DAN_SU_DUNG.md#phần-b--mua-hàng).
 
 Module **không** tạo app riêng; bổ sung menu dưới **Operations → Procurement** và nhóm quyền.
 
@@ -432,39 +437,9 @@ Quét mã vạch **miễn phí** trên Community (không cần app Barcode trả
 
 ## 8. Smart Attendance — Chấm công
 
-**Ứng dụng:** Smart Attendance (menu riêng) + icon systray (góc phải backend).
+Hướng dẫn từng bước: [HUONG_DAN_SU_DUNG.md §21–25](./HUONG_DAN_SU_DUNG.md#phần-d--chấm-công-smart-attendance).
 
-**Yêu cầu:** module **`hr`**; mỗi nhân viên chấm công phải có **Related User** trên `hr.employee`. **Không** cài app `hr_attendance` của Odoo.
-
-### 8.1. Cấu hình
-
-| Màn hình | Nội dung |
-|----------|----------|
-| **Settings → Smart Attendance** | Bật check-in từ systray |
-| **Configuration → Work rules & schedule** | Giờ chuẩn/ngày, tolerance muộn/sớm, enforcement (none / warn / strict) |
-| **Configuration → Public holidays** | Ngày lễ (chặn check-in nếu bật) |
-
-### 8.2. Check-in / Check-out
-
-1. User đăng nhập → icon đồng hồ systray → **Check In** / **Check Out**
-2. HR/Officer: **Smart Attendance → Overview** — xem/sửa ca (Officer chỉ NV mình là Attendance Manager)
-3. **Employees → My Attendances** (menu dưới HR) — lịch sử cá nhân
-
-### 8.3. Đơn nghỉ / muộn / về sớm
-
-**Menu:** Smart Attendance → **Leave requests** (Officer) hoặc **My leave requests** (NV).
-
-```
-Draft → Submit → Approved / Refused
-```
-
-| Loại đơn | Ghi chú |
-|----------|---------|
-| Monthly paid leave | Trừ quota tháng (cấu hình trên Work rules) |
-| Paid / Unpaid leave | Theo khoảng ngày |
-| Late / Early leave | Một ngày; nhập phút hoặc giờ dự kiến |
-
-**Nhóm quyền:** Officer (duyệt), Administrator (toàn quyền + config). Chi tiết: [CHUC_NANG_VA_LUONG.md §4.5](./CHUC_NANG_VA_LUONG.md).
+**Yêu cầu:** `hr` + `smart_attendance`; **không** cài `hr_attendance` Odoo. Mỗi NV cần **Related User** trên `hr.employee`.
 
 ---
 

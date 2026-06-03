@@ -4,7 +4,8 @@ Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồ
 
 | Tài liệu liên quan | Mục đích |
 |--------------------|----------|
-| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Thao tác chi tiết từng màn hình, phân quyền, xử lý lỗi |
+| [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) | **Hướng dẫn sử dụng từng tính năng** (các bước thao tác) |
+| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Cài đặt Docker, phân quyền, xử lý lỗi |
 | [inventory.md](./inventory.md) | Use case nghiệp vụ (UC), vai trò tổ chức |
 | [README.md](./README.md) | Khởi động Docker, lệnh upgrade |
 

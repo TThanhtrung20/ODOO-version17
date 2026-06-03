@@ -12,8 +12,9 @@ Sau khi đổi image Odoo: `docker compose up -d`, nâng cấp module (`-u`), tr
 
 | File | Nội dung |
 |------|----------|
-| **[CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)** | **Đánh giá chức năng**, luồng sử dụng, **module Apps cần bật** |
-| **[HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md)** | Hướng dẫn thao tác chi tiết, phân quyền, xử lý lỗi |
+| **[HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)** | **Hướng dẫn sử dụng từng tính năng** (bước thao tác) |
+| **[CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)** | Đánh giá chức năng, luồng tổng hợp, module Apps cần bật |
+| **[HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md)** | Cài đặt Docker, phân quyền, xử lý lỗi |
 | **[inventory.md](./inventory.md)** | Tài liệu nghiệp vụ (use case, vai trò, luồng UC) |
 
 ## Khởi động nhanh
