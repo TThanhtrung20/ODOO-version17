@@ -4,7 +4,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class SmartComponentIssue(models.Model):
     _name = "smart.component.issue"
-    _inherit = ["smart.warehouse.mixin"]
+    _inherit = ["smart.warehouse.mixin", "smart.stock.reverse.mixin"]
     _description = "Component Issue"
     _order = "scheduled_date desc, id desc"
 
@@ -12,6 +12,7 @@ class SmartComponentIssue(models.Model):
     state = fields.Selection(
         selection=[
             ("draft", "Draft"),
+            ("partial", "Partially Picked"),
             ("done", "Done"),
             ("cancel", "Cancelled"),
         ],
@@ -89,6 +90,10 @@ class SmartComponentIssue(models.Model):
         string="Checked Lines",
         compute="_compute_checklist_progress",
     )
+    picked_line_count = fields.Integer(
+        string="Picked Lines",
+        compute="_compute_checklist_progress",
+    )
     checklist_progress = fields.Char(
         string="Checklist",
         compute="_compute_checklist_progress",
@@ -107,13 +112,18 @@ class SmartComponentIssue(models.Model):
         for issue in self:
             issue.line_count = len(issue.line_ids)
 
-    @api.depends("line_ids", "line_ids.is_checked")
+    @api.depends("line_ids", "line_ids.is_checked", "line_ids.usage_id")
     def _compute_checklist_progress(self):
         for issue in self:
             total = len(issue.line_ids)
             checked = len(issue.line_ids.filtered("is_checked"))
+            picked = len(issue.line_ids.filtered("usage_id"))
             issue.checked_line_count = checked
-            issue.checklist_progress = f"{checked}/{total}" if total else "0/0"
+            issue.picked_line_count = picked
+            if picked:
+                issue.checklist_progress = f"{picked}/{total} picked"
+            else:
+                issue.checklist_progress = f"{checked}/{total}" if total else "0/0"
 
     @api.depends("usage_ids")
     def _compute_usage_count(self):
@@ -151,8 +161,8 @@ class SmartComponentIssue(models.Model):
 
     def unlink(self):
         for issue in self:
-            if issue.state == "done":
-                raise UserError(_("Confirmed component issues cannot be deleted."))
+            if issue.state in ("done", "partial") or issue.line_ids.filtered("usage_id"):
+                raise UserError(_("Confirmed or partially picked issues cannot be deleted."))
         components = self.mapped("line_ids.component_id")
         res = super().unlink()
         components._invalidate_stock_overview()
@@ -160,8 +170,8 @@ class SmartComponentIssue(models.Model):
 
     def _check_can_confirm(self):
         self.ensure_one()
-        if self.state != "draft":
-            raise UserError(_("Only draft issues can be confirmed."))
+        if self.state not in ("draft", "partial"):
+            raise UserError(_("Only draft or partially picked issues can be confirmed."))
         empty_lines = self.line_ids.filtered(lambda line: not line.component_id)
         if empty_lines:
             empty_lines.unlink()
@@ -175,10 +185,43 @@ class SmartComponentIssue(models.Model):
                 % names
             )
 
+    def _lines_pending_confirm(self):
+        self.ensure_one()
+        return self.line_ids.filtered(lambda line: line.is_checked and not line.usage_id)
+
+    def _finalize_after_pick(self):
+        self.ensure_one()
+        total = len(self.line_ids)
+        picked = len(self.line_ids.filtered("usage_id"))
+        vals = {"user_id": self.env.user.id}
+        if picked >= total:
+            vals.update(
+                {
+                    "state": "done",
+                    "date_done": fields.Datetime.now(),
+                }
+            )
+        elif picked > 0:
+            vals["state"] = "partial"
+        self.write(vals)
+
+    def action_confirm_picked_lines(self):
+        for issue in self.filtered(lambda item: item.state in ("draft", "partial")):
+            lines = issue._lines_pending_confirm()
+            if not lines:
+                raise UserError(
+                    _("Tick at least one line that is not yet picked, then confirm picked lines.")
+                )
+            for line in lines:
+                line._confirm_issue()
+            issue._finalize_after_pick()
+            issue.mapped("line_ids.component_id")._invalidate_stock_overview()
+        return True
+
     def action_confirm(self):
-        for issue in self:
+        for issue in self.filtered(lambda item: item.state in ("draft", "partial")):
             issue._check_can_confirm()
-            for line in issue.line_ids:
+            for line in issue.line_ids.filtered(lambda ln: not ln.usage_id):
                 line._confirm_issue()
             issue.write(
                 {
@@ -190,8 +233,23 @@ class SmartComponentIssue(models.Model):
             issue.mapped("line_ids.component_id")._invalidate_stock_overview()
         return True
 
+    def action_reverse(self):
+        for issue in self.filtered(lambda item: item.state in ("done", "partial")):
+            issue._check_can_reverse_document()
+            for line in issue.line_ids.filtered("usage_id"):
+                line._reverse_issue()
+            issue.write(
+                {
+                    "state": "cancel",
+                    "reversed_by_id": self.env.user.id,
+                    "reversed_at": fields.Datetime.now(),
+                }
+            )
+            issue.mapped("line_ids.component_id")._invalidate_stock_overview()
+        return True
+
     def action_cancel(self):
-        for issue in self.filtered(lambda item: item.state == "draft"):
+        for issue in self.filtered(lambda item: item.state in ("draft", "partial")):
             components = issue.line_ids.mapped("component_id")
             issue.line_ids._unlink_clear_product_lines()
             issue.state = "cancel"
@@ -199,7 +257,7 @@ class SmartComponentIssue(models.Model):
         return True
 
     def action_reset_draft(self):
-        raise UserError(_("Confirmed component issues cannot be reset to draft."))
+        raise UserError(_("Use Reverse (stock manager) to undo a confirmed issue."))
 
     def action_print(self):
         return self.env.ref(
@@ -337,6 +395,11 @@ class SmartComponentIssueLine(models.Model):
         default=False,
         help="Tick when this material is verified on the pick list.",
     )
+    is_picked = fields.Boolean(
+        string="Picked",
+        compute="_compute_is_picked",
+        store=True,
+    )
     picked_by_id = fields.Many2one(
         "res.users",
         string="Picked By",
@@ -351,6 +414,11 @@ class SmartComponentIssueLine(models.Model):
         help="Time when this line was checked on the pick list.",
     )
     state = fields.Selection(related="issue_id.state", store=True, readonly=True)
+
+    @api.depends("usage_id")
+    def _compute_is_picked(self):
+        for line in self:
+            line.is_picked = bool(line.usage_id)
 
     @api.depends("unit_codes_text", "use_unit_tracking")
     def _compute_unit_code_count(self):
@@ -395,7 +463,7 @@ class SmartComponentIssueLine(models.Model):
     @api.constrains("quantity", "unit_codes_text", "component_id")
     def _check_issue_line(self):
         for line in self:
-            if line.issue_id.state != "draft":
+            if line.issue_id.state not in ("draft", "partial"):
                 continue
             if line.component_id.use_unit_tracking:
                 if not line._parse_unit_codes():
@@ -416,7 +484,14 @@ class SmartComponentIssueLine(models.Model):
         return lines
 
     def write(self, vals):
-        if "is_checked" in vals and any(line.state == "draft" for line in self):
+        if "is_checked" in vals:
+            blocked = self.filtered(lambda line: line.usage_id)
+            if blocked:
+                raise UserError(
+                    _("Cannot change checklist on picked lines: %s")
+                    % ", ".join(blocked.mapped("component_id.name"))
+                )
+        if "is_checked" in vals and any(line.state in ("draft", "partial") for line in self):
             vals = dict(vals)
             if vals["is_checked"]:
                 vals.setdefault("picked_by_id", self.env.user.id)
@@ -513,3 +588,30 @@ class SmartComponentIssueLine(models.Model):
                 }
             )
         return usage
+
+    def _reverse_issue(self):
+        self.ensure_one()
+        if not self.usage_id:
+            return
+        usage = self.usage_id
+        if usage.unit_ids:
+            self.component_id.restore_units(usage.unit_ids, usage=usage)
+        else:
+            self.component_id.restore(usage.quantity, usage=usage)
+        if self.product_component_line_id:
+            self.product_component_line_id.write(
+                {
+                    "is_consumed": False,
+                    "usage_id": False,
+                    "issue_line_id": False,
+                }
+            )
+        self.write(
+            {
+                "usage_id": False,
+                "unit_ids": [(5, 0, 0)],
+                "is_checked": False,
+                "picked_by_id": False,
+                "picked_at": False,
+            }
+        )

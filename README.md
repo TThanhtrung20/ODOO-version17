@@ -68,4 +68,11 @@ docker restart odoo
 
 Script mẫu (một module): `scripts/upgrade.sh`
 
+Kiểm thử tích hợp (trong container):
+
+```bash
+odoo shell -d odoo_tutorial --no-http < scripts/test_smart_workflow.py
+odoo shell -d odoo_tutorial --no-http < scripts/test_smart_attendance.py
+```
+
 **Đọc theo nhu cầu:** hướng dẫn đầy đủ → [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) · UC nghiệp vụ → [inventory.md](./inventory.md)

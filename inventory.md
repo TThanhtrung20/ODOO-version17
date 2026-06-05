@@ -217,10 +217,12 @@ Trừ tồn linh kiện + ghi Usage
 * Lịch sử truy vết đầy đủ trên **Component Usage**
 * Không hoàn tác sau Confirm (kiểm tra kỹ checklist)
 
-### Hạn chế hiện tại
+### Hạn chế / bổ sung (v9.4+)
 
-* Mã MO nhập tay — chưa gắn tự động `mrp.production` Odoo
-* Một lần Confirm cho cả phiếu — chưa hỗ trợ nhiều NV lấy từng phần
+* **MO Odoo:** chọn **Manufacturing Order** trên phiếu → **Load from MO** (cần `smart_manufacturing`)
+* **Lấy từng phần:** **Confirm Picked Lines** — trạng thái **Partially Picked** khi còn dòng chưa lấy
+* **Hoàn tác:** Stock Manager → **Reversal Reason** → **Reverse** (khôi phục tồn + audit)
+* **Quét linh kiện:** **Scan Component** trên Inbound / Component Receipt (`smart_barcode` 1.0.2+)
 
 ---
 

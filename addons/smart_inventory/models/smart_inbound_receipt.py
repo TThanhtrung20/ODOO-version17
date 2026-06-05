@@ -6,6 +6,7 @@ from .product_compat import product_is_storable, product_storable_domain
 
 class SmartInboundReceipt(models.Model):
     _name = "smart.inbound.receipt"
+    _inherit = ["smart.stock.reverse.mixin"]
     _description = "Unified Inbound Receipt"
     _order = "scheduled_date desc, id desc"
 
@@ -317,6 +318,28 @@ class SmartInboundReceipt(models.Model):
 
     def action_reset_draft(self):
         raise UserError(_("Confirmed inbound receipts cannot be reset to draft."))
+
+    def action_reverse(self):
+        for receipt in self:
+            if receipt.state != "done":
+                raise UserError(_("Only confirmed inbound receipts can be reversed."))
+            receipt._check_can_reverse_document()
+            for comp_receipt in receipt.component_receipt_ids.filtered(
+                lambda r: r.state == "done"
+            ):
+                comp_receipt.write({"reverse_reason": receipt.reverse_reason})
+                comp_receipt.action_reverse()
+            if receipt.picking_id:
+                receipt._reverse_stock_picking(receipt.picking_id)
+            receipt.write(
+                {
+                    "state": "cancel",
+                    "reversed_by_id": self.env.user.id,
+                    "reversed_at": fields.Datetime.now(),
+                }
+            )
+            receipt.component_line_ids.mapped("component_id")._invalidate_stock_overview()
+        return True
 
     def action_print(self):
         return self.env.ref(

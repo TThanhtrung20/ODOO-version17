@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_component_issue_form_mrp" model="ir.ui.view">
+        <field name="name">smart.component.issue.form.mrp</field>
+        <field name="model">smart.component.issue</field>
+        <field name="inherit_id" ref="smart_inventory.smart_component_issue_form_view"/>
+        <field name="arch" type="xml">
+            <field name="production_reference" position="before">
+                <field name="production_id" readonly="state not in ('draft', 'partial')"
+                       invisible="issue_type != 'production'"/>
+            </field>
+            <button name="action_confirm_picked_lines" position="before">
+                <button name="action_load_from_mo" type="object" string="Load from MO"
+                        invisible="state not in ('draft', 'partial') or not production_id"
+                        groups="stock.group_stock_user"/>
+            </button>
+        </field>
+    </record>
+
+</odoo>

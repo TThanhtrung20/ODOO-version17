@@ -1,6 +1,6 @@
 {
     "name": "Smart Inventory",
-    "version": "9.3.4",
+    "version": "9.4.0",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Smart warehouse, component categories and stock tracking",

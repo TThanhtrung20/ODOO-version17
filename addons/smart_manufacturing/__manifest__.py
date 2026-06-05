@@ -1,6 +1,6 @@
 {
     "name": "Smart Manufacturing & Maintenance",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "LongDevLor",
     "category": "Manufacturing",
     "summary": "MRP and equipment maintenance integrated with Smart Inventory",
@@ -10,6 +10,7 @@
         "security/smart_manufacturing_security.xml",
         "views/menu_views.xml",
         "views/maintenance_equipment_views.xml",
+        "views/smart_component_issue_views.xml",
     ],
     "installable": True,
     "application": False,
