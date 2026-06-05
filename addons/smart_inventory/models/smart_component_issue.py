@@ -73,9 +73,10 @@ class SmartComponentIssue(models.Model):
     note = fields.Text(string="Notes")
     user_id = fields.Many2one(
         "res.users",
-        string="Issued By",
+        string="Confirmed By",
         default=lambda self: self.env.user,
         check_company=True,
+        help="User who confirmed the issue and deducted stock.",
     )
     line_ids = fields.One2many(
         "smart.component.issue.line",
@@ -84,6 +85,14 @@ class SmartComponentIssue(models.Model):
         copy=True,
     )
     line_count = fields.Integer(compute="_compute_line_count")
+    checked_line_count = fields.Integer(
+        string="Checked Lines",
+        compute="_compute_checklist_progress",
+    )
+    checklist_progress = fields.Char(
+        string="Checklist",
+        compute="_compute_checklist_progress",
+    )
     usage_ids = fields.One2many(
         "smart.component.usage",
         "issue_id",
@@ -97,6 +106,14 @@ class SmartComponentIssue(models.Model):
     def _compute_line_count(self):
         for issue in self:
             issue.line_count = len(issue.line_ids)
+
+    @api.depends("line_ids", "line_ids.is_checked")
+    def _compute_checklist_progress(self):
+        for issue in self:
+            total = len(issue.line_ids)
+            checked = len(issue.line_ids.filtered("is_checked"))
+            issue.checked_line_count = checked
+            issue.checklist_progress = f"{checked}/{total}" if total else "0/0"
 
     @api.depends("usage_ids")
     def _compute_usage_count(self):
@@ -320,6 +337,19 @@ class SmartComponentIssueLine(models.Model):
         default=False,
         help="Tick when this material is verified on the pick list.",
     )
+    picked_by_id = fields.Many2one(
+        "res.users",
+        string="Picked By",
+        readonly=True,
+        copy=False,
+        help="User who ticked Checked for this line.",
+    )
+    picked_at = fields.Datetime(
+        string="Picked At",
+        readonly=True,
+        copy=False,
+        help="Time when this line was checked on the pick list.",
+    )
     state = fields.Selection(related="issue_id.state", store=True, readonly=True)
 
     @api.depends("unit_codes_text", "use_unit_tracking")
@@ -386,6 +416,14 @@ class SmartComponentIssueLine(models.Model):
         return lines
 
     def write(self, vals):
+        if "is_checked" in vals and any(line.state == "draft" for line in self):
+            vals = dict(vals)
+            if vals["is_checked"]:
+                vals.setdefault("picked_by_id", self.env.user.id)
+                vals.setdefault("picked_at", fields.Datetime.now())
+            else:
+                vals["picked_by_id"] = False
+                vals["picked_at"] = False
         components = self.mapped("component_id")
         res = super().write(vals)
         (components | self.mapped("component_id"))._invalidate_stock_overview()
@@ -434,6 +472,9 @@ class SmartComponentIssueLine(models.Model):
         product = self.product_id or self.issue_id.product_id
         note = self.note or self.issue_id.note
 
+        picker = self.picked_by_id or self.env.user
+        picked_at = self.picked_at or fields.Datetime.now()
+
         if self.component_id.use_unit_tracking:
             units = self._resolve_unit_ids()
             usage = self.component_id.consume(
@@ -445,6 +486,8 @@ class SmartComponentIssueLine(models.Model):
                 issue_id=self.issue_id.id,
                 issue_line_id=self.id,
                 note=note,
+                user_id=picker.id,
+                picked_at=picked_at,
             )
             self.unit_ids = [(6, 0, units.ids)]
         else:
@@ -456,6 +499,8 @@ class SmartComponentIssueLine(models.Model):
                 issue_id=self.issue_id.id,
                 issue_line_id=self.id,
                 note=note,
+                user_id=picker.id,
+                picked_at=picked_at,
             )
 
         self.usage_id = usage.id

@@ -150,7 +150,7 @@ PO → Phiếu IN (`stock.picking`) → Validate → Tồn sản phẩm ↑
 * Tăng tồn **sản phẩm** (stock.quant) khi có dòng Products
 * Tăng tồn **linh kiện** (`qty_on_hand` hoặc `smart.component.unit`) khi có dòng Components
 * Liên kết chứng từ con: phiếu IN Odoo, phiếu CPR từng linh kiện
-* Hướng dẫn thao tác: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) mục 3.2
+* Hướng dẫn thao tác: [HUONG_DAN_SU_DUNG.md §2](./HUONG_DAN_SU_DUNG.md#2-phiếu-nhập-tổng-hợp-inbound-receipts)
 
 ---
 
@@ -174,7 +174,7 @@ Xuất nguyên vật liệu / linh kiện Smart phục vụ sản xuất; ghi nh
 | Vai trò | Việc làm |
 |---------|----------|
 | Quản đốc sản xuất | Tạo phiếu draft: ngày lịch, mã MO, danh sách vật tư + SL |
-| Nhân viên lấy hàng | Tick **Checked** từng dòng → **Confirm Issue** (đăng nhập đúng user) |
+| Nhân viên lấy hàng | Tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) → **Confirm Issue** |
 | Thủ kho / kế toán | Đối soát **Component Usage** |
 
 ### Luồng
@@ -197,14 +197,16 @@ Trừ tồn linh kiện + ghi Usage
 |-----------|--------|
 | Vật tư | Dòng Components / `smart.component.usage.component_id` |
 | Số lượng | `quantity` hoặc mã seri |
-| Người lấy | **Picked By** (`user_id` khi Confirm) |
-| Thời điểm | `date_done` (phiếu) / `date` (Usage) |
+| Người lấy | **Picked By** trên dòng (`picked_by_id` khi tick Checked) + **Component Usage** |
+| Thời điểm | **Picked At** trên dòng / `date` (Usage) / `date_done` (phiếu khi Confirm) |
+| Người xác nhận | **Confirmed By** (`user_id` khi Confirm) |
 | Lệnh SX | **Production Order** |
 
 ### Checklist hoàn tất
 
 - [ ] Phiếu trạng thái **Done**
-- [ ] Mọi dòng vật tư đã tick **Checked** trước Confirm
+- [ ] Mọi dòng vật tư đã tick **Checked** trước Confirm (tiến độ **Checklist** = đủ, vd. `5/5`)
+- [ ] Mỗi dòng có **Picked By** và **Picked At** (tab Pick History sau Done)
 - [ ] Tồn linh kiện giảm đúng (**Component Stock**)
 - [ ] **Component Usage** có đủ: vật tư, SL, Picked By, Date, MO
 - [ ] BOM sản phẩm: cột **Issued** đã tick (nếu xuất từ BOM)

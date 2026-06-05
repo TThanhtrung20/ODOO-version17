@@ -191,6 +191,8 @@
                             <field name="usage_ids" readonly="1">
                                 <tree>
                                     <field name="date"/>
+                                    <field name="user_id" string="Picked By"/>
+                                    <field name="production_reference" optional="show"/>
                                     <field name="product_tmpl_id"/>
                                     <field name="unit_codes_display"/>
                                     <field name="quantity"/>
