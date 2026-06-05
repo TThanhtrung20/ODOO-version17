@@ -15,7 +15,7 @@
                 <field name="production_reference" optional="hide"/>
                 <field name="line_count" string="Lines"/>
                 <field name="origin" optional="show"/>
-                <field name="user_id" optional="hide"/>
+                <field name="user_id" string="Picked By" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'done'"
                        decoration-info="state == 'draft'"
@@ -64,7 +64,8 @@
                         </group>
                         <group>
                             <field name="origin" readonly="state != 'draft'"/>
-                            <field name="user_id"/>
+                            <field name="user_id" readonly="1"
+                                   help="Set automatically to the user who confirms the pick (employee who took the materials)."/>
                             <field name="date_done" invisible="state != 'done'"/>
                             <field name="line_count" invisible="1"/>
                             <field name="usage_count" invisible="1"/>
@@ -79,6 +80,8 @@
                             <field name="line_ids" readonly="state != 'draft'">
                                 <tree editable="bottom">
                                     <field name="sequence" widget="handle"/>
+                                    <field name="is_checked" widget="boolean_toggle"
+                                           column_invisible="parent.state != 'draft'"/>
                                     <field name="component_id"/>
                                     <field name="use_unit_tracking" column_invisible="1"/>
                                     <field name="quantity"
@@ -135,6 +138,28 @@
                     <filter string="Product" name="group_product" context="{'group_by': 'product_tmpl_id'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="action_smart_component_issue_production" model="ir.actions.act_window">
+        <field name="name">Production Pick List</field>
+        <field name="res_model">smart.component.issue</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{
+            'default_issue_type': 'production',
+            'search_default_draft': 1,
+            'search_default_production': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Schedule a production material pick
+            </p>
+            <p>
+                Create a pick list for a manufacturing order: set the scheduled date,
+                link the MO reference, list components and quantities. When the shop-floor
+                employee picks materials, tick each line and confirm to deduct stock and
+                record who picked and when.
+            </p>
         </field>
     </record>
 

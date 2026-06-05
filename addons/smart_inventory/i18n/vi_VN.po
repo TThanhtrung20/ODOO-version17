@@ -1226,3 +1226,21 @@ msgstr "Linh kiện liên kết"
 #: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_form_view
 msgid "Link PO Product"
 msgstr "Gắn SP mua hàng"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__user_id
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_issue_list_view
+msgid "Picked By"
+msgstr "Người lấy"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue_line__is_checked
+msgid "Checked"
+msgstr "Đã kiểm"
+
+#. module: smart_inventory
+#: model:ir.actions.act_window,name:smart_inventory.action_smart_component_issue_production
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_production_pick
+#: model:ir.ui.menu,name:smart_inventory.menu_smart_production_pick_ops
+msgid "Production Pick List"
+msgstr "Phiếu lấy vật tư sản xuất"

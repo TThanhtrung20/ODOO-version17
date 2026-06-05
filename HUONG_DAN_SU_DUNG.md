@@ -2,13 +2,16 @@
 
 Tài liệu thao tác từng chức năng Smart ERP trên Odoo. Mỗi mục gồm: **menu**, **ai dùng**, **các bước**, **kết quả**, **lưu ý**.
 
-| Tài liệu khác | Dùng khi |
-|---------------|----------|
+| Tài liệu | Dùng khi |
+|----------|----------|
 | [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md) | Đánh giá sẵn sàng, luồng tổng hợp, module cần bật |
-| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Cài đặt Docker, phân quyền, xử lý lỗi |
-| [inventory.md](./inventory.md) | Use case nghiệp vụ (UC) |
+| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Docker, phân quyền, model, xử lý lỗi |
+| [inventory.md](./inventory.md) | UC nghiệp vụ (UC-KHO-02 lấy vật tư SX, …) |
+| [README.md](./README.md) | Khởi động Docker, upgrade module |
 
 **Database:** `odoo_tutorial` · **URL:** http://localhost:8069
+
+**Điều kiện trước khi thao tác:** Cài đủ module Odoo + addon `smart_*` và phân quyền theo [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md); Docker/quyền chi tiết: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md). Gán **kho mặc định** cho từng user ([mục 10](#10-kho-mặc-định-theo-user)). Menu tiếng Việt (**Kho thông minh**, …): bật ngôn ngữ `vi_VN` và upgrade module.
 
 ---
 
@@ -22,6 +25,7 @@ Tài liệu thao tác từng chức năng Smart ERP trên Odoo. Mỗi mục gồ
 5. [Danh mục & master linh kiện](#5-danh-mục--master-linh-kiện)
 6. [BOM linh kiện trên sản phẩm](#6-bom-linh-kiện-trên-sản-phẩm)
 7. [Xuất linh kiện (Component Issue)](#7-xuất-linh-kiện-component-issue)
+7b. [Lịch sản xuất — lấy vật tư & checklist](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02)
 8. [Cảnh báo tồn & bổ sung](#8-cảnh báo-tồn--bổ-sung)
 9. [Giao hàng, chuyển nội bộ, kiểm kê, hủy](#9-giao-hàng-chuyển-nội-bộ-kiểm-kê-hủy)
 10. [Kho mặc định theo user](#10-kho-mặc-định-theo-user)
@@ -140,9 +144,11 @@ Tài liệu thao tác từng chức năng Smart ERP trên Odoo. Mỗi mục gồ
 1. **New**.
 2. Chọn **Component**, **Kho**, ngày.
 3. Nhập **Quantity** (bulk) **hoặc** **Unit Codes** (mỗi mã một dòng).
-4. **Receive** (xác nhận nhập).
+4. **Confirm Receipt** (nút xác nhận nhập trên form).
 
 **Kết quả:** Tồn linh kiện tăng; mã `CPR/…`.
+
+*(Trên form **Components** (master linh kiện), nút thống kê **Receive** mở wizard nhập nhanh — cùng nghiệp vụ, khác màn hình.)*
 
 **Lưu ý:** Nếu đã dùng **Inbound Receipts** tab Components thì không cần tạo CPR thủ công trùng.
 
@@ -199,7 +205,7 @@ Danh sách từng mã; trạng thái in stock / đã xuất. Tạo khi nhập c�
 | | |
 |--|--|
 | **Menu** | **Products → Products** → mở sản phẩm |
-| **Tab** | **Smart Components** (hoặc tương đương trên form SP) |
+| **Tab** | **Components** (trên form sản phẩm / variant) |
 | **Ai dùng** | Kỹ thuật / kho |
 
 **Các bước**
@@ -219,26 +225,114 @@ Danh sách từng mã; trạng thái in stock / đã xuất. Tạo khi nhập c�
 
 | | |
 |--|--|
-| **Menu** | **Operations → Components → Component Issues** |
+| **Menu** | **Operations → Transfers → Component Issues** hoặc **Operations → Components → Component Issues** |
 | **Ai dùng** | Thủ kho / sản xuất |
+| **Quyền** | Stock User |
+
+**Bắt buộc trước Confirm:** Tab **Components** — tick **Checked** cho **từng dòng** (mọi **Issue Type**: Assembly, Production, Internal, Scrap). Còn dòng chưa tick → lỗi *"Check all material lines on the pick list before confirming"*.
+
+**Khi Confirm:** **Picked By** (= user đang đăng nhập); **Done Date** = thời điểm xác nhận.
 
 ### Cách A — Từ sản phẩm (khuyến nghị)
 
-1. Mở **sản phẩm** có BOM linh kiện.
-2. **Create Component Issue** — hệ thống tạo phiếu draft + dòng từ BOM chưa xuất.
-3. Kiểm tra kho, số lượng, mã seri (nếu có).
-4. **Confirm Issue**.
+1. Mở **sản phẩm** → tab **Components** ([mục 6](#6-bom-linh-kiện-trên-sản-phẩm)).
+2. Linh kiện theo seri: chọn **Unit code(s)** trên BOM **trước** — nếu thiếu, **Create Component Issue** báo lỗi.
+3. **Create Component Issue** — phiếu **Draft** + dòng từ BOM chưa xuất (mặc định **Assembly**).
+4. Kiểm tra **Kho**, số lượng; seri: **Unit Codes** trên dòng phiếu (có thể bổ sung/sửa tại đây).
+5. Tick **Checked** từng dòng đã lấy đủ vật tư.
+6. **Confirm Issue**.
 
 ### Cách B — Tạo thủ công
 
-1. **Component Issues → New**.
-2. Chọn **Issue Type** (Assembly / Production / Internal / Scrap), **Kho**, SP (tuỳ chọn).
-3. Tab dòng: thêm **Component**, qty, **Unit codes** (nếu theo seri).
-4. **Confirm Issue**.
+1. **Component Issues → New** (loại **Production**: dùng menu **Production Pick List** — [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02)).
+2. Chọn **Issue Type**, **Kho**, SP (tuỳ chọn); **Production:** điền **Production Order**, **Scheduled Date**.
+3. Tab **Components:** thêm **Component**, **Quantity** hoặc **Unit Codes** (mỗi mã một dòng nếu theo seri).
+4. Tick **Checked** từng dòng.
+5. **Confirm Issue**.
 
 **Kết quả:** Tồn linh kiện giảm; sinh **Component Usage**; phiếu **Done** (không reset draft).
 
-**Lưu ý:** Thiếu tồn hoặc thiếu mã seri → lỗi khi Confirm. Dùng **Print** để in phiếu xuất.
+**Lưu ý**
+
+- Thiếu tồn hoặc mã seri không **in stock** → lỗi khi Confirm.
+- **Print** trên phiếu Draft để in checklist giấy.
+- Tạo issue từ sản phẩm cần **kho mặc định user** ([mục 10](#10-kho-mặc-định-theo-user)).
+- Lịch sản xuất / MO / đối soát chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+
+---
+
+## 7b. Lịch sản xuất — lấy vật tư & checklist (UC-KHO-02)
+
+| | |
+|--|--|
+| **Menu** | **Operations → Transfers → Production Pick List** (hoặc **Components → Production Pick List**) |
+| **Model** | Phiếu xuất linh kiện loại **Production** (`smart.component.issue`) |
+| **Quản đốc / kế hoạch** | Tạo phiếu, đặt lịch, liệt kê vật tư |
+| **Nhân viên lấy hàng** | Tick checklist từng dòng → **Confirm Issue** (đăng nhập đúng user) |
+| **Quyền** | Stock User |
+
+**Quy tắc Confirm:** Cùng [mục 7](#7-xuất-linh-kiện-component-issue) — tick **Checked** hết dòng; **Picked By** = user khi Confirm. **MO Odoo** không tự gắn phiếu — gõ **Production Order** tay (khớp mã MO trên MRP).
+
+### Luồng tổng quát
+
+```
+Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
+→ Đặt ngày lịch + mã MO + danh sách vật tư/SL
+→ NV lên kho: tick Checked từng dòng → Confirm Issue
+→ Trừ tồn linh kiện + ghi Usage (ai lấy, lúc nào, bao nhiêu)
+```
+
+### Bước 1 — Quản đốc đặt lịch & lập danh sách vật tư
+
+1. **Production Pick List → New** (mặc định loại **Production**).
+2. **Scheduled Date** — thời điểm dự kiến sản xuất / lấy vật tư.
+3. **Production Order** — mã lệnh sản xuất (vd. `MO/00123`, khớp MO trên Odoo MRP nếu có).
+4. **Product Template / Variant** — thành phẩm cần lắp (tuỳ chọn).
+5. **Warehouse** — kho xuất.
+6. Tab **Components** — thêm từng **vật tư** + **số lượng** (+ **mã seri** nếu linh kiện theo đơn vị).
+
+**Cách nhanh từ BOM:** mở **sản phẩm** → **Create Component Issue** → đổi **Issue Type** = **Production**, điền **Production Order** và **Scheduled Date**.
+
+7. **Save** — phiếu ở trạng thái **Draft** (chưa trừ tồn).
+
+### Bước 2 — Checklist khi nhân viên lấy vật tư
+
+1. Nhân viên (thợ sản xuất / thủ kho) **đăng nhập Odoo bằng tài khoản của mình**.
+2. Mở phiếu **Draft** tương ứng lịch/MO.
+3. Tab **Components** — đối chiếu thực tế:
+   - Cột **Checked** — bật tick từng dòng đã lấy đủ vật tư & đúng số lượng.
+   - Linh kiện theo seri: điền **Unit Codes** (mỗi mã một dòng) trước khi tick.
+4. **Confirm Issue** — chỉ bấm được khi **đã tick hết** các dòng.
+
+**Hệ thống chặn** nếu còn dòng chưa tick: *"Check all material lines on the pick list before confirming"*.
+
+### Bước 3 — Kết quả sau Confirm
+
+| Thông tin | Ghi ở đâu |
+|-----------|-----------|
+| **Vật tư nào** | Dòng phiếu + **Component Usage** |
+| **Số lượng** | Cột Quantity / số mã seri |
+| **Ai lấy** | **Picked By** = user đang đăng nhập khi Confirm |
+| **Thời điểm** | **Done Date** trên phiếu; **Date** trên Usage |
+| **Lệnh SX** | **Production Order** |
+| **Tồn sau xuất** | **Qty On Hand After** trên Usage |
+
+### Bước 4 — Kiểm tra & đối soát (checklist hoàn tất)
+
+| # | Kiểm tra | Cách xem |
+|---|----------|----------|
+| 1 | Phiếu đã **Done**? | Production Pick List → filter **Done** |
+| 2 | Đủ dòng vật tư? | So `line_count` / tab Components |
+| 3 | Tồn đã giảm? | **Component Stock** hoặc form linh kiện |
+| 4 | Ai lấy, lúc nào? | **Component Usage** → cột **Picked By**, **Date** |
+| 5 | Theo đúng MO? | Usage → filter **Production** / group **By MO** |
+| 6 | BOM sản phẩm đã xuất? | Form SP → tab linh kiện, cột **Issued** = tick |
+
+**Menu tra cứu:** **Components → Component Usage** — lọc **Production**, nhóm **By Picker** hoặc **By MO**.
+
+### Checklist in trên giấy (tuỳ chọn)
+
+Trước khi NV lên kho: **Print** phiếu Draft → ký tay từng dòng → vào hệ thống tick **Checked** → **Confirm Issue**.
 
 ---
 
@@ -454,15 +548,17 @@ docker exec -u root odoo pip3 install openpyxl
 |--|--|
 | **Menu** | **Kho thông minh → Operations → Manufacturing** (hoặc nhóm tương đương) |
 | **Module** | `mrp` (Odoo chuẩn) |
+| **Lấy vật tư linh kiện Smart** | [§7b Production Pick List](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) — **không** qua MO Odoo |
 
 **Lệnh sản xuất (MO) — tóm tắt**
 
 1. **Manufacturing Orders → New** (hoặc từ SO).
 2. Chọn **BOM**, số lượng → **Confirm**.
-3. **Check availability** → **Produce** / hoàn thành WO.
-4. Kết quả: thành phẩm nhập kho; NVL tiêu hao theo BOM Odoo.
+3. Ghi **mã MO** vào **Production Pick List** (§7b) → NV lấy vật tư linh kiện Smart.
+4. **Check availability** → **Produce** / hoàn thành WO (thành phẩm Odoo).
+5. Kết quả: thành phẩm nhập kho; NVL Odoo tiêu hao theo BOM MRP; linh kiện Smart trừ qua Pick List.
 
-**Lưu ý:** Linh kiện Smart xuất qua **Component Issue**, không qua MO Odoo trừ khi đã map SP Odoo.
+**Lưu ý:** Hai tầng — BOM Odoo (SP) và BOM linh kiện Smart (`smart.product.component.line`). Đối soát Usage sau khi lấy vật tư.
 
 ---
 
@@ -607,7 +703,9 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 | Nhập SP + linh kiện một phiếu | **Inbound Receipts** |
 | Chỉ nhập SP từ PO | **Stock Receipts** hoặc Inbound tab Products |
 | Chỉ nhập linh kiện | **Component Receipts** hoặc Inbound tab Components |
-| Xuất linh kiện lắp máy | **Component Issue** (từ SP hoặc thủ công) |
+| Xuất linh kiện lắp máy | **Component Issue** → tick **Checked** → **Confirm** |
+| Đặt lịch SX, NV lấy vật tư, trừ tồn, checklist | **Production Pick List** → tick Checked → Confirm |
+| Xem ai lấy vật tư, lúc nào, bao nhiêu | **Component Usage** (filter Production) |
 | Mua linh kiện qua PO | PO cột **Component** → Inbound tab Components |
 | Đề xuất → PO → nhập | **Purchase Requests** → PO → Inbound/Stock |
 | Thiết bị + tài sản | Đề xuất **Equipment** + Director → nhập → Equipment |

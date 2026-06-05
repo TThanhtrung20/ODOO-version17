@@ -302,6 +302,9 @@
         <field name="arch" type="xml">
             <tree create="0" edit="0" delete="0">
                 <field name="date"/>
+                <field name="user_id" string="Picked By"/>
+                <field name="production_reference" optional="show"/>
+                <field name="issue_type" optional="hide"/>
                 <field name="warehouse_id" optional="show"/>
                 <field name="component_id"/>
                 <field name="product_tmpl_id"/>
@@ -327,7 +330,13 @@
                 <field name="component_id"/>
                 <field name="product_id"/>
                 <field name="issue_id"/>
+                <field name="user_id"/>
+                <field name="production_reference"/>
+                <filter string="Production" name="production"
+                        domain="[('issue_type', '=', 'production')]"/>
                 <filter string="By Issue" name="group_issue" context="{'group_by': 'issue_id'}"/>
+                <filter string="By Picker" name="group_user" context="{'group_by': 'user_id'}"/>
+                <filter string="By MO" name="group_mo" context="{'group_by': 'production_reference'}"/>
                 <filter string="By Component" name="group_component" context="{'group_by': 'component_id'}"/>
                 <filter string="By Product Template" name="group_template" context="{'group_by': 'product_tmpl_id'}"/>
                 <filter string="By Variant" name="group_variant" context="{'group_by': 'product_id'}"/>

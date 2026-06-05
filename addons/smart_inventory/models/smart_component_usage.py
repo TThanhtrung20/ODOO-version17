@@ -44,6 +44,24 @@ class SmartComponentUsage(models.Model):
         ondelete="set null",
         readonly=True,
     )
+    user_id = fields.Many2one(
+        "res.users",
+        string="Picked By",
+        related="issue_id.user_id",
+        store=True,
+        readonly=True,
+    )
+    production_reference = fields.Char(
+        string="Production Order",
+        related="issue_id.production_reference",
+        store=True,
+        readonly=True,
+    )
+    issue_type = fields.Selection(
+        related="issue_id.issue_type",
+        store=True,
+        readonly=True,
+    )
 
     @api.depends("unit_ids", "unit_ids.unit_code")
     def _compute_unit_codes_display(self):

@@ -150,6 +150,13 @@ class SmartComponentIssue(models.Model):
             empty_lines.unlink()
         if not self.line_ids:
             raise UserError(_("Add at least one component line."))
+        unchecked = self.line_ids.filtered(lambda line: not line.is_checked)
+        if unchecked:
+            names = ", ".join(unchecked.mapped("component_id.name"))
+            raise UserError(
+                _("Check all material lines on the pick list before confirming.\nMissing: %s")
+                % names
+            )
 
     def action_confirm(self):
         for issue in self:
@@ -160,6 +167,7 @@ class SmartComponentIssue(models.Model):
                 {
                     "state": "done",
                     "date_done": fields.Datetime.now(),
+                    "user_id": self.env.user.id,
                 }
             )
             issue.mapped("line_ids.component_id")._invalidate_stock_overview()
@@ -307,6 +315,11 @@ class SmartComponentIssueLine(models.Model):
         ondelete="set null",
     )
     note = fields.Char(string="Notes")
+    is_checked = fields.Boolean(
+        string="Checked",
+        default=False,
+        help="Tick when this material is verified on the pick list.",
+    )
     state = fields.Selection(related="issue_id.state", store=True, readonly=True)
 
     @api.depends("unit_codes_text", "use_unit_tracking")

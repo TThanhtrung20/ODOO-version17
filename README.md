@@ -2,7 +2,7 @@
 
 Triển khai Odoo **17 hoặc 18** (Docker) với bộ addon **Smart**: kho, mua hàng, sản xuất, bảo trì và **chấm công**.
 
-Trong `docker-compose.yml` đổi `image: odoo:17` hoặc `odoo:18`. Addon dùng view `tree` và version dạng `9.3.2` / `2.2.1` (Odoo tự gắn tiền tố `17.0` / `18.0`).
+Trong `docker-compose.yml` đổi `image: odoo:17` hoặc `odoo:18`. Addon dùng view `tree` và version dạng `9.3.3` / `2.2.1` (Odoo tự gắn tiền tố `17.0` / `18.0`).
 
 **Mỗi major version cần database riêng** — DB `odoo_tutorial` tạo trên Odoo 18 không mở được trên 17 (lỗi schema, ví dụ `res_partner.date`). Khi hạ bản: tạo DB mới hoặc restore backup đúng phiên bản.
 
@@ -40,7 +40,7 @@ Database mặc định: **`odoo_tutorial`** (`PGDATABASE` trong `docker-compose.
 
 | Module | Mô tả |
 |--------|--------|
-| `smart_inventory` | Kho thông minh: **phiếu nhập tổng hợp** (sản phẩm + linh kiện), dashboard, i18n `vi_VN` |
+| `smart_inventory` | Kho thông minh: phiếu nhập tổng hợp, **Production Pick List** (lấy vật tư SX + checklist), dashboard, i18n `vi_VN` |
 | `smart_procurement` | Menu mua hàng + nhóm quyền |
 | `smart_purchase_request` | Đề xuất mua / thiết bị + import NVLSX |
 | `smart_manufacturing` | Menu sản xuất & bảo trì |
@@ -69,4 +69,4 @@ docker restart odoo
 
 Script mẫu (một module): `scripts/upgrade.sh`
 
-Chi tiết vận hành, i18n, xử lý lỗi: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md)
+**Đọc theo nhu cầu:** thao tác từng màn hình → [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) · UC nghiệp vụ → [inventory.md](./inventory.md) · Docker/lỗi → [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md)

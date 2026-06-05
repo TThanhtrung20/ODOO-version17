@@ -158,21 +158,67 @@ PO → Phiếu IN (`stock.picking`) → Validate → Tồn sản phẩm ↑
 
 ### Mục đích
 
-Xuất nguyên vật liệu phục vụ sản xuất.
+Xuất nguyên vật liệu / linh kiện Smart phục vụ sản xuất; ghi nhận **vật tư nào, số lượng bao nhiêu, ai lấy, thời điểm nào**, có **checklist** trước khi trừ tồn.
+
+### Triển khai hệ thống
+
+| Hạng mục | Giá trị |
+|----------|---------|
+| Menu | **Production Pick List** (Kho thông minh → Operations → Transfers) |
+| Model | `smart.component.issue` (loại **Production**) |
+| Lịch sử | `smart.component.usage` — cột **Picked By**, **Date**, **Production Order** |
+| Hướng dẫn thao tác | [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+
+### Vai trò
+
+| Vai trò | Việc làm |
+|---------|----------|
+| Quản đốc sản xuất | Tạo phiếu draft: ngày lịch, mã MO, danh sách vật tư + SL |
+| Nhân viên lấy hàng | Tick **Checked** từng dòng → **Confirm Issue** (đăng nhập đúng user) |
+| Thủ kho / kế toán | Đối soát **Component Usage** |
 
 ### Luồng
 
-Lệnh sản xuất
-↓
-Yêu cầu xuất kho
-↓
-Thủ kho xác nhận
-↓
-Xuất vật tư
+```
+Lệnh sản xuất (mã MO)
+    ↓
+Production Pick List (Draft) — đặt lịch + liệt kê vật tư
+    ↓
+Nhân viên lên kho — tick checklist từng dòng (Checked)
+    ↓
+Confirm Issue (user = người lấy)
+    ↓
+Trừ tồn linh kiện + ghi Usage
+```
+
+### Dữ liệu ghi nhận
+
+| Thông tin | Nguồn |
+|-----------|--------|
+| Vật tư | Dòng Components / `smart.component.usage.component_id` |
+| Số lượng | `quantity` hoặc mã seri |
+| Người lấy | **Picked By** (`user_id` khi Confirm) |
+| Thời điểm | `date_done` (phiếu) / `date` (Usage) |
+| Lệnh SX | **Production Order** |
+
+### Checklist hoàn tất
+
+- [ ] Phiếu trạng thái **Done**
+- [ ] Mọi dòng vật tư đã tick **Checked** trước Confirm
+- [ ] Tồn linh kiện giảm đúng (**Component Stock**)
+- [ ] **Component Usage** có đủ: vật tư, SL, Picked By, Date, MO
+- [ ] BOM sản phẩm: cột **Issued** đã tick (nếu xuất từ BOM)
 
 ### Kết quả
 
-* Giảm tồn kho nguyên vật liệu
+* Giảm tồn linh kiện Smart (`smart.component`)
+* Lịch sử truy vết đầy đủ trên **Component Usage**
+* Không hoàn tác sau Confirm (kiểm tra kỹ checklist)
+
+### Hạn chế hiện tại
+
+* Mã MO nhập tay — chưa gắn tự động `mrp.production` Odoo
+* Một lần Confirm cho cả phiếu — chưa hỗ trợ nhiều NV lấy từng phần
 
 ---
 
