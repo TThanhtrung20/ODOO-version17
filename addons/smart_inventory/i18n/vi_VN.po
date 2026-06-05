@@ -1239,6 +1239,35 @@ msgid "Checked"
 msgstr "Đã kiểm"
 
 #. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue_line__picked_by_id
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_usage__user_id
+msgid "Picked By"
+msgstr "Người lấy"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue_line__picked_at
+msgid "Picked At"
+msgstr "Thời điểm lấy"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue__checked_line_count
+msgid "Checked Lines"
+msgstr "Dòng đã kiểm"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue__checklist_progress
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_issue_list_view
+msgid "Checklist"
+msgstr "Checklist"
+
+#. module: smart_inventory
+#: model:ir.model.fields,field_description:smart_inventory.field_smart_component_issue__user_id
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_issue_form_view
+#: model_terms:ir.ui.view,arch_db:smart_inventory.smart_component_issue_list_view
+msgid "Confirmed By"
+msgstr "Người xác nhận"
+
+#. module: smart_inventory
 #: model:ir.actions.act_window,name:smart_inventory.action_smart_component_issue_production
 #: model:ir.ui.menu,name:smart_inventory.menu_smart_production_pick
 #: model:ir.ui.menu,name:smart_inventory.menu_smart_production_pick_ops

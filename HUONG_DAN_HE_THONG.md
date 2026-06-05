@@ -65,7 +65,7 @@ docker exec odoo-postgres psql -U odoo -d odoo_tutorial -tAc \
   "SELECT name, state, latest_version FROM ir_module_module WHERE name='smart_inventory';"
 ```
 
-Kết quả mong đợi: `smart_inventory|installed|18.0.9.3.3` (manifest `9.3.3`)
+Kết quả mong đợi: `smart_inventory|installed|18.0.9.3.4` (manifest `9.3.4`)
 
 ### 2.2. Cập nhật module sau khi sửa code
 
@@ -198,14 +198,16 @@ Hướng dẫn đầy đủ: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#
 | Bước | Ai | Thao tác |
 |------|-----|----------|
 | 1 | Quản đốc | **Production Pick List → New** — **Scheduled Date**, **Production Order**, tab **Components** |
-| 2 | NV lấy hàng | Đăng nhập user mình → tick **Checked** từng dòng vật tư |
-| 3 | NV lấy hàng | **Confirm Issue** — bắt buộc tick hết; **Picked By** = user Confirm |
-| 4 | Kế toán / kho | **Component Usage** — đối soát vật tư, SL, người lấy, thời gian, MO |
+| 2 | NV lấy hàng | Đăng nhập user mình → tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) |
+| 3 | NV lấy hàng | **Confirm Issue** — bắt buộc tick hết (Checklist đủ); **Confirmed By** = user Confirm |
+| 4 | Kế toán / kho | **Component Usage** / tab **Pick History** — đối soát vật tư, SL, người lấy, thời gian, MO |
 
 | Trường / chứng từ | Vai trò |
 |-------------------|---------|
 | `smart.component.issue` (type Production) | Phiếu lấy vật tư + checklist |
 | `smart.component.issue.line.is_checked` | Tick đã kiểm từng dòng |
+| `smart.component.issue.line.picked_by_id` / `picked_at` | Người lấy + thời điểm tick checklist từng dòng |
+| `smart.component.issue.checklist_progress` | Tiến độ checklist (vd. `3/5`) |
 | `smart.component.usage` | Lịch sử: component, quantity, **user_id** (Picked By), date, production_reference |
 
 #### Điều chỉnh (Adjustments)
@@ -523,7 +525,7 @@ Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenish
 | Linh kiện không có trên phiếu IN | Đúng thiết kế | Dùng tab **Components** trên **Inbound Receipts** |
 | Confirm Issue báo chưa tick checklist | Còn dòng chưa **Checked** | Tick hết tab Components trước Confirm |
 | Không thấy **Production Pick List** | Chưa upgrade `smart_inventory` | `-u smart_inventory` + Ctrl+Shift+R |
-| **Picked By** trống trên Usage cũ | Phiếu xác nhận trước bản 9.3.3 | Bản mới ghi user khi Confirm |
+| **Picked By** trống trên Usage cũ | Phiếu xác nhận trước bản 9.3.4 | Bản mới ghi user khi tick Checked / Confirm |
 
 ---
 
@@ -557,7 +559,7 @@ addons/
 
 | Module | Version |
 |--------|---------|
-| smart_inventory | 18.0.9.3.3 (manifest `9.3.3`) |
+| smart_inventory | 18.0.9.3.4 (manifest `9.3.4`) |
 | smart_procurement | 18.0.1.0.1 |
 | smart_purchase_request | 18.0.1.2.0 |
 | smart_manufacturing | 18.0.1.0.0 |

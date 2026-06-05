@@ -31,7 +31,7 @@ Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồ
 
 | Module | Version | Mức sẵn sàng | Chức năng chính | Hạn chế / rủi ro |
 |--------|---------|--------------|-----------------|------------------|
-| `smart_inventory` | 9.3.3 | **Cao** | Phiếu nhập tổng hợp, linh kiện, BOM SP, **Production Pick List** (checklist + ghi người lấy), dashboard, cảnh báo tồn | Confirm Receipt / Issue không hoàn tác; MO chưa gắn tự động MRP |
+| `smart_inventory` | 9.3.4 | **Cao** | Phiếu nhập tổng hợp, linh kiện, BOM SP, **Production Pick List** (checklist + ghi người lấy từng dòng), dashboard, cảnh báo tồn | Confirm Receipt / Issue không hoàn tác; MO chưa gắn tự động MRP |
 | `smart_procurement` | 1.0.1 | **Cao** | Menu PO/RFQ/Vendor, nhóm quyền Smart | Không có logic nghiệp vụ riêng |
 | `smart_purchase_request` | 1.2.0 | **Cao** | Đề xuất 3 loại, phê duyệt, tạo PO, thiết bị từ nhập kho, import NVLSX | NVLSX cần `openpyxl`; cấu trúc Excel cố định |
 | `smart_manufacturing` | 1.0.0 | **Trung bình** | Gom menu MRP + Maintenance dưới Kho thông minh | Không mở rộng MO/BOM tùy Smart |
@@ -163,7 +163,7 @@ flowchart TB
 | Phiếu nhập tổng hợp (SP + linh kiện) | `smart.inbound.receipt` | Ổn — luồng khuyến nghị |
 | Nhập linh kiện lẻ | `smart.component.receipt` | Ổn |
 | Xuất / lắp linh kiện | `smart.component.issue` | Ổn |
-| Lấy vật tư sản xuất (UC-KHO-02) | **Production Pick List** → tick Checked → Confirm | Ổn — ghi Usage: vật tư, SL, **Picked By**, thời gian, mã MO |
+| Lấy vật tư sản xuất (UC-KHO-02) | **Production Pick List** → tick Checked → Confirm | Ổn — ghi từng dòng: vật tư, SL, **Picked By**, **Picked At**; Usage + trừ tồn khi Confirm |
 | Master linh kiện + serial | `smart.component`, `smart.component.unit` | Ổn |
 | BOM linh kiện trên sản phẩm | `smart.product.component.line` | Ổn |
 | Cảnh báo tồn (Min Qty / Critical) | Trường trên `product` | Ổn |

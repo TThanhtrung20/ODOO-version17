@@ -303,6 +303,8 @@ class SmartComponent(models.Model):
         issue_id=None,
         issue_line_id=None,
         note=None,
+        user_id=None,
+        picked_at=None,
     ):
         self.ensure_one()
         units = units.filtered(lambda u: u.component_id == self)
@@ -326,6 +328,7 @@ class SmartComponent(models.Model):
             "unit_ids": [(6, 0, units.ids)],
             "qty_on_hand_after": self._available_qty(),
             "package_count_after": self.package_count,
+            "date": picked_at or fields.Datetime.now(),
         }
         if issue_id:
             usage_vals["issue_id"] = issue_id
@@ -333,6 +336,8 @@ class SmartComponent(models.Model):
             usage_vals["issue_line_id"] = issue_line_id
         if note:
             usage_vals["note"] = note
+        if user_id:
+            usage_vals["user_id"] = user_id
         return self.env["smart.component.usage"].sudo().create(usage_vals)
 
     def consume(
@@ -345,6 +350,8 @@ class SmartComponent(models.Model):
         issue_id=None,
         issue_line_id=None,
         note=None,
+        user_id=None,
+        picked_at=None,
     ):
         self.ensure_one()
         if self.use_unit_tracking:
@@ -361,6 +368,8 @@ class SmartComponent(models.Model):
                 issue_id=issue_id,
                 issue_line_id=issue_line_id,
                 note=note,
+                user_id=user_id,
+                picked_at=picked_at,
             )
 
         if quantity <= 0:
@@ -387,6 +396,7 @@ class SmartComponent(models.Model):
             "package_count": packages_used,
             "qty_on_hand_after": self._available_qty(),
             "package_count_after": self.package_count,
+            "date": picked_at or fields.Datetime.now(),
         }
         if issue_id:
             usage_vals["issue_id"] = issue_id
@@ -394,6 +404,8 @@ class SmartComponent(models.Model):
             usage_vals["issue_line_id"] = issue_line_id
         if note:
             usage_vals["note"] = note
+        if user_id:
+            usage_vals["user_id"] = user_id
         return self.env["smart.component.usage"].sudo().create(usage_vals)
 
     @api.model

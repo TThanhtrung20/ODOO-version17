@@ -231,7 +231,9 @@ Danh sách từng mã; trạng thái in stock / đã xuất. Tạo khi nhập c�
 
 **Bắt buộc trước Confirm:** Tab **Components** — tick **Checked** cho **từng dòng** (mọi **Issue Type**: Assembly, Production, Internal, Scrap). Còn dòng chưa tick → lỗi *"Check all material lines on the pick list before confirming"*.
 
-**Khi Confirm:** **Picked By** (= user đang đăng nhập); **Done Date** = thời điểm xác nhận.
+**Khi tick Checked:** hệ thống ghi **Picked By** + **Picked At** trên từng dòng (= user đang đăng nhập).
+
+**Khi Confirm:** **Confirmed By** (= user bấm Confirm); **Done Date** = thời điểm trừ tồn.
 
 ### Cách A — Từ sản phẩm (khuyến nghị)
 
@@ -268,10 +270,10 @@ Danh sách từng mã; trạng thái in stock / đã xuất. Tạo khi nhập c�
 | **Menu** | **Operations → Transfers → Production Pick List** (hoặc **Components → Production Pick List**) |
 | **Model** | Phiếu xuất linh kiện loại **Production** (`smart.component.issue`) |
 | **Quản đốc / kế hoạch** | Tạo phiếu, đặt lịch, liệt kê vật tư |
-| **Nhân viên lấy hàng** | Tick checklist từng dòng → **Confirm Issue** (đăng nhập đúng user) |
+| **Nhân viên lấy hàng** | Tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) → **Confirm Issue** |
 | **Quyền** | Stock User |
 
-**Quy tắc Confirm:** Cùng [mục 7](#7-xuất-linh-kiện-component-issue) — tick **Checked** hết dòng; **Picked By** = user khi Confirm. **MO Odoo** không tự gắn phiếu — gõ **Production Order** tay (khớp mã MO trên MRP).
+**Quy tắc Confirm:** Cùng [mục 7](#7-xuất-linh-kiện-component-issue) — tick **Checked** hết dòng; form hiển thị tiến độ **Checklist** (vd. `3/5`). **MO Odoo** không tự gắn phiếu — gõ **Production Order** tay (khớp mã MO trên MRP).
 
 ### Luồng tổng quát
 
@@ -301,8 +303,10 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
 2. Mở phiếu **Draft** tương ứng lịch/MO.
 3. Tab **Components** — đối chiếu thực tế:
    - Cột **Checked** — bật tick từng dòng đã lấy đủ vật tư & đúng số lượng.
+   - Mỗi lần tick → hệ thống lưu **Picked By** (user hiện tại) và **Picked At** (thời điểm tick).
    - Linh kiện theo seri: điền **Unit Codes** (mỗi mã một dòng) trước khi tick.
-4. **Confirm Issue** — chỉ bấm được khi **đã tick hết** các dòng.
+4. Kiểm tra tiến độ **Checklist** trên form (vd. `4/4` = đủ).
+5. **Confirm Issue** — chỉ bấm được khi **đã tick hết** các dòng.
 
 **Hệ thống chặn** nếu còn dòng chưa tick: *"Check all material lines on the pick list before confirming"*.
 
@@ -310,10 +314,11 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
 
 | Thông tin | Ghi ở đâu |
 |-----------|-----------|
-| **Vật tư nào** | Dòng phiếu + **Component Usage** |
+| **Vật tư nào** | Dòng phiếu + **Component Usage** → cột Component |
 | **Số lượng** | Cột Quantity / số mã seri |
-| **Ai lấy** | **Picked By** = user đang đăng nhập khi Confirm |
-| **Thời điểm** | **Done Date** trên phiếu; **Date** trên Usage |
+| **Ai lấy** | **Picked By** trên từng dòng (khi tick Checked) và **Component Usage** |
+| **Thời điểm** | **Picked At** trên dòng; **Date** trên Usage; **Done Date** = lúc Confirm |
+| **Ai xác nhận trừ tồn** | **Confirmed By** trên phiếu |
 | **Lệnh SX** | **Production Order** |
 | **Tồn sau xuất** | **Qty On Hand After** trên Usage |
 
@@ -324,7 +329,7 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
 | 1 | Phiếu đã **Done**? | Production Pick List → filter **Done** |
 | 2 | Đủ dòng vật tư? | So `line_count` / tab Components |
 | 3 | Tồn đã giảm? | **Component Stock** hoặc form linh kiện |
-| 4 | Ai lấy, lúc nào? | **Component Usage** → cột **Picked By**, **Date** |
+| 4 | Ai lấy, lúc nào? | Phiếu **Done** → tab **Pick History** hoặc **Component Usage** → **Picked By**, **Date** |
 | 5 | Theo đúng MO? | Usage → filter **Production** / group **By MO** |
 | 6 | BOM sản phẩm đã xuất? | Form SP → tab linh kiện, cột **Issued** = tick |
 
@@ -332,7 +337,7 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
 
 ### Checklist in trên giấy (tuỳ chọn)
 
-Trước khi NV lên kho: **Print** phiếu Draft → ký tay từng dòng → vào hệ thống tick **Checked** → **Confirm Issue**.
+Trước khi NV lên kho: **Print** phiếu Draft (PDF có cột ☐ checklist) → ký tay từng dòng → vào hệ thống tick **Checked** → **Confirm Issue**.
 
 ---
 

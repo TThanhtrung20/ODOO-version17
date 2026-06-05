@@ -47,9 +47,8 @@ class SmartComponentUsage(models.Model):
     user_id = fields.Many2one(
         "res.users",
         string="Picked By",
-        related="issue_id.user_id",
-        store=True,
         readonly=True,
+        index=True,
     )
     production_reference = fields.Char(
         string="Production Order",
