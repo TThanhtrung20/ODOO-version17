@@ -143,11 +143,29 @@
     />
 
     <menuitem
+        id="menu_smart_production_pick"
+        name="Production Pick List"
+        parent="menu_smart_transfers"
+        action="action_smart_component_issue_production"
+        sequence="18"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
         id="menu_smart_component_issues"
         name="Component Issues"
         parent="menu_smart_transfers"
         action="action_smart_component_issue"
         sequence="19"
+        groups="stock.group_stock_user"
+    />
+
+    <menuitem
+        id="menu_smart_production_pick_ops"
+        name="Production Pick List"
+        parent="menu_smart_component_ops"
+        action="action_smart_component_issue_production"
+        sequence="11"
         groups="stock.group_stock_user"
     />
 

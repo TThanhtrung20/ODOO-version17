@@ -2,12 +2,13 @@
 
 Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồng vận hành cho dự án **Smart ERP** (Odoo 17/18 + addon `smart_*`).
 
-| Tài liệu liên quan | Mục đích |
-|--------------------|----------|
-| [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) | **Hướng dẫn sử dụng từng tính năng** (các bước thao tác) |
-| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Cài đặt Docker, phân quyền, xử lý lỗi |
-| [inventory.md](./inventory.md) | Use case nghiệp vụ (UC), vai trò tổ chức |
-| [README.md](./README.md) | Khởi động Docker, lệnh upgrade |
+| Tài liệu | Mục đích | Phạm vi |
+|----------|----------|---------|
+| [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) | **Thao tác từng tính năng** (25+ mục, gồm §7b Production Pick List) | Người dùng cuối |
+| [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md) | Đánh giá, luồng, module cần bật | PM / triển khai |
+| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Docker, phân quyền, xử lý lỗi, model | Vận hành / IT |
+| [inventory.md](./inventory.md) | UC nghiệp vụ (UC-KHO-02, …), vai trò | BA / nghiệp vụ |
+| [README.md](./README.md) | Khởi động nhanh, lệnh upgrade | Dev mới |
 
 ---
 
@@ -30,7 +31,7 @@ Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồ
 
 | Module | Version | Mức sẵn sàng | Chức năng chính | Hạn chế / rủi ro |
 |--------|---------|--------------|-----------------|------------------|
-| `smart_inventory` | 9.3.2 | **Cao** | Phiếu nhập tổng hợp, linh kiện, BOM SP, dashboard, cảnh báo tồn, phiếu xuất linh kiện | Confirm Receipt không hoàn tác; cần DB `odoo_tutorial` |
+| `smart_inventory` | 9.3.3 | **Cao** | Phiếu nhập tổng hợp, linh kiện, BOM SP, **Production Pick List** (checklist + ghi người lấy), dashboard, cảnh báo tồn | Confirm Receipt / Issue không hoàn tác; MO chưa gắn tự động MRP |
 | `smart_procurement` | 1.0.1 | **Cao** | Menu PO/RFQ/Vendor, nhóm quyền Smart | Không có logic nghiệp vụ riêng |
 | `smart_purchase_request` | 1.2.0 | **Cao** | Đề xuất 3 loại, phê duyệt, tạo PO, thiết bị từ nhập kho, import NVLSX | NVLSX cần `openpyxl`; cấu trúc Excel cố định |
 | `smart_manufacturing` | 1.0.0 | **Trung bình** | Gom menu MRP + Maintenance dưới Kho thông minh | Không mở rộng MO/BOM tùy Smart |
@@ -162,6 +163,7 @@ flowchart TB
 | Phiếu nhập tổng hợp (SP + linh kiện) | `smart.inbound.receipt` | Ổn — luồng khuyến nghị |
 | Nhập linh kiện lẻ | `smart.component.receipt` | Ổn |
 | Xuất / lắp linh kiện | `smart.component.issue` | Ổn |
+| Lấy vật tư sản xuất (UC-KHO-02) | **Production Pick List** → tick Checked → Confirm | Ổn — ghi Usage: vật tư, SL, **Picked By**, thời gian, mã MO |
 | Master linh kiện + serial | `smart.component`, `smart.component.unit` | Ổn |
 | BOM linh kiện trên sản phẩm | `smart.product.component.line` | Ổn |
 | Cảnh báo tồn (Min Qty / Critical) | Trường trên `product` | Ổn |
@@ -202,6 +204,19 @@ Component Receipts (hoặc chỉ tab Components trên Inbound) → Confirm
 ```
 PO Confirm → Stock Receipts Odoo → Validate (hoặc quét barcode trên IN)
 ```
+
+**Luồng xuất vật tư sản xuất (UC-KHO-02)**
+
+```mermaid
+flowchart LR
+    MO[Mã MO / lịch SX] --> P[Production Pick List draft]
+    P --> C[Tick Checked từng vật tư]
+    C --> F[Confirm Issue]
+    F --> S[Tồn linh kiện giảm]
+    F --> U[Component Usage: ai lấy, lúc nào, SL]
+```
+
+Hướng dẫn từng bước: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
 
 ---
 
@@ -359,11 +374,13 @@ flowchart TB
     PO -->|Dòng Component| IN
 ```
 
-### 5.2. Linh kiện gắn sản phẩm
+### 5.2. Linh kiện gắn sản phẩm & lấy vật tư SX
 
 ```
 Tạo Component → (tuỳ chọn) Track by Unit → Nhập tồn
-→ Cấu hình BOM trên Product → Component Issue / Usage khi lắp → Tồn giảm
+→ Cấu hình BOM trên Product
+→ Production Pick List (lịch + MO) → NV tick checklist → Confirm Issue
+→ Component Usage (vật tư, SL, Picked By, thời gian) → Tồn giảm
 ```
 
 ### 5.3. Cảnh báo & bổ sung
@@ -406,7 +423,8 @@ Chi tiết gán quyền: [HUONG_DAN_HE_THONG.md §4.2, §smart_attendance](./HUO
 | Cao | Bổ sung test shell cho Inbound Receipt (SP + component) |
 | Trung bình | Test tự động check-in + duyệt đơn nghỉ |
 | Trung bình | Cập nhật `inventory.md` — bỏ phụ thuộc Approvals app, thêm UC chấm công |
-| Thấp | Tài liệu riêng Component Issue trong HUONG_DAN (hiện có trong code) |
+| Thấp | Gắn tự động `mrp.production` vào Production Pick List |
+| Thấp | Xuất từng phần — nhiều NV trên cùng phiếu |
 
 ---
 

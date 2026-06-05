@@ -65,7 +65,7 @@ docker exec odoo-postgres psql -U odoo -d odoo_tutorial -tAc \
   "SELECT name, state, latest_version FROM ir_module_module WHERE name='smart_inventory';"
 ```
 
-Kết quả mong đợi: `smart_inventory|installed|18.0.9.2.0`
+Kết quả mong đợi: `smart_inventory|installed|18.0.9.3.3` (manifest `9.3.3`)
 
 ### 2.2. Cập nhật module sau khi sửa code
 
@@ -145,6 +145,7 @@ Dashboard tùy chỉnh (client action), gồm:
 | Menu | Mô tả |
 |------|--------|
 | **Inbound Receipts** | **Phiếu nhập tổng hợp** (sản phẩm + linh kiện, một lần xác nhận) |
+| **Production Pick List** | **Phiếu lấy vật tư sản xuất** — lịch/MO, checklist tick từng dòng, Confirm trừ tồn (UC-KHO-02) |
 | **Stock Receipts (Odoo)** | Phiếu nhập stock chuẩn (từ PO / thủ công, chỉ sản phẩm) |
 | **Deliveries** | Lệnh giao hàng |
 | **Internal** | Chuyển kho nội bộ |
@@ -190,6 +191,23 @@ Màn hình **Stock Receipts (Odoo)** vẫn dùng khi chỉ nhập từ PO thuầ
 
 **Lưu ý:** **Confirm Receipt** trên phiếu tổng hợp sẽ **validate luôn** phiếu stock (không để nháp). Cần kiểm tra số lượng trước khi xác nhận.
 
+#### Production Pick List — lấy vật tư sản xuất (UC-KHO-02)
+
+Hướng dẫn đầy đủ: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+
+| Bước | Ai | Thao tác |
+|------|-----|----------|
+| 1 | Quản đốc | **Production Pick List → New** — **Scheduled Date**, **Production Order**, tab **Components** |
+| 2 | NV lấy hàng | Đăng nhập user mình → tick **Checked** từng dòng vật tư |
+| 3 | NV lấy hàng | **Confirm Issue** — bắt buộc tick hết; **Picked By** = user Confirm |
+| 4 | Kế toán / kho | **Component Usage** — đối soát vật tư, SL, người lấy, thời gian, MO |
+
+| Trường / chứng từ | Vai trò |
+|-------------------|---------|
+| `smart.component.issue` (type Production) | Phiếu lấy vật tư + checklist |
+| `smart.component.issue.line.is_checked` | Tick đã kiểm từng dòng |
+| `smart.component.usage` | Lịch sử: component, quantity, **user_id** (Picked By), date, production_reference |
+
 #### Điều chỉnh (Adjustments)
 
 - **Physical Inventory** — Kiểm kê
@@ -204,7 +222,9 @@ Xem mục [4. Smart Procurement](#4-smart-procurement--đề-xuất-mua-hàng).
 | Menu | Mô tả |
 |------|--------|
 | **Component Categories** | Danh mục linh kiện (cây phân cấp) |
-| **Component Usage** | Lịch sử sử dụng linh kiện |
+| **Production Pick List** | Phiếu lấy vật tư SX (checklist + Confirm) |
+| **Component Issues** | Phiếu xuất linh kiện (Assembly / Production / Internal / Scrap) |
+| **Component Usage** | Lịch sử xuất: vật tư, SL, **Picked By**, thời gian, mã MO |
 | **Component Stock** | Tồn linh kiện: Chi phí ĐV, Tổng GT, Hiện có, Có thể SD, Nhập, Xuất (như sản phẩm) |
 | **Component Units** | Mã đơn vị từng chi tiết (serial/unit code) |
 
@@ -218,7 +238,8 @@ Xem mục [4. Smart Procurement](#4-smart-procurement--đề-xuất-mua-hàng).
 | `smart.component` | Master linh kiện (tên, mã, danh mục, kho, tồn) |
 | `smart.component.unit` | Mã đơn vị / serial từng chi tiết |
 | `smart.component.receipt` | Nhập tồn linh kiện (đơn lẻ hoặc sinh từ phiếu tổng hợp) |
-| `smart.component.usage` | Tiêu hao / lắp linh kiện lên sản phẩm |
+| `smart.component.issue` | Phiếu xuất / lấy vật tư (Production Pick List) |
+| `smart.component.usage` | Tiêu hao / lắp linh kiện — ghi người lấy, thời gian, MO |
 | `smart.product.component.line` | BOM linh kiện trên sản phẩm |
 
 #### Sản xuất & Bảo trì
@@ -460,12 +481,15 @@ Hướng dẫn từng bước: [HUONG_DAN_SU_DUNG.md §21–25](./HUONG_DAN_SU_D
     → stock.picking (done) + smart.component.receipt (done)
 ```
 
-### 9.2. Nhập linh kiện & gắn sản phẩm
+### 9.2. Nhập linh kiện, lấy vật tư SX & gắn sản phẩm
 
 ```
-Tạo Component → (tuỳ chọn) Track by Unit Code → Inbound Receipt / Component Receipt → tồn linh kiện ↑
-→ Cấu hình BOM trên sản phẩm → Pick / Usage khi lắp → tồn linh kiện ↓
+Tạo Component → (tuỳ chọn) Track by Unit Code → Inbound Receipt / Component Receipt → tồn ↑
+→ BOM trên sản phẩm → Production Pick List (lịch + MO) → tick Checked → Confirm Issue
+→ Component Usage (ai lấy, lúc nào, bao nhiêu) → tồn linh kiện ↓
 ```
+
+Chi tiết UC-KHO-02: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
 
 ### 9.3. Cảnh báo & bổ sung tồn
 
@@ -497,6 +521,9 @@ Cấu hình Min Qty trên sản phẩm → Overview / Stock Alerts → Replenish
 | Plugin / menu như bản cũ | Đang mở DB `odoo` hoặc cache trình duyệt | `db_name = odoo_tutorial` trong `odoo.conf` + Ctrl+Shift+R |
 | Confirm Receipt lỗi validate | Thiếu tồn / quyền / serial | Kiểm tra log Odoo; đảm bảo user **Stock User** |
 | Linh kiện không có trên phiếu IN | Đúng thiết kế | Dùng tab **Components** trên **Inbound Receipts** |
+| Confirm Issue báo chưa tick checklist | Còn dòng chưa **Checked** | Tick hết tab Components trước Confirm |
+| Không thấy **Production Pick List** | Chưa upgrade `smart_inventory` | `-u smart_inventory` + Ctrl+Shift+R |
+| **Picked By** trống trên Usage cũ | Phiếu xác nhận trước bản 9.3.3 | Bản mới ghi user khi Confirm |
 
 ---
 
@@ -509,6 +536,8 @@ addons/
 │   │   ├── smart_inbound_receipt.py   # Phiếu nhập tổng hợp
 │   │   ├── smart_component_receipt.py  # Nhập linh kiện lẻ
 │   │   ├── smart_component.py
+│   │   ├── smart_component_issue.py    # Production Pick List + xuất linh kiện
+│   │   ├── smart_component_usage.py    # Lịch sử: ai lấy, lúc nào, SL
 │   │   └── stock_picking.py            # Liên kết IN ↔ phiếu tổng hợp
 │   ├── views/smart_inbound_receipt_views.xml
 │   ├── data/inbound_receipt_sequence.xml
@@ -528,7 +557,7 @@ addons/
 
 | Module | Version |
 |--------|---------|
-| smart_inventory | 18.0.9.2.3 |
+| smart_inventory | 18.0.9.3.3 (manifest `9.3.3`) |
 | smart_procurement | 18.0.1.0.1 |
 | smart_purchase_request | 18.0.1.2.0 |
 | smart_manufacturing | 18.0.1.0.0 |
