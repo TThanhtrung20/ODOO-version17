@@ -150,7 +150,7 @@ PO → Phiếu IN (`stock.picking`) → Validate → Tồn sản phẩm ↑
 * Tăng tồn **sản phẩm** (stock.quant) khi có dòng Products
 * Tăng tồn **linh kiện** (`qty_on_hand` hoặc `smart.component.unit`) khi có dòng Components
 * Liên kết chứng từ con: phiếu IN Odoo, phiếu CPR từng linh kiện
-* Hướng dẫn thao tác: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) mục 3.2
+* Hướng dẫn thao tác: [HUONG_DAN_SU_DUNG.md §2](./HUONG_DAN_SU_DUNG.md#2-phiếu-nhập-tổng-hợp-inbound-receipts)
 
 ---
 

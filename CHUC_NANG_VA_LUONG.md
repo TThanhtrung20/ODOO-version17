@@ -4,9 +4,8 @@ Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồ
 
 | Tài liệu | Mục đích | Phạm vi |
 |----------|----------|---------|
-| [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) | **Thao tác từng tính năng** (25+ mục, gồm §7b Production Pick List) | Người dùng cuối |
+| [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md) | **Hướng dẫn đầy đủ** — cài đặt, thao tác (25+ mục), phân quyền, xử lý lỗi | Người dùng / IT |
 | [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md) | Đánh giá, luồng, module cần bật | PM / triển khai |
-| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Docker, phân quyền, xử lý lỗi, model | Vận hành / IT |
 | [inventory.md](./inventory.md) | UC nghiệp vụ (UC-KHO-02, …), vai trò | BA / nghiệp vụ |
 | [README.md](./README.md) | Khởi động nhanh, lệnh upgrade | Dev mới |
 
@@ -411,7 +410,7 @@ Tạo Component → (tuỳ chọn) Track by Unit → Nhập tồn
 | Officer | Quản lý NV có Attendance Manager = user này |
 | Administrator | Toàn quyền + cấu hình |
 
-Chi tiết gán quyền: [HUONG_DAN_HE_THONG.md §4.2, §smart_attendance](./HUONG_DAN_HE_THONG.md).
+Chi tiết gán quyền: [HUONG_DAN_SU_DUNG.md — Phụ lục A](./HUONG_DAN_SU_DUNG.md#phụ-lục-a-phân-quyền).
 
 ---
 

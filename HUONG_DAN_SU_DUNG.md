@@ -1,21 +1,23 @@
-# Hướng dẫn sử dụng từng tính năng
+# Hướng dẫn Smart ERP (Odoo 17 / 18)
 
-Tài liệu thao tác từng chức năng Smart ERP trên Odoo. Mỗi mục gồm: **menu**, **ai dùng**, **các bước**, **kết quả**, **lưu ý**.
+Tài liệu thống nhất: **cài đặt**, **thao tác từng tính năng**, **phân quyền**, **xử lý lỗi**. Mỗi mục thao tác gồm: **menu**, **ai dùng**, **các bước**, **kết quả**, **lưu ý**.
 
 | Tài liệu | Dùng khi |
 |----------|----------|
 | [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md) | Đánh giá sẵn sàng, luồng tổng hợp, module cần bật |
-| [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md) | Docker, phân quyền, model, xử lý lỗi |
 | [inventory.md](./inventory.md) | UC nghiệp vụ (UC-KHO-02 lấy vật tư SX, …) |
-| [README.md](./README.md) | Khởi động Docker, upgrade module |
+| [README.md](./README.md) | Khởi động Docker nhanh |
 
 **Database:** `odoo_tutorial` · **URL:** http://localhost:8069
-
-**Điều kiện trước khi thao tác:** Cài đủ module Odoo + addon `smart_*` và phân quyền theo [CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md); Docker/quyền chi tiết: [HUONG_DAN_HE_THONG.md](./HUONG_DAN_HE_THONG.md). Gán **kho mặc định** cho từng user ([mục 10](#10-kho-mặc-định-theo-user)). Menu tiếng Việt (**Kho thông minh**, …): bật ngôn ngữ `vi_VN` và upgrade module.
 
 ---
 
 ## Mục lục
+
+### Phần 0 — Cài đặt & hệ thống
+- [0.1 Tổng quan](#01-tổng-quan)
+- [0.2 Cài đặt & vận hành](#02-cài-đặt--vận-hành)
+- [0.3 Ngôn ngữ tiếng Việt](#03-ngôn-ngữ-tiếng-việt)
 
 ### Kho thông minh
 1. [Tổng quan kho (Overview)](#1-tổng-quan-kho-overview)
@@ -50,6 +52,117 @@ Tài liệu thao tác từng chức năng Smart ERP trên Odoo. Mỗi mục gồ
 23. [Check-in / Check-out (systray)](#23-check-in--check-out-systray)
 24. [Sửa ca & báo cáo (HR/Officer)](#24-sửa-ca--báo-cáo-hrofficer)
 25. [Đơn nghỉ / muộn / về sớm](#25-đơn-nghỉ--muộn--về-sớm)
+
+### Phụ lục
+- [A. Phân quyền](#phụ-lục-a-phân-quyền)
+- [B. Model & menu tham khảo](#phụ-lục-b-model--menu-tham-khảo)
+- [C. Luồng nghiệp vụ tổng hợp](#phụ-lục-c-luồng-nghiệp-vụ-tổng-hợp)
+- [D. Xử lý sự cố](#phụ-lục-d-xử-lý-sự-cố-thường-gặp)
+- [E. Cấu trúc addon](#phụ-lục-e-cấu-trúc-thư-mục-addon)
+- [F. Phiên bản module](#phụ-lục-f-phiên-bản-module)
+
+---
+
+# Phần 0 — Cài đặt & hệ thống
+
+## 0.1 Tổng quan
+
+| Hạng mục | Mô tả |
+|----------|--------|
+| **Nền tảng** | Odoo 17 hoặc 18 Community |
+| **Triển khai** | Docker Compose (`postgres` + `odoo`) |
+| **URL mặc định** | http://localhost:8069 |
+| **Database bắt buộc** | **`odoo_tutorial`** (trong `config/odoo.conf`) |
+| **Addon tùy chỉnh** | `addons/smart_*` |
+
+### Module addon
+
+| Module | Tên hiển thị | Vai trò |
+|--------|--------------|---------|
+| `smart_inventory` | **Kho thông minh** | Kho, linh kiện, phiếu nhập tổng hợp, Production Pick List, dashboard |
+| `smart_procurement` | Smart Procurement | Menu mua hàng + nhóm quyền phê duyệt |
+| `smart_purchase_request` | Smart Purchase Request | Đề xuất mua / thiết bị + workflow |
+| `smart_manufacturing` | Smart Manufacturing & Maintenance | Sản xuất + bảo trì (menu tích hợp) |
+| `smart_barcode` | Smart Barcode | Quét mã vạch phiếu nhập (Community) |
+| `smart_attendance` | Smart Attendance | Chấm công trên `hr.employee` (không dùng `hr_attendance`) |
+| `smart_hr` | Smart HR | **Deprecated** — dùng `hr` chuẩn |
+
+### Module Odoo chuẩn cần cài
+
+Bảng đầy đủ: [CHUC_NANG_VA_LUONG.md §2](./CHUC_NANG_VA_LUONG.md).
+
+- **Inventory** (`stock`), **Purchase** (`purchase`, `purchase_stock`)
+- **Employees** (`hr`) — bắt buộc cho Smart Attendance
+- **Manufacturing** (`mrp`), **Maintenance** (`maintenance`) — nếu dùng SX / thiết bị
+
+**Điều kiện trước khi thao tác:** Cài đủ module Odoo + addon `smart_*`; gán **kho mặc định** cho từng user ([mục 10](#10-kho-mặc-định-theo-user)); phân quyền theo [Phụ lục A](#phụ-lục-a-phân-quyền).
+
+---
+
+## 0.2 Cài đặt & vận hành
+
+### Khởi động
+
+```bash
+cd /path/to/odoo-manager
+docker compose up -d
+docker restart odoo   # sau khi đổi config/odoo.conf
+```
+
+- Odoo: cổng **8069**
+- PostgreSQL: cổng **17083** (host) → 5432 (container)
+
+> **Quan trọng:** Addon Smart chỉ cài trên **`odoo_tutorial`**. DB tên `odoo` không có `smart_inventory` → menu **Phiếu nhập tổng hợp** sẽ không xuất hiện.
+
+**Kiểm tra module:**
+
+```bash
+docker exec odoo-postgres psql -U odoo -d odoo_tutorial -tAc \
+  "SELECT name, state, latest_version FROM ir_module_module WHERE name='smart_inventory';"
+```
+
+Kết quả mong đợi: `smart_inventory|installed|18.0.9.3.4`
+
+### Cập nhật module sau khi sửa code
+
+```bash
+docker exec odoo odoo -u smart_inventory,smart_procurement,smart_purchase_request,smart_manufacturing,smart_barcode,smart_attendance -d odoo_tutorial -c /etc/odoo/odoo.conf --stop-after-init
+docker restart odoo
+```
+
+Chỉ một module:
+
+```bash
+docker exec odoo odoo -u smart_inventory -d odoo_tutorial --stop-after-init
+docker restart odoo
+```
+
+### Trình duyệt
+
+- Sau upgrade hoặc đổi JS/CSS: **Ctrl+Shift+R** (hard refresh).
+- Overview: http://localhost:8069/odoo/smart-inventory
+
+### Cấu hình Docker
+
+| File | Nội dung |
+|------|----------|
+| `docker-compose.yml` | Container, volume `./addons` → `/mnt/extra-addons` |
+| `config/odoo.conf` | DB, `addons_path` |
+
+---
+
+## 0.3 Ngôn ngữ tiếng Việt
+
+1. **Settings → Languages** → cài / kích hoạt **Vietnamese**
+2. User: **Preferences → Language** → **Tiếng Việt**
+3. Upgrade module để nạp `i18n/vi_VN.po`:
+
+```bash
+docker exec odoo odoo -u smart_inventory,smart_barcode,smart_purchase_request,smart_procurement,smart_manufacturing,smart_hr,smart_attendance -d odoo_tutorial --stop-after-init
+docker restart odoo
+```
+
+4. **Ctrl+Shift+R** trên trình duyệt
 
 ---
 
@@ -720,4 +833,130 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 
 ---
 
-*Cập nhật theo addon trong `addons/smart_*`. Báo lỗi thao tác: [HUONG_DAN_HE_THONG.md §10](./HUONG_DAN_HE_THONG.md).*
+# Phụ lục
+
+## Phụ lục A — Phân quyền
+
+**Settings → Users → Groups**
+
+| Nhóm | Quyền chính |
+|------|-------------|
+| **Requester** | Tạo / gửi đề xuất mua |
+| **Department Manager** | Duyệt cấp bộ phận |
+| **Board / Director** | Duyệt đề xuất **thiết bị** |
+| **Purchasing** | Duyệt cuối, tạo PO, import NVLSX |
+| **Warehouse Operator** | Thủ kho (kế thừa Stock User) |
+
+Mọi **Internal User** mặc định có quyền **Requester**.
+
+**Smart Attendance:** cần `hr` + `smart_attendance`; mỗi NV có **Related User** trên `hr.employee`. Nhóm **Attendance Officer** duyệt đơn nghỉ.
+
+---
+
+## Phụ lục B — Model & menu tham khảo
+
+### Kho thông minh — menu chính
+
+| Menu | Model / mô tả |
+|------|----------------|
+| **Inbound Receipts** | `smart.inbound.receipt` — phiếu nhập tổng hợp SP + linh kiện |
+| **Production Pick List** | `smart.component.issue` (type Production) — lấy vật tư SX + checklist |
+| **Component Issues** | `smart.component.issue` — xuất linh kiện |
+| **Component Usage** | `smart.component.usage` — lịch sử: vật tư, SL, Picked By, thời gian |
+| **Component Stock** | `smart.component` — tồn linh kiện |
+| **Component Units** | `smart.component.unit` — mã seri từng chi tiết |
+
+### Model quan trọng
+
+| Model | Vai trò |
+|-------|---------|
+| `smart.inbound.receipt` | Phiếu nhập tổng hợp `INB/YYYY/xxxxx` |
+| `smart.component.receipt` | Nhập linh kiện `CPR/…` |
+| `smart.component.issue` | Phiếu xuất / lấy vật tư |
+| `smart.component.issue.line` | Dòng vật tư + `is_checked`, `picked_by_id`, `picked_at` |
+| `smart.component.usage` | Tiêu hao — ghi người lấy, thời gian, MO |
+| `smart.product.component.line` | BOM linh kiện trên sản phẩm |
+| `smart.purchase.request` | Đề xuất mua / thiết bị |
+
+### Trường mở rộng trên sản phẩm
+
+| Trường | Ý nghĩa |
+|--------|---------|
+| `smart_min_qty` / `smart_max_qty` | Ngưỡng tồn |
+| `smart_is_critical` | Hàng quan trọng |
+| `smart_warehouse_id` | Kho tính tồn |
+| `smart_component_line_ids` | BOM linh kiện |
+
+---
+
+## Phụ lục C — Luồng nghiệp vụ tổng hợp
+
+### Nhập kho từ mua hàng
+
+```
+Đề xuất mua → Duyệt → PO → Inbound Receipt (Products + Components) → Confirm Receipt
+    → stock.picking (done) + smart.component.receipt (done)
+```
+
+### Lấy vật tư sản xuất (UC-KHO-02)
+
+```
+BOM trên sản phẩm → Production Pick List (lịch + MO) → tick Checked → Confirm Issue
+→ Component Usage (ai lấy, lúc nào, bao nhiêu) → tồn linh kiện ↓
+```
+
+Chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+
+### Thiết bị từ đề xuất
+
+```
+Đề xuất Equipment → Duyệt (kể cả Giám đốc) → PO → Nhập kho → Tạo Equipment trong Maintenance
+```
+
+---
+
+## Phụ lục D — Xử lý sự cố thường gặp
+
+| Triệu chứng | Nguyên nhân | Cách xử lý |
+|-------------|-------------|------------|
+| `Tác vụ "536" không tồn tại` | Bookmark URL action cũ | Hard refresh; mở `/odoo/smart-inventory` |
+| `load_menus` lỗi 400 | Menu trỏ action đã xóa | Upgrade `smart_inventory` |
+| Không thấy **Inbound Receipts** | Sai DB (`odoo` thay vì `odoo_tutorial`) | Đăng nhập **`odoo_tutorial`**; restart Odoo |
+| Không thấy **Production Pick List** | Chưa upgrade `smart_inventory` | `-u smart_inventory` + Ctrl+Shift+R |
+| Confirm Issue báo chưa tick checklist | Còn dòng chưa **Checked** | Tick hết tab Components |
+| **Picked By** trống trên Usage cũ | Phiếu trước bản 9.3.4 | Bản mới ghi user khi tick Checked |
+| Import NVLSX lỗi | Thiếu `openpyxl` | `docker exec -u root odoo pip3 install openpyxl` |
+| Giao diện lúc Anh lúc Việt | Chưa upgrade / chưa chọn `vi_VN` | [mục 0.3](#03-ngôn-ngữ-tiếng-việt) |
+| Linh kiện không có trên phiếu IN | Đúng thiết kế | Dùng tab **Components** trên **Inbound Receipts** |
+
+---
+
+## Phụ lục E — Cấu trúc thư mục addon
+
+```
+addons/
+├── smart_inventory/       # Kho, linh kiện, phiếu nhập/xuất, overview
+├── smart_procurement/     # Menu PO + security
+├── smart_purchase_request/  # Đề xuất mua + NVLSX
+├── smart_manufacturing/   # Menu MRP + Maintenance
+├── smart_barcode/         # Quét mã trên stock.picking
+├── smart_attendance/      # Chấm công + đơn nghỉ
+└── hello_odoo/            # Demo
+```
+
+---
+
+## Phụ lục F — Phiên bản module
+
+| Module | Version |
+|--------|---------|
+| smart_inventory | 18.0.9.3.4 (manifest `9.3.4`) |
+| smart_procurement | 18.0.1.0.1 |
+| smart_purchase_request | 18.0.1.2.0 |
+| smart_manufacturing | 18.0.1.0.0 |
+| smart_barcode | 18.0.1.0.1 |
+| smart_attendance | 18.0.2.2.1 (manifest `2.2.1`) |
+
+---
+
+*Cập nhật theo addon trong `addons/smart_*`. UC nghiệp vụ: [inventory.md](./inventory.md).*
