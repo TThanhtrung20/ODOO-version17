@@ -1,5 +1,6 @@
 from . import product_compat
 from . import smart_warehouse_mixin
+from . import smart_stock_reverse_mixin
 from . import ir_actions_act_window
 from . import stock_picking
 from . import stock_picking_type

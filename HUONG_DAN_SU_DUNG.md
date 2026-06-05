@@ -121,7 +121,7 @@ docker exec odoo-postgres psql -U odoo -d odoo_tutorial -tAc \
   "SELECT name, state, latest_version FROM ir_module_module WHERE name='smart_inventory';"
 ```
 
-Kết quả mong đợi: `smart_inventory|installed|18.0.9.3.4`
+Kết quả mong đợi: `smart_inventory|installed|18.0.9.4.0`
 
 ### Cập nhật module sau khi sửa code
 
@@ -419,7 +419,8 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
    - Mỗi lần tick → hệ thống lưu **Picked By** (user hiện tại) và **Picked At** (thời điểm tick).
    - Linh kiện theo seri: điền **Unit Codes** (mỗi mã một dòng) trước khi tick.
 4. Kiểm tra tiến độ **Checklist** trên form (vd. `4/4` = đủ).
-5. **Confirm Issue** — chỉ bấm được khi **đã tick hết** các dòng.
+5. **Confirm Picked Lines** — xác nhận **chỉ các dòng đã tick** (trạng thái **Partially Picked** nếu còn dòng chưa lấy).
+6. **Confirm All** — khi tick hết tất cả dòng → trừ tồn một lần (**Done**).
 
 **Hệ thống chặn** nếu còn dòng chưa tick: *"Check all material lines on the pick list before confirming"*.
 
@@ -924,6 +925,9 @@ Chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kh
 | Không thấy **Inbound Receipts** | Sai DB (`odoo` thay vì `odoo_tutorial`) | Đăng nhập **`odoo_tutorial`**; restart Odoo |
 | Không thấy **Production Pick List** | Chưa upgrade `smart_inventory` | `-u smart_inventory` + Ctrl+Shift+R |
 | Confirm Issue báo chưa tick checklist | Còn dòng chưa **Checked** | Tick hết tab Components |
+| Cần hoàn tác phiếu đã Confirm | Không reset draft | **Stock Manager** → điền **Reversal Reason** → **Reverse** |
+| Cần gắn MO Odoo | Chưa chọn MO | **Production Pick List** → chọn **Manufacturing Order** → **Load from MO** |
+| Quét linh kiện Smart | Barcode cũ chỉ SP Odoo | **Scan Component** trên Inbound / Component Receipt |
 | **Picked By** trống trên Usage cũ | Phiếu trước bản 9.3.4 | Bản mới ghi user khi tick Checked |
 | Import NVLSX lỗi | Thiếu `openpyxl` | `docker exec -u root odoo pip3 install openpyxl` |
 | Giao diện lúc Anh lúc Việt | Chưa upgrade / chưa chọn `vi_VN` | [mục 0.3](#03-ngôn-ngữ-tiếng-việt) |
@@ -950,11 +954,11 @@ addons/
 
 | Module | Version |
 |--------|---------|
-| smart_inventory | 18.0.9.3.4 (manifest `9.3.4`) |
+| smart_inventory | 18.0.9.4.0 (manifest `9.4.0`) |
+| smart_barcode | 18.0.1.0.2 (manifest `1.0.2`) |
+| smart_manufacturing | 18.0.1.0.1 (manifest `1.0.1`) |
 | smart_procurement | 18.0.1.0.1 |
 | smart_purchase_request | 18.0.1.2.0 |
-| smart_manufacturing | 18.0.1.0.0 |
-| smart_barcode | 18.0.1.0.1 |
 | smart_attendance | 18.0.2.2.1 (manifest `2.2.1`) |
 
 ---

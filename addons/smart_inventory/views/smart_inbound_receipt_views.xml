@@ -33,6 +33,11 @@
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_print" type="object" string="Print"
                             class="btn-secondary" invisible="state == 'cancel'"/>
+                    <button name="action_reverse" type="object" string="Reverse"
+                            class="btn-warning"
+                            invisible="state != 'done'"
+                            groups="stock.group_stock_manager"
+                            confirm="Reverse receipt, return stock and cancel component receipts?"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
@@ -81,6 +86,12 @@
                             <field name="company_id" invisible="1"/>
                             <field name="picking_id" invisible="1"/>
                         </group>
+                    </group>
+                    <group string="Reversal (stock manager)" invisible="state != 'done'">
+                        <field name="reverse_reason"
+                               placeholder="Reason required before Reverse"/>
+                        <field name="reversed_by_id" invisible="not reversed_by_id"/>
+                        <field name="reversed_at" invisible="not reversed_at"/>
                     </group>
                     <notebook>
                         <page string="Operations" name="operations">

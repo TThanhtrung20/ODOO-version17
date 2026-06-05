@@ -9,12 +9,24 @@ class SmartComponentReceipt(models.Model):
 
     name = fields.Char(string="Reference", readonly=True, copy=False, default=lambda self: _("New"))
     state = fields.Selection(
-        selection=[("draft", "Draft"), ("done", "Done")],
+        selection=[
+            ("draft", "Draft"),
+            ("done", "Done"),
+            ("cancel", "Cancelled"),
+        ],
         string="Status",
         default="draft",
         required=True,
         readonly=True,
     )
+    reversed_by_id = fields.Many2one(
+        "res.users",
+        string="Reversed By",
+        readonly=True,
+        copy=False,
+    )
+    reversed_at = fields.Datetime(string="Reversed At", readonly=True, copy=False)
+    reverse_reason = fields.Text(string="Reversal Reason", copy=False)
     component_id = fields.Many2one(
         "smart.component",
         string="Component",
@@ -125,6 +137,51 @@ class SmartComponentReceipt(models.Model):
                     "state": "done",
                     "unit_ids": [(6, 0, units.ids)] if units else False,
                     "qty_on_hand_after": receipt.component_id._available_qty(),
+                }
+            )
+        return True
+
+    def _check_can_reverse(self):
+        self.ensure_one()
+        if self.state != "done":
+            raise UserError(_("Only confirmed component receipts can be reversed."))
+        if not self.env.user.has_group("stock.group_stock_manager"):
+            raise UserError(_("Only stock managers can reverse confirmed receipts."))
+        if not (self.reverse_reason or "").strip():
+            raise UserError(_("Enter a reversal reason before reversing."))
+
+    def action_reverse(self):
+        for receipt in self:
+            receipt._check_can_reverse()
+            component = receipt.component_id
+            if receipt.use_unit_tracking:
+                used = receipt.unit_ids.filtered(lambda u: u.state != "in_stock")
+                if used:
+                    codes = ", ".join(used.mapped("unit_code"))
+                    raise UserError(
+                        _("Cannot reverse: unit(s) already issued: %s") % codes
+                    )
+                receipt.unit_ids.unlink()
+            else:
+                if component.qty_on_hand < receipt.quantity:
+                    raise UserError(
+                        _(
+                            "Cannot reverse %(name)s: not enough stock "
+                            "(on hand %(qty)s, receipt %(need)s)."
+                        )
+                        % {
+                            "name": component.name,
+                            "qty": component.qty_on_hand,
+                            "need": receipt.quantity,
+                        }
+                    )
+                component.qty_on_hand -= receipt.quantity
+            component._invalidate_stock_overview()
+            receipt.write(
+                {
+                    "state": "cancel",
+                    "reversed_by_id": self.env.user.id,
+                    "reversed_at": fields.Datetime.now(),
                 }
             )
         return True

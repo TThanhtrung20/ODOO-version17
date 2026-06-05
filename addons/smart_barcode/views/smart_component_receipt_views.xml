@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="smart_component_receipt_form_barcode" model="ir.ui.view">
+        <field name="name">smart.component.receipt.form.barcode</field>
+        <field name="model">smart.component.receipt</field>
+        <field name="inherit_id" ref="smart_inventory.smart_component_receipt_form_view"/>
+        <field name="arch" type="xml">
+            <button name="action_receive" position="before">
+                <button name="action_smart_component_scan_wizard" type="object"
+                        string="Scan Component"
+                        invisible="state != 'draft'"
+                        groups="stock.group_stock_user"/>
+            </button>
+        </field>
+    </record>
+
+</odoo>

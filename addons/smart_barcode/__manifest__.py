@@ -1,6 +1,6 @@
 {
     "name": "Smart Barcode",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Free barcode scanning for transfers (Community)",
@@ -9,7 +9,10 @@
     "data": [
         "security/ir.model.access.csv",
         "wizard/smart_barcode_scan_wizard_views.xml",
+        "wizard/smart_component_barcode_wizard_views.xml",
         "views/stock_picking_views.xml",
+        "views/smart_inbound_receipt_views.xml",
+        "views/smart_component_receipt_views.xml",
         "views/menu_views.xml",
     ],
     "installable": True,

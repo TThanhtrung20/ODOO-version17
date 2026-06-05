@@ -31,14 +31,25 @@
         <field name="arch" type="xml">
             <form string="Component Issue">
                 <header>
-                    <button name="action_confirm" type="object" string="Confirm Issue"
-                            class="btn-primary" invisible="state != 'draft'"
+                    <button name="action_confirm_picked_lines" type="object"
+                            string="Confirm Picked Lines"
+                            class="btn-primary"
+                            invisible="state not in ('draft', 'partial')"
                             groups="stock.group_stock_user"/>
+                    <button name="action_confirm" type="object" string="Confirm All"
+                            invisible="state not in ('draft', 'partial')"
+                            groups="stock.group_stock_user"/>
+                    <button name="action_reverse" type="object" string="Reverse"
+                            class="btn-warning"
+                            invisible="state not in ('done', 'partial')"
+                            groups="stock.group_stock_manager"
+                            confirm="Reverse this issue and restore component stock?"/>
                     <button name="action_cancel" type="object" string="Cancel"
-                            invisible="state != 'draft'"/>
+                            invisible="state not in ('draft', 'partial')"/>
                     <button name="action_print" type="object" string="Print"
                             invisible="state == 'cancel'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,partial,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -53,18 +64,18 @@
                     </div>
                     <group>
                         <group>
-                            <field name="issue_type" readonly="state != 'draft'"/>
-                            <field name="warehouse_id" readonly="state != 'draft'"/>
-                            <field name="scheduled_date" readonly="state != 'draft'"/>
-                            <field name="product_tmpl_id" readonly="state != 'draft'"
+                            <field name="issue_type" readonly="state not in ('draft', 'partial')"/>
+                            <field name="warehouse_id" readonly="state not in ('draft', 'partial')"/>
+                            <field name="scheduled_date" readonly="state not in ('draft', 'partial')"/>
+                            <field name="product_tmpl_id" readonly="state not in ('draft', 'partial')"
                                    invisible="issue_type not in ('assembly', 'production')"/>
-                            <field name="product_id" readonly="state != 'draft'"
+                            <field name="product_id" readonly="state not in ('draft', 'partial')"
                                    invisible="issue_type not in ('assembly', 'production')"/>
-                            <field name="production_reference" readonly="state != 'draft'"
+                            <field name="production_reference" readonly="state not in ('draft', 'partial')"
                                    invisible="issue_type != 'production'"/>
                         </group>
                         <group>
-                            <field name="origin" readonly="state != 'draft'"/>
+                            <field name="origin" readonly="state not in ('draft', 'partial')"/>
                             <field name="checklist_progress" readonly="1"
                                    invisible="state != 'draft'"/>
                             <field name="user_id" readonly="1" string="Confirmed By"
@@ -77,15 +88,24 @@
                         </group>
                     </group>
                     <group>
-                        <field name="note" readonly="state != 'draft'"/>
+                        <field name="note" readonly="state not in ('draft', 'partial')"/>
+                    </group>
+                    <group string="Reversal (stock manager)" invisible="state not in ('done', 'partial')">
+                        <field name="reverse_reason"
+                               readonly="state == 'cancel'"
+                               placeholder="Reason required before Reverse"/>
+                        <field name="reversed_by_id" invisible="not reversed_by_id"/>
+                        <field name="reversed_at" invisible="not reversed_at"/>
                     </group>
                     <notebook>
                         <page string="Components" name="components">
-                            <field name="line_ids" readonly="state != 'draft'">
+                            <field name="line_ids" readonly="state not in ('draft', 'partial')">
                                 <tree editable="bottom">
                                     <field name="sequence" widget="handle"/>
+                                    <field name="is_picked" column_invisible="1"/>
                                     <field name="is_checked" widget="boolean_toggle"
-                                           column_invisible="parent.state != 'draft'"/>
+                                           readonly="is_picked"
+                                           column_invisible="parent.state not in ('draft', 'partial')"/>
                                     <field name="picked_by_id" optional="show"
                                            column_invisible="parent.state == 'draft'"/>
                                     <field name="picked_at" optional="show"
@@ -137,6 +157,7 @@
                 <field name="production_reference"/>
                 <field name="origin"/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Partial" name="partial" domain="[('state', '=', 'partial')]"/>
                 <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
                 <filter string="My Warehouse" name="my_warehouse"
                         domain="[('matches_user_warehouse', '=', True)]"/>

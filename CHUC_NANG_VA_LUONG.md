@@ -48,7 +48,7 @@ odoo shell -d odoo_tutorial --no-http < scripts/test_smart_workflow.py
 
 Script kiểm tra: module đã cài, đề xuất vật tư → duyệt → PO; đề xuất thiết bị → chặn Purchasing trước Giám đốc → nhập kho → tạo Equipment.
 
-**Chưa có** script tương tự cho: phiếu nhập tổng hợp, barcode, chấm công.
+**Đã có** `scripts/test_smart_attendance.py` (check-in, muộn, duyệt đơn). **Chưa có** test cho Inbound / Pick List.
 
 ---
 
@@ -418,12 +418,10 @@ Chi tiết gán quyền: [HUONG_DAN_SU_DUNG.md — Phụ lục A](./HUONG_DAN_SU
 
 | Ưu tiên | Hạng mục |
 |---------|----------|
-| Cao | Chạy `test_smart_workflow.py` sau mỗi thay đổi purchase/inventory |
-| Cao | Bổ sung test shell cho Inbound Receipt (SP + component) |
-| Trung bình | Test tự động check-in + duyệt đơn nghỉ |
-| Trung bình | Cập nhật `inventory.md` — bỏ phụ thuộc Approvals app, thêm UC chấm công |
-| Thấp | Gắn tự động `mrp.production` vào Production Pick List |
-| Thấp | Xuất từng phần — nhiều NV trên cùng phiếu |
+| Cao | Chạy `test_smart_workflow.py` + `test_smart_attendance.py` sau thay đổi |
+| Cao | Bổ sung test shell cho Inbound Receipt + Production Pick List |
+| Trung bình | Cập nhật `inventory.md` — thêm UC chấm công |
+| Thấp | Tách phiếu con tự động theo ca / người lấy |
 
 ---
 
