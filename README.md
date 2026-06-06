@@ -12,7 +12,7 @@ Sau khi đổi image Odoo: `docker compose up -d`, nâng cấp module (`-u`), tr
 
 | File | Nội dung |
 |------|----------|
-| **[HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)** | **Hướng dẫn Smart ERP** — cài đặt, thao tác, [menu Vận hành khi nào dùng gì](./HUONG_DAN_SU_DUNG.md#menu-vận-hành--khi-nào-dùng-gì), xử lý lỗi |
+| **[HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)** | **Hướng dẫn Smart ERP** — cài đặt, thao tác, [menu Vận hành khi nào dùng gì](./HUONG_DAN_SU_DUNG.md#menu-van-hanh), xử lý lỗi |
 | **[CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)** | Đánh giá chức năng, luồng tổng hợp, module Apps cần bật |
 | **[inventory.md](./inventory.md)** | Tài liệu nghiệp vụ (use case, vai trò, luồng UC) |
 
