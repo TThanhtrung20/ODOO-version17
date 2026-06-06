@@ -43,7 +43,7 @@ Tài liệu thống nhất: **cài đặt**, **thao tác từng tính năng**, *
 
 ### Khác
 18. [Quét mã vạch phiếu nhập](#18-quét-mã-vạch-phiếu-nhập)
-19. [Sản xuất (MRP)](#19-sản-xuất-mrp)
+19. [Workflow yêu cầu sản xuất](#19-workflow-yêu-cầu-sản-xuất)
 20. [Bảo trì & thiết bị](#20-bảo-trì--thiết-bị)
 
 ### Chấm công
@@ -379,21 +379,23 @@ Danh sách từng mã; trạng thái in stock / đã xuất. Tạo khi nhập c�
 - Thiếu tồn hoặc mã seri không **in stock** → lỗi khi Confirm.
 - **Print** trên phiếu Draft để in checklist giấy.
 - Tạo issue từ sản phẩm cần **kho mặc định user** ([mục 10](#10-kho-mặc-định-theo-user)).
-- Lịch sản xuất / MO / đối soát chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+- Workflow yêu cầu sản xuất (MO → Pick List → Done): [§19](#19-workflow-yêu-cầu-sản-xuất). Thao tác Pick List chi tiết: [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
 
 ---
 
 ## 7b. Lịch sản xuất — lấy vật tư & checklist (UC-KHO-02)
 
+> **Workflow đầy đủ** (MO → Pick List → hoàn thành SX): [§19 Workflow yêu cầu sản xuất](#19-workflow-yêu-cầu-sản-xuất). Mục này mô tả **thao tác chi tiết** trên Production Pick List.
+
 | | |
 |--|--|
 | **Menu** | **Operations → Transfers → Production Pick List** (hoặc **Components → Production Pick List**) |
 | **Model** | Phiếu xuất linh kiện loại **Production** (`smart.component.issue`) |
-| **Quản đốc / kế hoạch** | Tạo phiếu, đặt lịch, liệt kê vật tư |
-| **Nhân viên lấy hàng** | Tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) → **Confirm Issue** |
+| **Quản đốc / kế hoạch** | Tạo phiếu, gắn MO, **Load from MO**, đặt lịch |
+| **Nhân viên lấy hàng** | Tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) → **Confirm Picked Lines** / **Confirm All** |
 | **Quyền** | Stock User |
 
-**Quy tắc Confirm:** Cùng [mục 7](#7-xuất-linh-kiện-component-issue) — tick **Checked** hết dòng; form hiển thị tiến độ **Checklist** (vd. `3/5`). **MO Odoo** không tự gắn phiếu — gõ **Production Order** tay (khớp mã MO trên MRP).
+**Quy tắc Confirm:** Cùng [mục 7](#7-xuất-linh-kiện-component-issue) — tick **Checked** hết dòng trước **Confirm All**; form hiển thị tiến độ **Checklist** (vd. `3/5`). Có module `smart_manufacturing`: chọn **Manufacturing Order** → **Load from MO** (tự điền Production Order + BOM linh kiện × SL MO).
 
 ### Luồng tổng quát
 
@@ -407,11 +409,12 @@ Lệnh sản xuất (MO) → Tạo Production Pick List (draft)
 ### Bước 1 — Quản đốc đặt lịch & lập danh sách vật tư
 
 1. **Production Pick List → New** (mặc định loại **Production**).
-2. **Scheduled Date** — thời điểm dự kiến sản xuất / lấy vật tư.
-3. **Production Order** — mã lệnh sản xuất (vd. `MO/00123`, khớp MO trên Odoo MRP nếu có).
-4. **Product Template / Variant** — thành phẩm cần lắp (tuỳ chọn).
-5. **Warehouse** — kho xuất.
-6. Tab **Components** — thêm từng **vật tư** + **số lượng** (+ **mã seri** nếu linh kiện theo đơn vị).
+2. *(Khuyến nghị)* Chọn **Manufacturing Order** → **Load from MO** — tự điền mã MO, SP, kho và dòng linh kiện từ BOM Smart × SL MO.
+3. **Scheduled Date** — thời điểm dự kiến sản xuất / lấy vật tư.
+4. **Production Order** — mã lệnh sản xuất (tự điền từ MO hoặc gõ tay nếu không có MO Odoo).
+5. **Product Template / Variant** — thành phẩm cần lắp (tuỳ chọn).
+6. **Warehouse** — kho xuất.
+7. Tab **Components** — kiểm tra / chỉnh **vật tư** + **số lượng** (+ **mã seri** nếu linh kiện theo đơn vị).
 
 **Cách nhanh từ BOM:** mở **sản phẩm** → **Create Component Issue** → đổi **Issue Type** = **Production**, điền **Production Order** và **Scheduled Date**.
 
@@ -668,23 +671,237 @@ docker exec -u root odoo pip3 install openpyxl
 
 ---
 
-## 19. Sản xuất (MRP)
+## 19. Workflow yêu cầu sản xuất
+
+> **Phạm vi:** luồng nghiệp vụ từ khi có **nhu cầu sản xuất** đến khi **lấy đủ vật tư linh kiện Smart** và **hoàn thành lệnh sản xuất (MO)** trên Odoo.  
+> Module: `mrp`, `smart_inventory`, `smart_manufacturing` (v9.4+). Thao tác chi tiết từng bước lấy hàng: [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+
+### 19.1. Khái niệm & hai tầng BOM
+
+Hệ thống **không có** model riêng tên “Yêu cầu sản xuất”. Nghiệp vụ thực tế gồm **hai phần song song**:
+
+| Tầng | Hệ thống | Mục đích | Trừ tồn qua |
+|------|----------|----------|-------------|
+| **Thành phẩm Odoo** | BOM MRP (`mrp.bom`) + **Lệnh sản xuất (MO)** | Ra lệnh SX, tiêu hao **nguyên liệu Odoo** (`product.product`) | MO Odoo (Reserve / Produce) |
+| **Linh kiện Smart** | BOM trên form **Sản phẩm** (tab Components) + **Production Pick List** | Lấy **ốc, vít, board…** (`smart.component`) theo checklist | **Confirm Issue** trên Pick List |
+
+**Quan trọng:** Linh kiện Smart **không** tự trừ khi Confirm MO — phải qua **Production Pick List**. Ngược lại, MO Odoo **không** trừ linh kiện Smart.
+
+**Chứng từ trung tâm của “yêu cầu lấy vật tư SX”:** `smart.component.issue` loại **Production** (menu **Production Pick List**).
+
+### 19.2. Vai trò nghiệp vụ
+
+| Vai trò | Việc chính | Menu / quyền |
+|---------|------------|--------------|
+| **Kế hoạch / Quản đốc SX** | Tạo MO; tạo Pick List; gán lịch; Load from MO | MRP User/Manager; Production Pick List |
+| **Thợ / NV sản xuất** | Lên kho, đối chiếu vật tư, tick **Checked** | Đăng nhập user cá nhân; Stock User |
+| **Thủ kho** | Hỗ trợ lấy hàng; Confirm; Reverse nếu sai | Stock User / Stock Manager |
+| **Kế toán / QC** | Đối soát Usage, tồn, BOM Issued | Component Usage, Component Stock |
+
+Nhóm Smart Manufacturing (Settings → Users):
+
+| Nhóm | Quyền |
+|------|--------|
+| **Production Operator** | MRP User + menu SX Smart |
+| **Production Manager** | MRP Manager + Operator |
+
+### 19.3. Sơ đồ workflow end-to-end
+
+```mermaid
+flowchart TB
+    subgraph prep [Chuẩn bị]
+        A1[BOM linh kiện Smart trên Sản phẩm]
+        A2[BOM Odoo MRP nếu cần NVL SP]
+        A3[Kiểm tồn linh kiện / mua bổ sung]
+    end
+    subgraph mo [Ra lệnh SX]
+        B1[Tạo MO trên Odoo]
+        B2[Confirm MO]
+    end
+    subgraph pick [Yêu cầu lấy vật tư]
+        C1[Production Pick List — Draft]
+        C2[Chọn MO → Load from MO]
+        C3[Scheduled Date + điều chỉnh SL]
+    end
+    subgraph wh [Thực hiện tại kho]
+        D1[NV tick Checked từng dòng]
+        D2{Đủ một phần?}
+        D3[Confirm Picked Lines → Partial]
+        D4[Confirm All → Done]
+    end
+    subgraph finish [Kết thúc]
+        E1[Component Usage + trừ tồn Smart]
+        E2[Produce / Done MO Odoo]
+        E3[Thành phẩm nhập kho SP]
+    end
+    prep --> mo --> pick --> wh
+    D2 -->|Chưa hết| D3 --> D1
+    D2 -->|Hết dòng| D4
+    D3 --> D1
+    D4 --> finish
+```
+
+### 19.4. Trạng thái Production Pick List
+
+| Trạng thái | Ý nghĩa nghiệp vụ | Thao tác tiếp |
+|------------|-------------------|---------------|
+| **Draft** | Đã lập danh sách vật tư; **chưa trừ tồn** | NV tick Checked → Confirm |
+| **Partially Picked** | Một phần dòng đã Confirm; còn dòng chưa lấy | Tiếp tục tick → **Confirm Picked Lines** |
+| **Done** | Mọi dòng đã trừ tồn | Đối soát Usage; hoàn thành MO |
+| **Cancelled** | Hủy phiếu Draft/Partial chưa pick hết | Tạo Pick List mới nếu cần |
+
+**Sau Done/Partial:** không xóa phiếu — dùng **Reverse** (Stock Manager + **Reversal Reason**) để hoàn tồn.
+
+### 19.5. Giai đoạn 1 — Chuẩn bị
+
+**1. BOM linh kiện Smart** ([§6](#6-bom-linh-kiện-trên-sản-phẩm))
+
+- Form **Sản phẩm** → tab **Components**: linh kiện + SL / 1 SP.
+- Linh kiện theo **seri**: bật unit tracking; nhập mã trên BOM nếu cần.
+
+**2. BOM Odoo (tuỳ chọn)** — **Manufacturing → Bills of Materials**: NVL dạng `product.product` cho MRP.
+
+**3. Tồn kho**
+
+- **Component Stock** / Overview: đủ linh kiện cho MO?
+- Thiếu → **Purchase Request** ([§11](#11-đề-xuất-mua--vật-tư)) → PO → **Inbound / Component Receipt** ([§2](#2-phiếu-nhập-tổng-hợp-inbound-receipts)).
+
+**4. Kho mặc định user** ([§10](#10-kho-mặc-định-theo-user)): NV lấy hàng và quản đốc cần gán warehouse.
+
+### 19.6. Giai đoạn 2 — Ra lệnh sản xuất (MO)
 
 | | |
 |--|--|
-| **Menu** | **Kho thông minh → Operations → Manufacturing** (hoặc nhóm tương đương) |
-| **Module** | `mrp` (Odoo chuẩn) |
-| **Lấy vật tư linh kiện Smart** | [§7b Production Pick List](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) — **không** qua MO Odoo |
+| **Menu** | **Kho thông minh → Operations → Manufacturing → Manufacturing Orders** |
+| **Model** | `mrp.production` |
 
-**Lệnh sản xuất (MO) — tóm tắt**
+**Các bước**
 
-1. **Manufacturing Orders → New** (hoặc từ SO).
-2. Chọn **BOM**, số lượng → **Confirm**.
-3. Ghi **mã MO** vào **Production Pick List** (§7b) → NV lấy vật tư linh kiện Smart.
-4. **Check availability** → **Produce** / hoàn thành WO (thành phẩm Odoo).
-5. Kết quả: thành phẩm nhập kho; NVL Odoo tiêu hao theo BOM MRP; linh kiện Smart trừ qua Pick List.
+1. **New** → chọn **Product**, **Quantity**, **BOM** (Odoo).
+2. **Confirm** MO → trạng thái *Confirmed* / *In Progress*.
+3. Ghi nhớ **mã MO** (vd. `WH/MO/00123`) — dùng cho Pick List.
 
-**Lưu ý:** Hai tầng — BOM Odoo (SP) và BOM linh kiện Smart (`smart.product.component.line`). Đối soát Usage sau khi lấy vật tư.
+**MO làm gì / không làm gì**
+
+| MO Odoo | Pick List Smart |
+|---------|-----------------|
+| Tiêu hao NVL `product.product` theo BOM MRP | Trừ `smart.component` |
+| Tạo thành phẩm vào kho SP khi Produce/Done | Ghi **ai lấy, lúc nào, bao nhiêu** linh kiện |
+| Check availability NVL Odoo | Checklist vật tư Smart |
+
+### 19.7. Giai đoạn 3 — Tạo yêu cầu lấy vật tư (Production Pick List)
+
+| | |
+|--|--|
+| **Menu** | **Operations → Transfers → Production Pick List** |
+| **Model** | `smart.component.issue` (`issue_type = production`) |
+
+#### Cách A — Từ MO (khuyến nghị, cần `smart_manufacturing`)
+
+1. **Production Pick List → New**.
+2. Chọn **Manufacturing Order** = MO vừa Confirm.
+3. Bấm **Load from MO** (hoặc đổi MO → hệ thống tự load):
+   - Điền **Production Order**, **Product**, **Warehouse**, **Origin**.
+   - Tab **Components**: SL = `BOM linh kiện × qty MO`.
+4. Chỉnh **Scheduled Date** (ca/lịch lấy vật tư).
+5. Điều chỉnh SL / thêm/bớt dòng nếu thực tế khác BOM.
+6. **Save** → **Draft**.
+
+#### Cách B — Thủ công (không MO hoặc SX thử)
+
+1. **New** → **Issue Type** = **Production**.
+2. Gõ **Production Order** (mã lệnh nội bộ).
+3. Thêm dòng **Components** tay hoặc từ **Sản phẩm → Create Component Issue** → đổi type **Production**.
+
+#### Cách C — Từ BOM sản phẩm (không gắn MO)
+
+**Products → Sản phẩm → Create Component Issue** → **Issue Type** = Production → điền **Production Order** + **Scheduled Date**.
+
+**Thông báo trên MO:** khi Confirm Pick List, hệ thống **post note** lên chatter MO (`X/Y lines picked`).
+
+### 19.8. Giai đoạn 4 — Lấy vật tư tại kho (checklist)
+
+Chi tiết từng thao tác: [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+
+**Tóm tắt nghiệp vụ**
+
+| Bước | Ai | Hành động | Hệ thống ghi |
+|------|-----|-----------|--------------|
+| 1 | NV | Mở phiếu **Draft** | — |
+| 2 | NV | Đối chiếu vật tư thực tế | — |
+| 3 | NV | Tick **Checked** từng dòng | **Picked By**, **Picked At** |
+| 4 | NV/Thủ kho | **Confirm Picked Lines** (một phần) | Trừ tồn dòng đã tick → **Partial** |
+| 5 | NV/Thủ kho | Tick nốt → **Confirm All** | Trừ hết → **Done** |
+
+**Quy tắc bắt buộc**
+
+- **Confirm All:** mọi dòng phải **Checked** — nếu không → lỗi *"Check all material lines..."*.
+- **Confirm Picked Lines:** ít nhất một dòng Checked chưa pick.
+- Linh kiện **theo seri:** nhập **Unit Codes** (mỗi mã một dòng) **trước** khi tick.
+- NV phải **đăng nhập tài khoản của mình** khi tick (audit đúng người lấy).
+
+**Nhiều ca / lấy từng phần**
+
+```
+Draft → tick 3/10 dòng → Confirm Picked Lines → Partial
+     → ca sau tick thêm → Confirm Picked Lines …
+     → tick hết → Confirm All → Done
+```
+
+### 19.9. Giai đoạn 5 — Hoàn thành sản xuất
+
+1. **Đối soát** Pick List **Done** + **Component Usage** ([§19.10](#1910-đối-soát--báo-cáo)).
+2. Trên **MO Odoo**: **Check availability** NVL → **Produce** / hoàn thành Work Order.
+3. **Mark Done** MO → thành phẩm SP vào kho; NVL Odoo tiêu hao theo BOM MRP.
+
+**Thứ tự khuyến nghị:** lấy đủ linh kiện Smart (**Done** Pick List) **trước** hoặc **song song** Produce — tùy quy trình xưởng; hệ thống **không** liên kết tự động trạng thái MO ↔ Pick List.
+
+### 19.10. Đối soát & báo cáo
+
+| # | Kiểm tra | Cách xem |
+|---|----------|----------|
+| 1 | Pick List **Done**? | Filter **Done** trên Production Pick List |
+| 2 | Đủ dòng vật tư? | **Checklist** = `N/N`; tab Components |
+| 3 | Tồn linh kiện giảm? | **Component Stock** |
+| 4 | Ai lấy, lúc nào? | **Picked By / Picked At**; **Component Usage** |
+| 5 | Đúng MO? | Usage filter **Production**; group **By MO** |
+| 6 | BOM SP đã xuất? | Form SP → Components → cột **Issued** |
+| 7 | MO có ghi nhận pick? | Chatter MO — note Smart components picked |
+
+**Menu:** **Components → Component Usage** — lọc **Production**, nhóm **By Picker** / **By MO**.
+
+### 19.11. Xử lý ngoại lệ
+
+| Tình huống | Xử lý |
+|------------|--------|
+| **Thiếu linh kiện** trước SX | Purchase Request → nhập kho → tiếp tục Pick List |
+| **Confirm nhầm** / lấy sai SL | Stock Manager → **Reversal Reason** → **Reverse** → sửa Draft mới |
+| **Hủy kế hoạch SX** (Draft/Partial) | **Cancel** Pick List; Cancel MO trên Odoo |
+| **Chỉ lấy một phần** ca 1 | **Confirm Picked Lines** → **Partial**; ca sau tiếp tục |
+| **Không có MO Odoo** | Gõ **Production Order** tay; load BOM từ sản phẩm |
+| **Load from MO trống dòng** | SP chưa có BOM linh kiện Smart → cấu hình tab Components |
+| **Cần in checklist giấy** | **Print** phiếu Draft (PDF) → ký tay → nhập Checked → Confirm |
+
+### 19.12. Phân quyền liên quan
+
+| Hành động | Quyền tối thiểu |
+|-----------|-----------------|
+| Tạo / sửa Pick List Draft | Stock User |
+| Tick Checked, Confirm | Stock User |
+| Reverse Pick List Done/Partial | Stock Manager + lý do |
+| Tạo / Confirm MO | MRP User |
+| Load from MO, menu Manufacturing Smart | `smart_manufacturing` + MRP |
+
+### 19.13. Checklist hoàn tất yêu cầu SX
+
+- [ ] MO **Confirmed** (hoặc có mã **Production Order** nội bộ)
+- [ ] Pick List **Done** (hoặc **Partial** có kế hoạch ca tiếp)
+- [ ] Mọi dòng vật tư **Checked** trước Confirm cuối
+- [ ] **Component Usage** khớp MO + SL BOM
+- [ ] Tồn linh kiện Smart đã giảm đúng
+- [ ] MO Odoo **Done**; thành phẩm SP đã nhập kho (nếu áp dụng MRP)
+
+**Use case tham chiếu:** UC-KHO-02 trong [inventory.md](./inventory.md).
 
 ---
 
@@ -1153,9 +1370,9 @@ Thiếu hàng → Đề xuất mua (Materials/Equipment/Service)
 
 | Menu (VI) | Menu (EN) | Khi nào dùng | Liên kết Smart | Chi tiết |
 |-----------|-----------|--------------|----------------|----------|
-| **Lệnh sản xuất** | Manufacturing Orders | Ra lệnh SX thành phẩm Odoo; theo dõi trạng thái MO; **chọn MO** trên Pick List | Pick List → chọn **Manufacturing Order** → Load from MO | [§19](#19-sản-xuất-mrp) |
-| **Định mức (BOM)** | Bills of Materials | Định nghĩa **nguyên liệu Odoo** cần cho 1 SP (Odoo MRP) | BOM linh kiện Smart = tab **Components** trên form **Sản phẩm** ([§6](#6-bom-linh-kiện-trên-sản-phẩm)) | [§19](#19-sản-xuất-mrp) |
-| **Lệnh tháo dỡ** | Unbuild Orders | Tháo thành phẩm → trả nguyên liệu Odoo về kho | Không ảnh hưởng linh kiện Smart | [§19](#19-sản-xuất-mrp) |
+| **Lệnh sản xuất** | Manufacturing Orders | Ra lệnh SX thành phẩm Odoo; theo dõi trạng thái MO; **chọn MO** trên Pick List | Pick List → chọn **Manufacturing Order** → Load from MO | [§19](#19-workflow-yêu-cầu-sản-xuất) |
+| **Định mức (BOM)** | Bills of Materials | Định nghĩa **nguyên liệu Odoo** cần cho 1 SP (Odoo MRP) | BOM linh kiện Smart = tab **Components** trên form **Sản phẩm** ([§6](#6-bom-linh-kiện-trên-sản-phẩm)) | [§19](#19-workflow-yêu-cầu-sản-xuất) |
+| **Lệnh tháo dỡ** | Unbuild Orders | Tháo thành phẩm → trả nguyên liệu Odoo về kho | Không ảnh hưởng linh kiện Smart | [§19](#19-workflow-yêu-cầu-sản-xuất) |
 | **Work Orders** | Work Orders | Ca/chặng SX chi tiết (routing) — nếu bật routing | — | Odoo chuẩn |
 
 #### Luồng sản xuất Smart (linh kiện)
@@ -1355,11 +1572,12 @@ Trường mở rộng **`hr.employee`:** `attendance_manager_id`, `attendance_st
 ### Lấy vật tư sản xuất (UC-KHO-02)
 
 ```
-BOM trên sản phẩm → Production Pick List (lịch + MO) → tick Checked → Confirm Issue
-→ Component Usage (ai lấy, lúc nào, bao nhiêu) → tồn linh kiện ↓
+Chuẩn bị BOM → MO (Confirm) → Production Pick List (Load from MO)
+→ tick Checked → Confirm Picked Lines / Confirm All
+→ Component Usage → tồn linh kiện ↓ → Done MO
 ```
 
-Chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+Chi tiết: [§19](#19-workflow-yêu-cầu-sản-xuất) (workflow) · [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) (thao tác Pick List).
 
 ### Chấm công hàng ngày
 

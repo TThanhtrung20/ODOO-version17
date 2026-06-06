@@ -167,26 +167,26 @@ Xuất nguyên vật liệu / linh kiện Smart phục vụ sản xuất; ghi nh
 | Menu | **Production Pick List** (Kho thông minh → Operations → Transfers) |
 | Model | `smart.component.issue` (loại **Production**) |
 | Lịch sử | `smart.component.usage` — cột **Picked By**, **Date**, **Production Order** |
-| Hướng dẫn thao tác | [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+| Hướng dẫn thao tác | [HUONG_DAN_SU_DUNG.md §19](./HUONG_DAN_SU_DUNG.md#19-workflow-yêu-cầu-sản-xuất) (workflow) · [§7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) (Pick List) |
 
 ### Vai trò
 
 | Vai trò | Việc làm |
 |---------|----------|
-| Quản đốc sản xuất | Tạo phiếu draft: ngày lịch, mã MO, danh sách vật tư + SL |
-| Nhân viên lấy hàng | Tick **Checked** từng dòng (ghi **Picked By** + **Picked At**) → **Confirm Issue** |
+| Quản đốc sản xuất | Tạo phiếu draft; chọn MO → **Load from MO**; đặt lịch |
+| Nhân viên lấy hàng | Tick **Checked** từng dòng → **Confirm Picked Lines** / **Confirm All** |
 | Thủ kho / kế toán | Đối soát **Component Usage** |
 
 ### Luồng
 
 ```
-Lệnh sản xuất (mã MO)
+Lệnh sản xuất (MO Confirm)
     ↓
-Production Pick List (Draft) — đặt lịch + liệt kê vật tư
+Production Pick List (Draft) — Load from MO + Scheduled Date
     ↓
-Nhân viên lên kho — tick checklist từng dòng (Checked)
+Nhân viên lên kho — tick Checked từng dòng
     ↓
-Confirm Issue (user = người lấy)
+Confirm Picked Lines (Partial) hoặc Confirm All (Done)
     ↓
 Trừ tồn linh kiện + ghi Usage
 ```
@@ -215,7 +215,7 @@ Trừ tồn linh kiện + ghi Usage
 
 * Giảm tồn linh kiện Smart (`smart.component`)
 * Lịch sử truy vết đầy đủ trên **Component Usage**
-* Không hoàn tác sau Confirm (kiểm tra kỹ checklist)
+* Không xóa sau Confirm — dùng **Reverse** (Stock Manager) để hoàn tồn
 
 ### Hạn chế / bổ sung (v9.4+)
 
