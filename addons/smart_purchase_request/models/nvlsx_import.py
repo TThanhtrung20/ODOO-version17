@@ -114,7 +114,7 @@ class SmartNvlsxImporter(models.AbstractModel):
                     "purpose": category or "",
                     "vendor": vendor,
                     "requester": "",
-                    "department": category or "",
+                    "department_id": self._resolve_department(category or ""),
                     "status": "Đã nhận hàng" if qty else "",
                     "date": date_val or self._date_from_sheet_name(sheet_name),
                     "category": category,
@@ -154,7 +154,7 @@ class SmartNvlsxImporter(models.AbstractModel):
                 "request_type": request_type,
                 "state": "approved",
                 "requester_id": requester.id,
-                "department": data.get("department") or "",
+                "department_id": self._resolve_department(data.get("department")),
                 "vendor_id": vendor.id if vendor else False,
                 "date_request": data["date"] or fields.Date.context_today(self),
                 "date_required": data["date"] or False,
@@ -223,6 +223,23 @@ class SmartNvlsxImporter(models.AbstractModel):
         if data.get("status"):
             parts.append(f"TT Excel: {data['status']}")
         return "\n".join(parts)
+
+    def _resolve_department(self, name):
+        if not name or not str(name).strip():
+            return False
+        label = str(name).strip()
+        Department = self.env["hr.department"].sudo()
+        dept = Department.search(
+            [
+                "|",
+                "|",
+                ("name", "=ilike", label),
+                ("complete_name", "ilike", label),
+                ("id", "=", label if label.isdigit() else 0),
+            ],
+            limit=1,
+        )
+        return dept.id if dept else False
 
     def _get_vendor(self, name):
         if not name:
