@@ -47,11 +47,14 @@ Tài liệu thống nhất: **cài đặt**, **thao tác từng tính năng**, *
 20. [Bảo trì & thiết bị](#20-bảo-trì--thiết-bị)
 
 ### Chấm công
-21. [Thiết lập nhân viên chấm công](#21-thiết-lập-nhân-vên-chấm-công)
-22. [Cấu hình ca làm & quy tắc](#22-cấu-hình-ca-làm--quy-tắc)
-23. [Check-in / Check-out (systray)](#23-check-in--check-out-systray)
-24. [Sửa ca & báo cáo (HR/Officer)](#24-sửa-ca--báo-cáo-hrofficer)
+21. [Tổng quan nghiệp vụ chấm công](#21-tổng-quan-nghiệp-vụ-chấm-công)
+22. [Thiết lập ban đầu](#22-thiết-lập-ban-đầu)
+23. [Cấu hình ca làm & quy tắc](#23-cấu-hình-ca-làm--quy-tắc)
+24. [Check-in / Check-out hàng ngày](#24-check-in--check-out-hàng-ngày)
 25. [Đơn nghỉ / muộn / về sớm](#25-đơn-nghỉ--muộn--về-sớm)
+26. [HR sửa ca & báo cáo](#26-hr-sửa-ca--báo-cáo)
+27. [Phân quyền & menu chấm công](#27-phân-quyền--menu-chấm-công)
+28. [Xử lý sự cố chấm công](#28-xử-lý-sự-cố-chấm-công)
 
 ### Tra cứu nhanh
 - [Menu Vận hành — khi nào dùng gì?](#menu-vận-hành--khi-nào-dùng-gì)
@@ -704,7 +707,62 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 
 # Phần D — Chấm công (Smart Attendance)
 
-## 21. Thiết lập nhân viên chấm công
+> **Phạm vi tài liệu:** mô tả nghiệp vụ **đang triển khai** trong module `smart_attendance` v2.2.1 trên Odoo Community, dùng **`hr.employee`** — **không** dùng app Attendances (`hr_attendance`) của Odoo.
+
+---
+
+## 21. Tổng quan nghiệp vụ
+
+### 21.1. Mục tiêu
+
+| Mục tiêu | Cách hệ thống đáp ứng |
+|----------|------------------------|
+| NV tự chấm công khi vào/ra ca | Nút **Check In / Check Out** trên thanh menu (systray) |
+| Công ty quy định giờ làm, muộn/sớm | Cấu hình **Work rules & schedule** theo công ty |
+| NV xin phép / báo muộn / về sớm | **Đơn nghỉ** (`smart.attendance.leave.request`) → Officer duyệt |
+| HR điều chỉnh ca sai | Officer/Admin sửa **Check In/Out** trên form ca |
+| Theo dõi giờ làm | Trường **Worked hours**, báo cáo **Overview / Reporting** |
+
+### 21.2. Dữ liệu chính
+
+| Model | Mô tả nghiệp vụ |
+|-------|-----------------|
+| `smart.hr.attendance` | **Một ca làm** = một cặp Check In → Check Out |
+| `smart.attendance.leave.request` | Đơn phép tháng / nghỉ / muộn / về sớm |
+| `smart.attendance.config` | Quy tắc ca, tolerance, ngày lễ (theo **công ty**) |
+| `smart.attendance.work.day` | Lịch làm việc từng thứ trong tuần |
+| `smart.attendance.holiday` | Ngày lễ / nghỉ công ty |
+
+### 21.3. Luồng nghiệp vụ tổng quát
+
+```mermaid
+flowchart LR
+    A[HR cấu hình ca & ngày lễ] --> B[NV gán user ↔ employee]
+    B --> C[NV Check In systray]
+    C --> D{Trong quy tắc?}
+    D -->|Cảnh báo / chặn| E[Ghi chú trên ca]
+    D -->|OK| F[Làm việc]
+    F --> G[NV Check Out]
+    G --> H[Tính Worked hours / Late / Early leave]
+    I[NV nộp đơn nghỉ/muộn] --> J[Officer duyệt]
+    J --> H
+    K[HR sửa ca nếu sai] --> H
+```
+
+### 21.4. Điều kiện tiên quyết
+
+| Yêu cầu | Ghi chú |
+|---------|---------|
+| Module **`hr`** + **`smart_attendance`** đã cài | Không cài `hr_attendance` |
+| Mỗi NV chấm công có **Related User** trên `hr.employee` | User đăng nhập = NV đó |
+| **Timezone** trên employee (hoặc user) | Tính muộn/sớm theo giờ địa phương NV |
+| Bật **Systray check in/out** (Settings) | Theo từng công ty |
+
+---
+
+## 22. Thiết lập ban đầu
+
+### 22.1. Gán nhân viên ↔ user
 
 | | |
 |--|--|
@@ -714,108 +772,270 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 **Các bước**
 
 1. Mở hoặc tạo **nhân viên**.
-2. Tab HR: gán **Related User** (user đăng nhập Odoo của NV).
-3. *(Tuỳ chọn)* **Attendance Manager** — user Officer quản lý ca NV này.
+2. Tab **HR Settings**: gán **Related User** (user Odoo NV dùng đăng nhập).
+3. *(Khuyến nghị)* Điền **Timezone** (ví dụ `Asia/Ho_Chi_Minh`).
 4. **Save**.
 
-**Kết quả:** User thấy icon systray; check-in gắn đúng `hr.employee`.
+**Kết quả:** User thấy icon đồng hồ systray; mỗi lần Check In gắn đúng `hr.employee`.
 
-**Lưu ý:** Không cài app **Attendances** (`hr_attendance`) của Odoo.
+**Lỗi thường gặp:** User không thấy nút chấm công → chưa gán Related User hoặc chưa bật systray (xem [§28](#28-xử-lý-sự-cố-chấm-công)).
 
----
-
-## 22. Cấu hình ca làm & quy tắc
-
-### 22.1. Cài đặt nhanh
+### 22.2. Gán Attendance Manager (Người quản lý chấm công)
 
 | | |
 |--|--|
-| **Menu** | **Settings → Smart Attendance** (app block) |
+| **Trường trên employee** | **Attendance Manager** |
+| **Ý nghĩa** | User **Officer** được phép xem/sửa ca của NV này |
+
+**Cách gán**
+
+- Trên form nhân viên: chọn user Officer làm **Attendance Manager**.
+- Hoặc Officer mở hồ sơ NV → nút **Assign me** (chỉ gán chính mình).
+- **Administrator** gán bất kỳ Officer nào.
+
+**Nghiệp vụ:** Một Officer chỉ sửa được ca của NV có **Attendance Manager = chính user đó**, trừ **Administrator** (sửa mọi ca).
+
+### 22.3. Cấp quyền Officer / Administrator
+
+**Settings → Users → tab Access Rights → Smart Attendance**
+
+| Nhóm Odoo | Vai trò nghiệp vụ |
+|-----------|-------------------|
+| *(mặc định Internal User)* | Tự chấm systray; xem ca của mình; tạo đơn nghỉ |
+| **Officer: Manage attendances** | Menu Smart Attendance; sửa ca NV được gán Attendance Manager; duyệt đơn |
+| **Administrator** | Toàn quyền ca + đơn; cấu hình quy tắc; gán Attendance Manager tùy ý |
+
+**Shortcut trên employee:** tick **Attendance administrator** → user liên kết được cấp nhóm Administrator.
+
+---
+
+## 23. Cấu hình ca làm & quy tắc
+
+### 23.1. Cài đặt nhanh
+
+| | |
+|--|--|
+| **Menu** | **Settings → Smart Attendance** (block app) |
 | **Quyền** | Attendance **Administrator** |
 
-**Các bước:** Bật **Systray check in/out**; chỉnh giờ chuẩn, tolerance, chặn lễ/ngày nghỉ, **Monthly paid leave** → **Save**.
+| Tham số Settings | Ý nghĩa nghiệp vụ |
+|------------------|-------------------|
+| **Systray check in/out** | Bật/tắt nút chấm công trên thanh menu |
+| **Standard hours / day** | Giờ công chuẩn/ngày (mặc định 8h) |
+| **Rule enforcement** | `none` / `warn` / `strict` — xem [§23.3](#233-bảng-tham-số-nghiệp-vụ) |
+| **Late tolerance** | Phút cho phép muộn sau giờ vào ca |
+| **Block check-in on holidays** | Chặn/cảnh báo check-in ngày lễ |
+| **Block check-in on rest days** | Chặn/cảnh báo check-in ngày nghỉ tuần |
+| **Monthly paid leave** | Số ngày phép tháng/NV (quota đơn **Phép tháng**) |
 
-### 22.2. Cấu hình đầy đủ
+Link **Open full configuration** → form đầy đủ.
 
-| | |
-|--|--|
-| **Menu** | **Smart Attendance → Configuration → Work rules & schedule** |
+### 23.2. Lịch tuần & ngày lễ
 
-**Các bước**
+| Menu | Nội dung |
+|------|----------|
+| **Smart Attendance → Configuration → Work rules & schedule** | Lịch **T2–CN**: ngày làm việc, giờ vào/ra, nghỉ trưa (phút) |
+| **Smart Attendance → Configuration → Public holidays** | Ngày lễ cố định hoặc **Yearly recurring** (vd. 30/4–1/5 hàng năm) |
 
-1. Chọn công ty → **Standard hours / day**, **Rule enforcement** (none / warn / strict).
-2. Tab **Weekly schedule**: giờ vào/ra từng thứ.
-3. **Public holidays**: **Configuration → Public holidays** → thêm ngày lễ.
+**Mặc định khi tạo config:** T2–T6 làm 08:00–17:00 (nghỉ trưa 60 phút); T7/CN nghỉ.
 
-**Kết quả:** Check-in áp dụng muộn/sớm, chặn hoặc cảnh báo ngoài ca.
+**Một công ty = một bản cấu hình** (`smart.attendance.config`).
+
+### 23.3. Bảng tham số nghiệp vụ
+
+| Tham số | Mặc định | Tác dụng |
+|---------|----------|----------|
+| **Rule enforcement** | Warning only | `none`: không kiểm tra lịch; `warn`: cho chấm + ghi chú; `strict`: **chặn** check-in/out vi phạm |
+| **Late tolerance (phút)** | 15 | Check-in sau `giờ vào ca + tolerance` → cờ **Late** |
+| **Early leave tolerance (phút)** | 15 | Check-out trước `giờ tan ca − tolerance` → cờ **Early leave** |
+| **Earliest check-in (phút trước giờ vào)** | 120 | Không cho check-in quá sớm (strict = lỗi) |
+| **Latest check-out (phút sau giờ tan ca)** | 240 | Cửa sổ cho phép check-in muộn trong ngày |
+| **Max hours / shift** | 16 | Cảnh báo màu ca quá dài |
+| **Block rest day / holiday** | holiday=Yes | Kiểm soát check-in ngày nghỉ/lễ |
+
+**Công thức tính cờ (sau khi duyệt đơn muộn/sớm nếu có):**
+
+```
+Muộn  = giờ check-in  > giờ vào ca + late_tolerance + phút được duyệt (đơn muộn)
+Về sớm = giờ check-out < giờ tan ca − early_tolerance − phút được duyệt (đơn về sớm)
+Giờ làm = check-out − check-in (giờ)
+Giờ công kỳ vọng = (giờ tan − giờ vào) − nghỉ trưa (tối đa Standard hours/day)
+```
+
+**Ngày có đơn nghỉ/phép đã duyệt** (phép tháng, nghỉ có/không lương): **bỏ qua** kiểm tra muộn/sớm và chặn lịch khi check-in.
 
 ---
 
-## 23. Check-in / Check-out (systray)
+## 24. Check-in / Check-out hàng ngày
+
+### 24.1. Systray (cách NV dùng hàng ngày)
 
 | | |
 |--|--|
 | **Vị trí** | Icon đồng hồ góc phải thanh menu Odoo |
-| **Ai dùng** | Mọi user đã link employee + systray bật |
+| **Ai dùng** | User đã link employee + systray bật |
 
-**Các bước**
+**Quy trình**
 
-1. Đăng nhập Odoo.
-2. Bấm icon → **Check In** khi vào ca.
-3. Cuối ca → **Check Out**.
+1. **Check In** khi bắt đầu ca → tạo bản ghi `smart.hr.attendance` (chưa có Check Out).
+2. Làm việc — systray hiển thị trạng thái **Checked in**, giờ hôm nay.
+3. **Check Out** khi hết ca → điền Check Out, tính **Worked hours**.
 
-**Kết quả:** Bản ghi `smart.hr.attendance`; tính **Worked hours**, cờ **Late** / **Early leave** nếu vượt tolerance.
+**Ràng buộc hệ thống**
 
-**Lưu ý:** Trình duyệt có thể hỏi vị trí (GPS). Chế độ **strict** có thể chặn check-in ngoài giờ/ngày lễ.
+| Quy tắc | Mô tả |
+|---------|--------|
+| Một ca mở | Không Check In mới khi ca trước chưa Check Out |
+| Không chồng ca | Không tạo ca mới nếu thời điểm nằm trong ca đã đóng |
+| NV không sửa giờ trên form | Ca của **chính mình** chỉ sửa qua systray; muốn sửa giờ → nhờ HR |
+| Không duplicate ca | Không copy bản ghi ca |
 
----
+### 24.2. Chế độ ghi nhận & GPS
 
-## 24. Sửa ca & báo cáo (HR/Officer)
+Mỗi lần In/Out lưu **mode**: `systray` (từ nút menu), `kiosk`, hoặc `manual` (HR sửa tay).
 
-| | |
-|--|--|
-| **Menu Overview** | **Smart Attendance → Overview** |
-| **Menu cá nhân** | **Employees → My Attendances** |
-| **Quyền** | Officer (NV được gán Attendance Manager), Administrator (tất cả) |
+| Dữ liệu kèm theo | Mô tả |
+|------------------|--------|
+| GPS (latitude/longitude) | Trình duyệt có thể hỏi quyền vị trí khi Check In/Out |
+| IP, Browser | Ghi nhận tự động |
+| Link bản đồ | Mở Google Maps nếu có tọa độ |
 
-**Các bước — Officer**
+### 24.3. Cảnh báo vs chặn (enforcement)
 
-1. **Overview** → mở ca → sửa **Check In/Out** (không sửa ca của chính mình trên form — dùng systray).
-2. **Reporting** — xem/bộ lọc theo NV, phòng ban.
+| Tình huống | `warn` | `strict` |
+|------------|--------|----------|
+| Check-in ngày lễ (block bật) | Ghi chú trên ca | **UserError — không chấm** |
+| Check-in ngày nghỉ tuần (block bật) | Ghi chú | **Chặn** |
+| Check-in quá sớm / quá muộn | Ghi chú | **Chặn** |
+| Check-out về sớm | Ghi chú | **Chặn** |
 
-**Các bước — Administrator**
-
-- Toàn quyền sửa/xóa (theo rule); gán **Attendance Manager** trên mọi NV.
+Cảnh báo được **post** vào chatter của ca (mail note), ca vẫn được tạo nếu mode `warn`.
 
 ---
 
 ## 25. Đơn nghỉ / muộn / về sớm
 
+### 25.1. Loại đơn
+
+| Loại (EN) | Tiếng Việt | Phạm vi ngày | Tác dụng sau khi duyệt |
+|-----------|------------|--------------|------------------------|
+| **Monthly paid leave** | Phép tháng | Từ ngày → đến ngày | Trừ **quota phép tháng**; bỏ qua kiểm tra lịch ngày nghỉ |
+| **Paid leave** | Nghỉ có lương | Từ → đến | Bỏ qua kiểm tra lịch các ngày trong khoảng |
+| **Unpaid leave** | Nghỉ không lương | Từ → đến | Giống paid leave (chấm công) |
+| **Late arrival** | Đi muộn | **Một ngày** | Cộng thêm phút tolerance muộn hoặc theo **giờ đến dự kiến** |
+| **Early leave** | Về sớm | **Một ngày** | Cộng thêm phút tolerance về sớm hoặc theo **giờ về dự kiến** |
+
+**Quota phép tháng:** đếm đơn **Submitted + Approved** trong cùng tháng; Submit/Approve bị chặn nếu vượt **Monthly paid leave (days)** trên config.
+
+### 25.2. Quy trình nhân viên
+
 | | |
 |--|--|
-| **NV** | **Smart Attendance → My leave requests** hoặc menu dưới HR |
-| **HR** | **Smart Attendance → Leave requests** |
-| **Quyền duyệt** | Attendance **Officer** trở lên |
+| **Menu** | **Employees → My leave requests** hoặc **Smart Attendance → My leave requests** |
 
-### Tạo đơn (nhân viên)
+1. **New** → chọn **Type**, **Từ ngày / Đến ngày**, **Lý do**.
+2. Với **Late / Early**: nhập **số phút** hoặc **giờ dự kiến** (vd. `8.5` = 08:30).
+3. **Submit** → trạng thái **Submitted**.
+4. Chỉ sửa/xóa khi còn **Draft**; đơn của chính mình.
 
-1. **New**.
-2. Chọn **Type**:
-   - **Monthly paid leave** — phép tháng (trừ quota).
-   - **Paid / Unpaid leave** — từ ngày → đến ngày.
-   - **Late arrival** — một ngày; nhập phút muộn hoặc giờ đến dự kiến.
-   - **Early leave** — một ngày; nhập phút về sớm hoặc giờ về dự kiến.
-3. Điền **Reason** → **Submit**.
+### 25.3. Quy trình duyệt (Officer trở lên)
 
-### Duyệt (Officer)
+| | |
+|--|--|
+| **Menu** | **Smart Attendance → Leave requests** |
 
-1. Mở đơn **Submitted**.
-2. **Approve** hoặc **Refuse**.
-3. *(Tuỳ chọn)* **Reset to Draft** để NV sửa lại.
+| Trạng thái | Hành động Officer |
+|------------|-------------------|
+| Submitted | **Approve** / **Refuse** |
+| Approved / Refused | **Reset to Draft** (cho NV sửa lại) |
 
-**Kết quả:** Đơn **Approved** — áp dụng nghiệp vụ tolerance khi chấm công (theo loại đơn).
+Officer chỉ thấy đơn của NV mình là **Attendance Manager** (trừ Administrator).
 
-**Lưu ý:** Submit/Approve **Monthly paid** kiểm tra số ngày còn lại trong tháng.
+### 25.4. Trạng thái đơn
+
+```
+Draft → Submit → Submitted → Approve → Approved
+                          ↘ Refuse → Refused → Reset to Draft → Draft
+```
+
+---
+
+## 26. HR sửa ca & báo cáo
+
+### 26.1. Sửa ca (Officer / Administrator)
+
+| | |
+|--|--|
+| **Menu** | **Smart Attendance → Overview** |
+| **Menu cá nhân NV** | **Employees → My Attendances** (chỉ xem) |
+
+**Ai sửa được giờ Check In/Out trên form?**
+
+| User | Ca của mình | Ca NV khác |
+|------|-------------|------------|
+| NV thường | **Không** (dùng systray) | Không |
+| Officer | Không | **Có** — nếu là Attendance Manager của NV đó |
+| Administrator | Không | **Có** — mọi NV |
+
+**Thao tác Officer:** mở ca → sửa **Check In / Check Out** → Save. Mode ghi **manual**.
+
+**Không** tạo ca mới thủ công trên form (trừ HR có quyền sửa) — NV phải dùng systray.
+
+### 26.2. Báo cáo
+
+| Menu | Mục đích |
+|------|----------|
+| **Overview** | Danh sách ca — lọc theo NV, phòng ban, muộn, về sớm |
+| **Reporting** | Pivot/graph phân tích giờ làm |
+| **My Attendances** | NV xem lịch sử ca của mình |
+
+**Cột hữu ích trên ca:** Worked hours, Expected hours, Late, Early leave, Rest day, Public holiday, GPS.
+
+---
+
+## 27. Phân quyền & menu chấm công
+
+### 27.1. Bảng quyền
+
+| Nhóm | Menu chính | Nghiệp vụ |
+|------|------------|-----------|
+| **Internal User** | My Attendances, My leave requests, Systray | Tự chấm; xem ca mình; tạo đơn |
+| **Officer** | + Overview, Reporting, Leave requests | Sửa ca NV được gán; duyệt đơn |
+| **Administrator** | + Configuration (Work rules, Holidays) | Cấu hình toàn công ty; sửa mọi ca |
+
+### 27.2. Sơ đồ menu
+
+```
+Smart Attendance (Officer+)
+├── Overview          → smart.hr.attendance
+├── Reporting         → báo cáo ca
+├── Leave requests    → duyệt đơn (Officer+)
+└── Configuration (Admin)
+    ├── Work rules & schedule
+    └── Public holidays
+
+Employees (HR)
+├── My Attendances    → ca của tôi
+└── My leave requests → đơn của tôi
+```
+
+---
+
+## 28. Xử lý sự cố chấm công
+
+| Triệu chứng | Nguyên nhân | Cách xử lý |
+|-------------|-------------|------------|
+| Không thấy nút chấm công | Chưa gán Related User; systray tắt | Gán user trên employee; Settings → bật Systray |
+| Systray báo *needs employee setup* | User chưa link employee | HR tạo/link `hr.employee` |
+| Check In bị **chặn** | Rule **strict** + ngoài giờ/lễ/nghỉ | Đổi enforcement → `warn`; hoặc HR sửa lịch; NV nộp đơn nghỉ |
+| Bị đánh dấu **Late** dù có phép | Chưa duyệt đơn muộn; duyệt sau khi chấm | NV nộp **Late arrival** → Officer **Approve**; HR sửa ca nếu cần |
+| Không Check In được — ca cũ mở | Quên Check Out hôm trước | HR mở ca → điền Check Out; hoặc Officer sửa |
+| Không sửa giờ trên form | Đúng nghiệp vụ — NV không sửa ca mình | Dùng systray; nhờ HR |
+| Officer không thấy ca NV | Chưa gán **Attendance Manager** | Admin gán Officer trên employee |
+| Hết phép tháng | Quota **Monthly paid leave** | Tăng quota config; hoặc dùng Paid/Unpaid leave |
+| Muốn dùng app Attendances Odoo | Không tương thích | Chỉ dùng **Smart Attendance** |
+
+**Script kiểm tra tự động:** `scripts/test_smart_attendance.py` (check-in, muộn, đơn nghỉ).
 
 ---
 
@@ -1054,7 +1274,15 @@ Vật tư/dịch vụ bỏ qua bước **Duyệt BGĐ**.
 
 Sau khi đổi quyền: **đăng xuất → đăng nhập lại**.
 
-**Smart Attendance:** cần `hr` + `smart_attendance`; mỗi NV có **Related User** trên `hr.employee`. Nhóm **Attendance Officer** duyệt đơn nghỉ.
+**Smart Attendance:** xem chi tiết [Phần D — Chấm công](#phần-d--chấm-công-smart-attendance). Tóm tắt quyền:
+
+| Nhóm (Settings → Users) | Nghiệp vụ |
+|-------------------------|-----------|
+| *(Internal User — mặc định)* | Systray Check In/Out; xem ca mình; tạo đơn nghỉ |
+| **Officer: Manage attendances** | Sửa ca NV được gán Attendance Manager; duyệt đơn |
+| **Administrator** | Cấu hình ca/lễ; sửa mọi ca; gán Attendance Manager |
+
+Cần `hr` + `smart_attendance`; **không** cài `hr_attendance`. Mỗi NV có **Related User** trên `hr.employee`.
 
 ---
 
@@ -1082,6 +1310,27 @@ Sau khi đổi quyền: **đăng xuất → đăng nhập lại**.
 | `smart.component.usage` | Tiêu hao — ghi người lấy, thời gian, MO |
 | `smart.product.component.line` | BOM linh kiện trên sản phẩm |
 | `smart.purchase.request` | Đề xuất mua / thiết bị |
+
+### Chấm công — menu & model
+
+| Menu (VI) | Model | Ghi chú |
+|-----------|-------|---------|
+| **Overview** | `smart.hr.attendance` | Danh sách ca — HR/Officer |
+| **My Attendances** | `smart.hr.attendance` | Ca của user hiện tại |
+| **Leave requests** | `smart.attendance.leave.request` | Duyệt đơn — Officer+ |
+| **My leave requests** | `smart.attendance.leave.request` | Đơn của NV |
+| **Work rules & schedule** | `smart.attendance.config` | Quy tắc theo công ty |
+| **Public holidays** | `smart.attendance.holiday` | Ngày lễ |
+
+| Model | Vai trò |
+|-------|---------|
+| `smart.hr.attendance` | Ca làm: Check In/Out, Worked hours, Late, GPS |
+| `smart.attendance.leave.request` | Đơn phép / muộn / về sớm |
+| `smart.attendance.config` | Tolerance, enforcement, quota phép tháng |
+| `smart.attendance.work.day` | Lịch T2–CN |
+| `smart.attendance.holiday` | Ngày lễ công ty |
+
+Trường mở rộng **`hr.employee`:** `attendance_manager_id`, `attendance_state`, `hours_today`.
 
 ### Trường mở rộng trên sản phẩm
 
@@ -1112,6 +1361,19 @@ BOM trên sản phẩm → Production Pick List (lịch + MO) → tick Checked �
 
 Chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
 
+### Chấm công hàng ngày
+
+```
+HR cấu hình ca/lễ → NV Check In (systray) → [cảnh báo/chặn theo rule]
+→ Check Out → Tính giờ / Late / Early leave
+     ↓ (tuỳ chọn)
+NV nộp đơn nghỉ/muộn/sớm → Officer Approve → ảnh hưởng tolerance ngày đó
+     ↓ (nếu sai)
+Officer/Admin sửa Check In/Out trên Overview
+```
+
+Chi tiết: [Phần D](#phần-d--chấm-công-smart-attendance).
+
 ### Thiết bị từ đề xuất
 
 ```
@@ -1136,6 +1398,10 @@ Chi tiết: [mục 7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kh
 | Import NVLSX lỗi | Thiếu `openpyxl` | `docker exec -u root odoo pip3 install openpyxl` |
 | Giao diện lúc Anh lúc Việt | Chưa upgrade / chưa chọn `vi_VN` | [mục 0.3](#03-ngôn-ngữ-tiếng-việt) |
 | Linh kiện không có trên phiếu IN | Đúng thiết kế | Dùng tab **Components** trên **Inbound Receipts** |
+| Không thấy nút chấm công | Chưa link employee / systray tắt | [§22.1](#221-gán-nhân-viên--user), Settings → Systray |
+| Check In bị chặn | Rule **strict** + ngoài giờ/lễ | [§28](#28-xử-lý-sự-cố-chấm-công) |
+| NV không sửa được giờ ca | Đúng nghiệp vụ | Dùng systray; HR sửa trên Overview |
+| Officer không duyệt/sửa được | Chưa gán Attendance Manager | [§22.2](#222-gán-attendance-manager-người-quản-lý-chấm-công) |
 
 ---
 
@@ -1148,8 +1414,7 @@ addons/
 ├── smart_purchase_request/  # Đề xuất mua + NVLSX
 ├── smart_manufacturing/   # Menu MRP + Maintenance
 ├── smart_barcode/         # Quét mã trên stock.picking
-├── smart_attendance/      # Chấm công + đơn nghỉ
-└── hello_odoo/            # Demo
+└── smart_attendance/      # Chấm công + đơn nghỉ
 ```
 
 ---
