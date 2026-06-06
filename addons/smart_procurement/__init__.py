@@ -1,1 +1,1 @@
-# Smart Procurement — Phase 1: Purchase integration
+from . import models

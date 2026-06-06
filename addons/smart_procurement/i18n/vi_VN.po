@@ -46,6 +46,81 @@ msgid "Warehouse Operator"
 msgstr "Thủ kho"
 
 #. module: smart_procurement
+#: model:res.groups,comment:smart_procurement.group_smart_requester
+msgid "Create and submit purchase requests (all internal users)."
+msgstr "Tạo và gửi đề xuất mua (mọi Internal User)."
+
+#. module: smart_procurement
+#: model:res.groups,comment:smart_procurement.group_smart_dept_manager
+msgid "Dept. Approve — first approval when request is Submitted."
+msgstr "Duyệt bộ phận — bước đầu khi đề xuất ở trạng thái Đã gửi."
+
+#. module: smart_procurement
+#: model:res.groups,comment:smart_procurement.group_smart_director
+msgid "Director Approve — required for equipment/asset requests after dept approval."
+msgstr "Duyệt BGĐ — bắt buộc với đề xuất thiết bị/tài sản sau khi BP duyệt."
+
+#. module: smart_procurement
+#: model:res.groups,comment:smart_procurement.group_smart_purchaser
+msgid "Approve (Purchasing), Create PO, NVLSX import. Independent from dept/director roles."
+msgstr "Duyệt mua hàng, tạo PO, import NVLSX. Độc lập với vai trò trưởng BP/BGĐ."
+
+#. module: smart_procurement
+#: model:res.groups,comment:smart_procurement.group_smart_warehouse
+msgid "Smart inbound receipts, production pick lists, component receipts."
+msgstr "Phiếu nhập, phiếu lấy vật tư SX, phiếu nhận linh kiện (Smart)."
+
+#. module: smart_procurement
+#: model:ir.module.category,description:smart_procurement.module_category_smart_procurement
+msgid "Roles for Smart purchase requests and warehouse operations"
+msgstr "Vai trò đề xuất mua và vận hành kho Smart"
+
+#. module: smart_procurement
+#: model:res.users,field:res.users.smart_pr_can_dept_approve
+msgid "Approve department requests"
+msgstr "Duyệt bộ phận"
+
+#. module: smart_procurement
+#: model:res.users,field:res.users.smart_pr_can_director_approve
+msgid "Approve equipment (board)"
+msgstr "Duyệt thiết bị (BGĐ)"
+
+#. module: smart_procurement
+#: model:res.users,field:res.users.smart_pr_can_purchasing_approve
+msgid "Approve purchasing & create PO"
+msgstr "Duyệt mua hàng & tạo PO"
+
+#. module: smart_procurement
+#: model:res.users,field:res.users.smart_pr_warehouse_operator
+msgid "Smart warehouse operator"
+msgstr "Thủ kho Smart"
+
+#. module: smart_procurement
+#: model:res.users,help:res.users.smart_pr_can_dept_approve
+msgid "Shows Dept. Approve when a request is Submitted."
+msgstr "Hiện nút Duyệt bộ phận khi đề xuất ở trạng thái Đã gửi."
+
+#. module: smart_procurement
+#: model:res.users,help:res.users.smart_pr_can_director_approve
+msgid "Shows Director Approve for equipment/asset requests."
+msgstr "Hiện nút Duyệt BGĐ với đề xuất thiết bị/tài sản."
+
+#. module: smart_procurement
+#: model:res.users,help:res.users.smart_pr_can_purchasing_approve
+msgid "Final approval and Create PO on purchase requests."
+msgstr "Duyệt cuối và tạo đơn mua trên phiếu đề xuất."
+
+#. module: smart_procurement
+#: model:res.users,help:res.users.smart_pr_warehouse_operator
+msgid "Inbound receipts, production pick lists, component receipts."
+msgstr "Phiếu nhập, lấy vật tư SX, nhận linh kiện."
+
+#. module: smart_procurement
+#: model_terms:ir.ui.view,arch_db:smart_procurement.view_users_form_smart_procurement
+msgid "Đề xuất mua hàng (Smart)"
+msgstr "Đề xuất mua hàng (Smart)"
+
+#. module: smart_procurement
 #: model:ir.ui.menu,name:smart_procurement.menu_smart_purchase_rfq
 msgid "Requests for Quotation"
 msgstr "Yêu cầu báo giá"
