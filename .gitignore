@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Odoo
+*.pyc
+*.pyo
+*.log
+.vscode/
+.idea/
+
+# File tạm
+*.tmp
+*.bak
+~*
+
+# Excel files (không push file dữ liệu)
+*.xlsx
+*.xls
+
+# Scripts kiểm tra tạm
+check_*.py
+verify_*.py
