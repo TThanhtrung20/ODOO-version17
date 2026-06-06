@@ -37,7 +37,6 @@ Tài liệu đánh giá mức độ sẵn sàng, mô tả chức năng và luồ
 | `smart_barcode` | 1.0.1 | **Cao** | Quét mã trên `stock.picking` IN | Không quét linh kiện Smart |
 | `smart_attendance` | 2.2.1 | **Khá cao** | Check-in/out (systray), ca làm, lễ, đơn nghỉ/muộn/sớm, báo cáo | Cần gán `hr.employee` ↔ user; kiosk chỉ là mode ghi nhận, không app kiosk riêng |
 | `smart_hr` | 2.0.0 | **Không dùng** | Deprecated | Cài `hr` chuẩn |
-| `hello_odoo` | 1.0.0 | Tùy chọn | Demo | — |
 
 ### 1.3. Kiểm thử tự động hiện có
 
@@ -99,7 +98,7 @@ Odoo tự xử lý `depends` trong `__manifest__.py`. Thứ tự logic:
 **Gói đầy đủ (khuyến nghị demo/sản xuất nhỏ):**
 
 `stock`, `purchase`, `purchase_stock`, `maintenance`, `mrp`, `hr`  
-→ cài tất cả `smart_*` trừ `smart_hr` và `hello_odoo`.
+→ cài tất cả `smart_*` trừ `smart_hr`.
 
 ### 2.5. Checklist sau khi cài Apps
 

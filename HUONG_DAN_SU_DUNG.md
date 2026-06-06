@@ -1148,8 +1148,7 @@ addons/
 ├── smart_purchase_request/  # Đề xuất mua + NVLSX
 ├── smart_manufacturing/   # Menu MRP + Maintenance
 ├── smart_barcode/         # Quét mã trên stock.picking
-├── smart_attendance/      # Chấm công + đơn nghỉ
-└── hello_odoo/            # Demo
+└── smart_attendance/      # Chấm công + đơn nghỉ
 ```
 
 ---

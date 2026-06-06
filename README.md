@@ -46,7 +46,6 @@ Database mặc định: **`odoo_tutorial`** (`PGDATABASE` trong `docker-compose.
 | `smart_barcode` | Quét mã trên phiếu nhập stock (Community, không cần app Barcode trả phí) |
 | `smart_attendance` | Chấm công check-in/out trên `hr.employee`, ca làm, ngày lễ, **đơn nghỉ / đi muộn / về sớm**, menu systray |
 | `smart_hr` | *(deprecated, `installable: False`)* — dùng **HR chuẩn** + `smart_attendance` |
-| `hello_odoo` | Demo (tùy chọn) |
 
 ## Cập nhật sau khi sửa code
 
