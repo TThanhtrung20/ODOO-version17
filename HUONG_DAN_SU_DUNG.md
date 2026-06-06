@@ -187,13 +187,14 @@ docker restart odoo
 **Các bước**
 
 1. Mở app **Kho thông minh**.
-2. Xem **KPI** (Cần nhận, Cần giao, Đang chờ, Trễ hạn, Cảnh báo tồn) — bấm số để mở danh sách lọc sẵn.
-3. Dùng **Truy cập nhanh**: Sản phẩm, Linh kiện, Bổ sung tồn, Kiểm kê.
-4. Phần **Hoạt động theo kho**: chọn loại thao tác → **Mở**.
+2. Xem **KPI** (Cần nhập, Cần giao, Đang chờ, Trễ hạn, Cảnh báo tồn) — mỗi thẻ có **dòng chi tiết** bên dưới (vd. `4 Sẵn sàng · 0 Đang chờ`, `4 Phiếu nhập · 5 Lệnh giao`). Bấm thẻ để mở danh sách lọc sẵn.
+3. Xem **Chứng từ Smart đang chờ** — phiếu nhập tổng hợp / lấy vật tư SX / xuất linh kiện (Draft / Partial).
+4. Dùng **Truy cập nhanh**: Sản phẩm, Linh kiện, Bổ sung tồn, Kiểm kê.
+5. Phần **Phiếu chuyển kho Odoo**: mỗi thẻ hiển thị 4 cột **Sẵn sàng · Đang chờ · Trễ hạn · Phiếu đang mở** → **Mở**.
 
 **Kết quả:** Nắm tình trạng phiếu và tồn; điều hướng nhanh tới chức năng con.
 
-**Lưu ý:** Cảnh báo tồn chỉ đếm SP đã đặt **Min Qty** hoặc **Critical** và đang Low/Out/Over. Đọc [§1b](#sec-1b) để hiểu đầy đủ quy ước tồn trước khi nhập/xuất.
+**Lưu ý:** KPI và chứng từ Smart lọc theo **kho mặc định** user ([§10](#sec-10)). Cảnh báo tồn chỉ đếm SP đã đặt **Min Qty** hoặc **Critical**. Đọc [§1b](#sec-1b) để hiểu quy ước tồn.
 
 ---
 

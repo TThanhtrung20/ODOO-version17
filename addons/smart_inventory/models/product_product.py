@@ -123,12 +123,19 @@ class ProductProduct(models.Model):
 
     @api.model
     def count_smart_stock_alerts(self):
+        return self.get_smart_stock_alert_breakdown()["total"]
+
+    @api.model
+    def get_smart_stock_alert_breakdown(self):
+        """Return alert counts by status for the overview dashboard."""
         products = self.search(self._smart_stock_alert_base_domain())
-        return len(
-            products.filtered(
-                lambda p: p.smart_stock_status in ("low", "out", "over")
-            )
-        )
+        counts = {"out": 0, "low": 0, "over": 0}
+        for product in products:
+            status = product.smart_stock_status
+            if status in counts:
+                counts[status] += 1
+        counts["total"] = counts["out"] + counts["low"] + counts["over"]
+        return counts
 
     def _smart_is_stock_tracked(self):
         self.ensure_one()
