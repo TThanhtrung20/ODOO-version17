@@ -53,6 +53,10 @@ Tài liệu thống nhất: **cài đặt**, **thao tác từng tính năng**, *
 24. [Sửa ca & báo cáo (HR/Officer)](#24-sửa-ca--báo-cáo-hrofficer)
 25. [Đơn nghỉ / muộn / về sớm](#25-đơn-nghỉ--muộn--về-sớm)
 
+### Tra cứu nhanh
+- [Menu Vận hành — khi nào dùng gì?](#menu-vận-hành--khi-nào-dùng-gì)
+- [Bảng tra nhanh (1 dòng)](#bảng-tra-nhanh-chọn-tính-năng-nào)
+
 ### Phụ lục
 - [A. Phân quyền](#phụ-lục-a-phân-quyền)
 - [B. Model & menu tham khảo](#phụ-lục-b-model--menu-tham-khảo)
@@ -815,22 +819,203 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 
 ---
 
+## Menu Vận hành — khi nào dùng gì?
+
+Menu **Kho thông minh → Vận hành** (Operations) gom các thao tác hàng ngày. Dưới đây là hướng dẫn **chọn đúng chức năng** theo tình huống thực tế.
+
+> **Ghi nhớ nhanh:** Sản phẩm Odoo (`product.product`) và **linh kiện Smart** (`smart.component`) là **hai loại tồn khác nhau**. Linh kiện **không** nằm trong phiếu IN Odoo chuẩn — dùng **Phiếu nhập tổng hợp** hoặc **Component Receipts**.
+
+### Sơ đồ chọn chức năng
+
+```mermaid
+flowchart TD
+    A[Cần làm gì?] --> B{Nhập hay xuất?}
+    B -->|Nhập hàng| C{SP Odoo + linh kiện Smart?}
+    B -->|Xuất / chuyển| D{Loại hàng?}
+    B -->|Mua| E[Procurement]
+    B -->|Sản xuất| F[Manufacturing + Pick List]
+    B -->|Sửa tồn| G[Adjustments]
+
+    C -->|Cả hai| H[Phiếu nhập tổng hợp]
+    C -->|Chỉ SP từ PO| I[Phiếu nhập stock Odoo]
+    C -->|Chỉ linh kiện| J[Component Receipts / Inbound tab Components]
+
+    D -->|Giao khách| K[Lệnh giao hàng]
+    D -->|Chuyển kho nội bộ| L[Chuyển nội bộ]
+    D -->|Lấy vật tư SX| M[Production Pick List]
+    D -->|Xuất linh kiện khác| N[Component Issues]
+
+    G -->|Đếm thực tế| O[Kiểm kê]
+    G -->|Hỏng / hủy| P[Thanh lý]
+```
+
+---
+
+### 1. Chuyển kho (Transfers)
+
+| Menu (VI) | Menu (EN) | Khi nào dùng | Không dùng khi | Ai dùng | Chi tiết |
+|-----------|-----------|--------------|----------------|---------|----------|
+| **Phiếu nhập tổng hợp** | Inbound Receipts | Nhận **một lần** cả sản phẩm Odoo (thép BOM, phụ kiện lưu kho) **và** linh kiện Smart; nhập từ PO có dòng linh kiện; cần in **một PDF** gom SP + linh kiện | Chỉ có SP thuần Odoo từ PO, không có linh kiện Smart | Thủ kho | [§2](#2-phiếu-nhập-tổng-hợp-inbound-receipts) |
+| **Production Pick List** | Production Pick List | **Đặt lịch SX**, liệt kê vật tư theo MO; NV lên kho tick checklist → trừ tồn linh kiện; ghi **ai lấy, lúc nào, bao nhiêu** | Xuất linh kiện lắp thử / nội bộ / hỏng (dùng Component Issues) | Quản đốc tạo phiếu; NV lấy hàng Confirm | [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+| **Component Issues** | Component Issues | Xuất linh kiện loại **Assembly** (lắp SP), **Internal**, **Scrap** — không gắn lịch SX/MO | Xuất vật tư cho ca sản xuất theo MO → dùng **Production Pick List** | Thủ kho / SX | [§7](#7-xuất-linh-kiện-component-issue) |
+| **Lệnh giao hàng** | Deliveries | Xuất **sản phẩm Odoo** giao khách (từ SO hoặc tạo tay); hàng đi ra ngoài công ty | Xuất linh kiện Smart (không phải product Odoo) | Thủ kho | [§9](#9-giao-hàng-chuyển-nội-bộ-kiểm-kê-hủy) |
+| **Chuyển nội bộ** | Internal | Di chuyển **sản phẩm Odoo** giữa kho / vị trí trong công ty | Chuyển linh kiện Smart (chưa hỗ trợ qua phiếu nội bộ Odoo) | Thủ kho | [§9](#9-giao-hàng-chuyển-nội-bộ-kiểm-kê-hủy) |
+| **Phiếu nhập stock (Odoo)** | Stock Receipts (Odoo) | Nhận **chỉ sản phẩm Odoo** từ PO; quét mã vạch SP trên phiếu IN; workflow Odoo chuẩn | Có linh kiện Smart cần nhập cùng lúc → dùng **Phiếu nhập tổng hợp** | Thủ kho | [§3](#3-phiếu-nhập-stock-odoo) |
+
+#### Ví dụ thực tế — Chuyển kho
+
+| Tình huống | Chọn |
+|------------|------|
+| PO về thép `BOM-xxx` + sensor Smart, nhập một phiếu | **Phiếu nhập tổng hợp** → tab Products + Components → Confirm |
+| PO chỉ có vật tư tiêu hao Odoo, không linh kiện Smart | **Phiếu nhập stock (Odoo)** → Validate |
+| Sáng mai ca A lấy ốc + vít cho MO/001 | **Production Pick List** → tick Checked → **Confirm Picked Lines** |
+| Thợ lắp thử 1 bộ linh kiện cho SP mẫu (không MO) | **Component Issues** → loại Assembly |
+| Giao 10 thùng thành phẩm cho khách | **Lệnh giao hàng** |
+| Chuyển hàng từ kho A sang kho B | **Chuyển nội bộ** |
+
+---
+
+### 2. Linh kiện (Components) — cùng tab Vận hành
+
+| Menu (VI) | Khi nào dùng | Không dùng khi | Chi tiết |
+|-----------|--------------|----------------|----------|
+| **Production Pick List** | *(trùng mục Chuyển kho)* Lấy vật tư SX | — | [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+| **Component Issues** | *(trùng mục Chuyển kho)* Xuất linh kiện không theo lịch SX | — | [§7](#7-xuất-linh-kiện-component-issue) |
+| **Component Receipts** | Chỉ nhập **linh kiện lẻ**, không có sản phẩm Odoo; nhập nhanh 1 loại linh kiện | Nhập kèm SP Odoo → dùng **Phiếu nhập tổng hợp** | [§4](#4-nhập-linh-kiện-lẻ-component-receipts) |
+| **Component Stock** | Xem tồn linh kiện: hiện có, incoming, outgoing | Thao tác nhập/xuất (dùng phiếu tương ứng) | [§5](#5-danh-mục--master-linh-kiện) |
+| **Component Usage** | Tra cứu **ai lấy vật tư, lúc nào, bao nhiêu**; đối soát sau Confirm | Nhập/xuất mới | [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+| **Component Units** | Quản lý **mã seri** từng chi tiết (sensor, board…) | Linh kiện tồn theo số lượng bulk | [§5](#5-danh-mục--master-linh-kiện) |
+| **Component Categories** | Phân loại linh kiện (điện, ống nước, vật tư chung…) | — | [§5](#5-danh-mục--master-linh-kiện) |
+
+---
+
+### 3. Điều chỉnh (Adjustments)
+
+| Menu (VI) | Menu (EN) | Khi nào dùng | Không dùng khi | Ai dùng |
+|-----------|-----------|--------------|----------------|---------|
+| **Kiểm kê** | Physical Inventory | Cuối kỳ / định kỳ **đếm thực tế** sản phẩm Odoo; số lệch so với hệ thống | Sửa sai do nhập/xuất nhầm phiếu → ưu tiên **Reverse** phiếu Smart hoặc phiếu đúng loại | Thủ kho / Kế toán |
+| **Thanh lý** | Scrap | Hàng **hỏng, mất, hết hạn** — loại khỏi tồn sản phẩm Odoo | Linh kiện Smart hỏng → **Component Issues** loại Scrap | Thủ kho |
+
+**Lưu ý:** Linh kiện Smart không qua menu Thanh lý Odoo. Xuất hỏng linh kiện: **Component Issues** → Issue Type = **Scrap / Damaged**.
+
+---
+
+### 4. Mua hàng (Procurement)
+
+| Menu (VI) | Menu (EN) | Khi nào dùng | Không dùng khi | Ai dùng | Chi tiết |
+|-----------|-----------|--------------|----------------|---------|----------|
+| **Bổ sung tồn** | Replenishment | Hệ thống gợi ý **mua lại** SP dưới Min Qty; xem rule reordering | Mua linh kiện Smart (chưa có auto reorder linh kiện) | Kế hoạch / Mua hàng | [§8](#8-cảnh-báo-tồn--bổ-sung) |
+| **Đề xuất mua hàng** | Purchase Requests | NV/BP **đề xuất** mua vật tư, thiết bị, dịch vụ → workflow duyệt → tạo PO | Mua gấp không qua duyệt → tạo PO trực tiếp | Requester → Duyệt → Purchasing | [§11–13](#11-đề-xuất-mua--vật-tư) |
+| **Yêu cầu báo giá** | RFQ | Hỏi giá NCC trước khi chốt PO; so sánh nhiều NCC | Đã biết NCC và giá → tạo **Đơn mua hàng** luôn | Mua hàng | [§16](#16-rfq-vendor-báo-cáo-mua) |
+| **Đơn mua hàng** | Purchase Orders | **Chốt mua** với NCC; Confirm PO → sinh phiếu nhập | Chưa duyệt đề xuất nội bộ (nếu công ty bắt buộc workflow) | Mua hàng | [§14](#14-đơn-mua--nhận-hàng-từ-po) |
+| **Nhà cung cấp** | Vendors | Quản lý danh bạ NCC, điều khoản, liên hệ | — | Mua hàng | [§16](#16-rfq-vendor-báo-cáo-mua) |
+
+#### Luồng mua hàng khuyến nghị
+
+```
+Thiếu hàng → Đề xuất mua (Materials/Equipment/Service)
+    → Duyệt BP → [Giám đốc nếu thiết bị] → Purchasing duyệt
+    → Create PO → Confirm PO
+    → Nhập: Phiếu nhập tổng hợp (SP + linh kiện) hoặc Stock Receipts (chỉ SP)
+```
+
+| Loại mua | Sau PO — nhập ở đâu |
+|----------|---------------------|
+| Sản phẩm Odoo thường | **Stock Receipts** hoặc Inbound tab Products |
+| Dòng PO có cột **Component** (linh kiện Smart) | **Phiếu nhập tổng hợp** tab **Components** ([§15](#15-po-mua-linh-kiện-cột-component)) |
+| Thiết bị | Nhập kho → tự tạo **Equipment** (Maintenance) |
+
+---
+
+### 5. Sản xuất (Manufacturing)
+
+*Cần cài module `mrp` + `smart_manufacturing`. Linh kiện Smart **không** tự trừ qua MO Odoo — dùng **Production Pick List** song song.*
+
+| Menu (VI) | Menu (EN) | Khi nào dùng | Liên kết Smart | Chi tiết |
+|-----------|-----------|--------------|----------------|----------|
+| **Lệnh sản xuất** | Manufacturing Orders | Ra lệnh SX thành phẩm Odoo; theo dõi trạng thái MO; **chọn MO** trên Pick List | Pick List → chọn **Manufacturing Order** → Load from MO | [§19](#19-sản-xuất-mrp) |
+| **Định mức (BOM)** | Bills of Materials | Định nghĩa **nguyên liệu Odoo** cần cho 1 SP (Odoo MRP) | BOM linh kiện Smart = tab **Components** trên form **Sản phẩm** ([§6](#6-bom-linh-kiện-trên-sản-phẩm)) | [§19](#19-sản-xuất-mrp) |
+| **Lệnh tháo dỡ** | Unbuild Orders | Tháo thành phẩm → trả nguyên liệu Odoo về kho | Không ảnh hưởng linh kiện Smart | [§19](#19-sản-xuất-mrp) |
+| **Work Orders** | Work Orders | Ca/chặng SX chi tiết (routing) — nếu bật routing | — | Odoo chuẩn |
+
+#### Luồng sản xuất Smart (linh kiện)
+
+```
+1. Cấu hình BOM linh kiện trên Sản phẩm (tab Components)
+2. Tạo Lệnh sản xuất (MO) trên Odoo
+3. Production Pick List → chọn MO → Load from MO → đặt lịch
+4. NV lấy vật tư → tick Checked → Confirm Picked Lines / Confirm All
+5. Đối soát Component Usage
+6. Hoàn thành MO trên Odoo (thành phẩm SP)
+```
+
+---
+
+### 6. Bảo trì (Maintenance)
+
+*Cần module `maintenance`. Thiết bị thường vào hệ thống qua **Đề xuất mua Equipment**.*
+
+| Menu (VI) | Menu (EN) | Khi nào dùng | Ai dùng | Chi tiết |
+|-----------|-----------|--------------|---------|----------|
+| **Bảng điều khiển** | Dashboard | Tổng quan yêu cầu BT, thiết bị cần xử lý | Quản lý BT | [§20](#20-bảo-trì--thiết-bị) |
+| **Yêu cầu bảo trì** | Maintenance Requests | Máy hỏng, báo sửa, giao việc kỹ thuật | NV / Kỹ thuật | [§20](#20-bảo-trì--thiết-bị) |
+| **Lịch bảo trì** | Maintenance Calendar | BT **định kỳ** (calendar view) | Quản lý BT | [§20](#20-bảo-trì--thiết-bị) |
+| **Thiết bị** | Equipment | Danh sách tài sản; mã tài sản từ đề xuất Equipment | Kế toán / BT | [§12](#12-đề-xuất-mua--thiết-bị) |
+
+---
+
+### 7. Quét mã (bổ sung)
+
+| Tình huống | Dùng |
+|------------|------|
+| Quét **sản phẩm Odoo** trên phiếu IN | **Scan Barcode** trên **Phiếu nhập stock (Odoo)** |
+| Quét **mã linh kiện / seri Smart** khi nhập | **Scan Component** trên **Phiếu nhập tổng hợp** hoặc **Component Receipts** |
+| Quét linh kiện trên phiếu IN Odoo | **Không được** — hệ thống báo lỗi, dùng Inbound/Component Receipt |
+
+Chi tiết: [§18](#18-quét-mã-vạch-phiếu-nhập).
+
+---
+
+### 8. Hoàn tác & sửa sai
+
+| Tình huống | Cách xử lý |
+|------------|------------|
+| Confirm nhầm **Phiếu nhập tổng hợp** / **Component Issue** | **Stock Manager** → điền **Reversal Reason** → **Reverse** |
+| Confirm nhầm **Phiếu nhập stock Odoo** | Return trên phiếu IN Odoo hoặc Reverse Inbound (nếu qua tổng hợp) |
+| Lệch tồn không rõ nguồn | **Kiểm kê** (Physical Inventory) |
+| Linh kiện hỏng | **Component Issues** → Scrap (không dùng Thanh lý Odoo) |
+
+---
+
 ## Bảng tra nhanh: chọn tính năng nào?
 
 | Nhu cầu | Dùng |
 |---------|------|
-| Nhập SP + linh kiện một phiếu | **Inbound Receipts** |
+| **Không biết chọn menu nào** | Đọc [Menu Vận hành — khi nào dùng gì?](#menu-vận-hành--khi-nào-dùng-gì) |
+| Nhập SP + linh kiện một phiếu | **Inbound Receipts** / Phiếu nhập tổng hợp |
 | Chỉ nhập SP từ PO | **Stock Receipts** hoặc Inbound tab Products |
 | Chỉ nhập linh kiện | **Component Receipts** hoặc Inbound tab Components |
-| Xuất linh kiện lắp máy | **Component Issue** → tick **Checked** → **Confirm** |
-| Đặt lịch SX, NV lấy vật tư, trừ tồn, checklist | **Production Pick List** → tick Checked → Confirm |
-| Xem ai lấy vật tư, lúc nào, bao nhiêu | **Component Usage** (filter Production) |
-| Mua linh kiện qua PO | PO cột **Component** → Inbound tab Components |
-| Đề xuất → PO → nhập | **Purchase Requests** → PO → Inbound/Stock |
-| Thiết bị + tài sản | Đề xuất **Equipment** + Director → nhập → Equipment |
-| Quét mã hàng Odoo | **Scan Barcode** trên phiếu IN |
+| Xuất linh kiện lắp máy (không MO) | **Component Issues** → Assembly |
+| Đặt lịch SX, NV lấy vật tư, checklist | **Production Pick List** → [§7b](#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02) |
+| Gắn MO + load BOM linh kiện | Pick List → **Manufacturing Order** → **Load from MO** |
+| Lấy từng phần (nhiều ca) | **Confirm Picked Lines** → trạng thái Partial |
+| Xem ai lấy vật tư, lúc nào | **Component Usage** |
+| Giao hàng cho khách | **Deliveries** |
+| Chuyển kho nội bộ SP | **Internal** |
+| Đếm kho / lệch tồn | **Physical Inventory** |
+| SP hỏng thanh lý | **Scrap** |
+| Linh kiện hỏng | **Component Issues** → Scrap |
+| Đề xuất mua nội bộ | **Purchase Requests** |
+| Hỏi giá NCC | **RFQ** |
+| Chốt mua | **Purchase Orders** |
+| Tạo / theo dõi MO Odoo | **Manufacturing Orders** |
+| BOM nguyên liệu Odoo | **Bills of Materials** (MRP) |
+| BOM linh kiện Smart | **Products** → tab Components |
+| Báo máy hỏng | **Maintenance Requests** |
+| Quét SP Odoo | **Scan Barcode** trên phiếu IN |
+| Quét linh kiện Smart | **Scan Component** trên Inbound / Component Receipt |
+| Hoàn tác phiếu Smart | **Reverse** (Stock Manager + Reversal Reason) |
 | Chấm công | Systray + **Smart Attendance** |
-| Sản xuất / sửa chữa | Menu **Manufacturing** / **Maintenance** (Odoo chuẩn) |
 
 ---
 
@@ -843,12 +1028,36 @@ Thiết bị từ đề xuất mua: tự sinh sau nhập kho (mục [12](#12-đ�
 | Nhóm | Quyền chính |
 |------|-------------|
 | **Requester** | Tạo / gửi đề xuất mua |
-| **Department Manager** | Duyệt cấp bộ phận |
-| **Board / Director** | Duyệt đề xuất **thiết bị** |
-| **Purchasing** | Duyệt cuối, tạo PO, import NVLSX |
+| **Department Manager** | Duyệt cấp bộ phận (**Dept. Approve**) |
+| **Board / Director** | Duyệt đề xuất **thiết bị** (**Director Approve**) |
+| **Purchasing** | Duyệt cuối (**Approve Purchasing**), tạo PO, import NVLSX |
 | **Warehouse Operator** | Thủ kho (kế thừa Stock User) |
 
 Mọi **Internal User** mặc định có quyền **Requester**.
+
+**Quan trọng — khác với quyền Odoo (tab Access Rights trên user):**
+
+| Quyền Odoo (tab user) | Có duyệt Smart Purchase Request? |
+|-----------------------|----------------------------------|
+| **Purchase → Administrator** | Có **Dept. Approve** + **Approve (Purchasing)** (từ smart_procurement) |
+| **Purchase → User** | Không — cần thêm nhóm **Purchasing** (Smart Procurement) |
+| **Inventory → Administrator** | Không liên quan duyệt mua |
+
+Nhóm Smart Procurement nằm ở **Settings → Users → tab Groups** (category **Smart Procurement**), không hiện cùng block INVENTORY/PURCHASE trên form user.
+
+**Đề xuất thiết bị:** cần thêm **Board / Director** bấm **Director Approve** trước **Approve (Purchasing)**.
+
+**Workflow nút duyệt:**
+
+| Trạng thái | Nút hiện | Nhóm cần |
+|------------|----------|----------|
+| Submitted | **Dept. Approve** | Department Manager |
+| Dept Approved (vật tư/dịch vụ) | **Approve (Purchasing)** | Purchasing |
+| Dept Approved (thiết bị) | **Director Approve** | Board / Director |
+| Director Approved (thiết bị) | **Approve (Purchasing)** | Purchasing |
+| Approved | **Create PO** | Purchasing |
+
+Sau khi cập nhật module `smart_procurement`: **đăng xuất → đăng nhập lại** (hoặc Ctrl+F5) để session nhận nhóm mới.
 
 **Smart Attendance:** cần `hr` + `smart_attendance`; mỗi NV có **Related User** trên `hr.employee`. Nhóm **Attendance Officer** duyệt đơn nghỉ.
 
