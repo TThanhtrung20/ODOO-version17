@@ -8,6 +8,8 @@ from odoo import _, api, fields, models
 
 from odoo.addons.smart_inventory.models.product_compat import product_storable_vals
 
+from .purchase_order import _supplier_code_from_partner
+
 _logger = logging.getLogger(__name__)
 
 RECEIVED_KEYWORDS = ("da nhan", "da giao", "đã nhận", "đã giao")
@@ -182,9 +184,11 @@ class SmartNvlsxImporter(models.AbstractModel):
         return req
 
     def _create_po_and_receipt(self, request, product, data):
+        partner = request.vendor_id
         po = self.env["purchase.order"].sudo().create(
             {
-                "partner_id": request.vendor_id.id,
+                "partner_id": partner.id,
+                "partner_ref": _supplier_code_from_partner(partner),
                 "origin": f"{request.name} ({request.nvlsx_sheet})",
                 "company_id": request.company_id.id,
                 "smart_purchase_request_id": request.id,

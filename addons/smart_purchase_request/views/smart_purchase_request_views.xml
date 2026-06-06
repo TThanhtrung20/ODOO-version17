@@ -84,7 +84,8 @@
                         <group>
                             <field name="date_request" readonly="state != 'draft'"/>
                             <field name="date_required" readonly="state != 'draft'"/>
-                            <field name="vendor_id" readonly="state != 'draft'"/>
+                            <field name="vendor_id"
+                                readonly="state in ('po_created', 'done', 'cancelled')"/>
                             <field name="company_id" invisible="1"/>
                         </group>
                     </group>
