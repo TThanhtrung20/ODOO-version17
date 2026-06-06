@@ -47,7 +47,7 @@ msgid "Requester"
 msgstr "Người đề xuất"
 
 #. module: smart_purchase_request
-#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__department
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__department_id
 msgid "Department"
 msgstr "Bộ phận"
 

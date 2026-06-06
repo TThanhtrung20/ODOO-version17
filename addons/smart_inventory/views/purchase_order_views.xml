@@ -6,9 +6,18 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='order_line']//field[@name='product_id']" position="before">
+            <!-- Tree: keep product first so section_and_note + product dropdown work -->
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']" position="after">
                 <field name="smart_component_id"
-                       optional="show"
+                       string="Component"
+                       optional="hide"
+                       readonly="state in ('purchase', 'to approve', 'done', 'cancel')"
+                       domain="[('active', '=', True)]"/>
+            </xpath>
+            <!-- Form popup when opening a line -->
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="after">
+                <field name="smart_component_id"
+                       invisible="display_type"
                        readonly="state in ('purchase', 'to approve', 'done', 'cancel')"
                        domain="[('active', '=', True)]"/>
             </xpath>
