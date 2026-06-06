@@ -12,7 +12,7 @@ Sau khi đổi image Odoo: `docker compose up -d`, nâng cấp module (`-u`), tr
 
 | File | Nội dung |
 |------|----------|
-| **[HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)** | **Hướng dẫn Smart ERP** — cài đặt, thao tác, phân quyền, xử lý lỗi |
+| **[HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)** | **Hướng dẫn Smart ERP** — cài đặt, thao tác, [menu Vận hành khi nào dùng gì](./HUONG_DAN_SU_DUNG.md#menu-van-hanh), xử lý lỗi |
 | **[CHUC_NANG_VA_LUONG.md](./CHUC_NANG_VA_LUONG.md)** | Đánh giá chức năng, luồng tổng hợp, module Apps cần bật |
 | **[inventory.md](./inventory.md)** | Tài liệu nghiệp vụ (use case, vai trò, luồng UC) |
 
@@ -46,7 +46,6 @@ Database mặc định: **`odoo_tutorial`** (`PGDATABASE` trong `docker-compose.
 | `smart_barcode` | Quét mã trên phiếu nhập stock (Community, không cần app Barcode trả phí) |
 | `smart_attendance` | Chấm công check-in/out trên `hr.employee`, ca làm, ngày lễ, **đơn nghỉ / đi muộn / về sớm**, menu systray |
 | `smart_hr` | *(deprecated, `installable: False`)* — dùng **HR chuẩn** + `smart_attendance` |
-| `hello_odoo` | Demo (tùy chọn) |
 
 ## Cập nhật sau khi sửa code
 

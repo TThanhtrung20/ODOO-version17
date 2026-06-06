@@ -1273,3 +1273,87 @@ msgstr "Người xác nhận"
 #: model:ir.ui.menu,name:smart_inventory.menu_smart_production_pick_ops
 msgid "Production Pick List"
 msgstr "Phiếu lấy vật tư sản xuất"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Filtered by warehouse: %s"
+msgstr "Lọc theo kho: %s"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "All warehouses — inbound, outbound, transfers and stock alerts"
+msgstr "Tất cả kho — nhập, xuất, chuyển kho và cảnh báo tồn"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Smart documents pending"
+msgstr "Chứng từ Smart đang chờ"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Odoo transfers by warehouse"
+msgstr "Phiếu chuyển kho Odoo theo kho"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Open transfers"
+msgstr "Phiếu đang mở"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Out of stock"
+msgstr "Hết hàng"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Low stock"
+msgstr "Tồn thấp"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Overstock"
+msgstr "Tồn cao"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Partial"
+msgstr "Lấy một phần"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Open"
+msgstr "Mở"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Component Issues"
+msgstr "Xuất linh kiện"
+
+#. module: smart_inventory
+#. odoo-javascript
+#: code:addons/smart_inventory/static/src/overview/smart_inventory_overview.js:0
+msgid "Stock Alerts"
+msgstr "Cảnh báo tồn"

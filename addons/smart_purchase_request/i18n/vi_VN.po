@@ -47,7 +47,7 @@ msgid "Requester"
 msgstr "Người đề xuất"
 
 #. module: smart_purchase_request
-#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__department
+#: model:ir.model.fields,field_description:smart_purchase_request.field_smart_purchase_request__department_id
 msgid "Department"
 msgstr "Bộ phận"
 
@@ -544,3 +544,13 @@ msgstr "Import NVLSX xong: tạo %(created)s, bỏ qua %(skipped)s, lỗi %(erro
 #, python-format
 msgid "NVLSX Import"
 msgstr "Import NVLSX"
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.purchase_order_form_smart_request
+msgid "Vendor is copied from the purchase request. You can change it here while the RFQ is still Draft or Sent."
+msgstr "NCC được copy từ đề xuất mua. Có thể đổi tại đây khi RFQ còn trạng thái Nháp hoặc Đã gửi — bấm vào tên NCC để chọn NCC khác."
+
+#. module: smart_purchase_request
+#: model_terms:ir.ui.view,arch_db:smart_purchase_request.purchase_order_form_smart_request
+msgid "Purchase Request"
+msgstr "Đề xuất mua"

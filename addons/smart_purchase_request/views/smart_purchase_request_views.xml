@@ -78,13 +78,15 @@
                         <group>
                             <field name="request_type" readonly="state != 'draft'"/>
                             <field name="requester_id" readonly="state != 'draft'"/>
-                            <field name="department" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"
+                                options="{'no_create': True, 'no_open': True}"/>
                             <field name="warehouse_id" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="date_request" readonly="state != 'draft'"/>
                             <field name="date_required" readonly="state != 'draft'"/>
-                            <field name="vendor_id" readonly="state != 'draft'"/>
+                            <field name="vendor_id"
+                                readonly="state in ('po_created', 'done', 'cancelled')"/>
                             <field name="company_id" invisible="1"/>
                         </group>
                     </group>

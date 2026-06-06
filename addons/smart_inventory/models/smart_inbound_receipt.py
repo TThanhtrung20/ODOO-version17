@@ -131,7 +131,63 @@ class SmartInboundReceipt(models.Model):
         if warehouse:
             res.setdefault("warehouse_id", warehouse.id)
             res.setdefault("picking_type_id", warehouse.in_type_id.id)
+        if res.get("picking_type_id"):
+            loc_vals = self._location_vals_from_picking_type(res["picking_type_id"], res.get("warehouse_id"))
+            res.setdefault("location_id", loc_vals.get("location_id"))
+            res.setdefault("location_dest_id", loc_vals.get("location_dest_id"))
         return res
+
+    @api.model
+    def _location_vals_from_picking_type(self, picking_type_id, warehouse_id=None):
+        """Default supplier / stock locations for an incoming operation."""
+        picking_type = self.env["stock.picking.type"].browse(picking_type_id)
+        warehouse = self.env["stock.warehouse"].browse(warehouse_id) if warehouse_id else picking_type.warehouse_id
+        src = picking_type.default_location_src_id
+        if not src:
+            src = self.env.ref("stock.stock_location_suppliers", raise_if_not_found=False)
+        if not src:
+            src = self.env["stock.location"].search(
+                [("usage", "=", "supplier"), ("company_id", "in", [False, picking_type.company_id.id])],
+                limit=1,
+            )
+        dest = picking_type.default_location_dest_id
+        if not dest and warehouse:
+            dest = warehouse.lot_stock_id
+        vals = {}
+        if src:
+            vals["location_id"] = src.id
+        if dest:
+            vals["location_dest_id"] = dest.id
+        return vals
+
+    def _resolve_picking_locations(self):
+        """Return (source, destination) locations, filling receipt fields if empty."""
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        if not picking_type:
+            raise UserError(_("Select an operation type before confirming."))
+
+        loc_vals = self._location_vals_from_picking_type(picking_type.id, self.warehouse_id.id)
+        src = self.location_id or self.env["stock.location"].browse(loc_vals.get("location_id"))
+        dest = self.location_dest_id or self.env["stock.location"].browse(loc_vals.get("location_dest_id"))
+
+        if not src or not dest:
+            raise UserError(
+                _(
+                    "Missing warehouse locations for this receipt. "
+                    "Open Inventory → Configuration → Warehouses and check the incoming operation type, "
+                    "or enable multi-locations and set Source / Destination on the receipt."
+                )
+            )
+
+        if not self.location_id or not self.location_dest_id:
+            self.write(
+                {
+                    "location_id": src.id,
+                    "location_dest_id": dest.id,
+                }
+            )
+        return src, dest
 
     @api.onchange("warehouse_id")
     def _onchange_warehouse_id(self):
@@ -144,9 +200,24 @@ class SmartInboundReceipt(models.Model):
         self._apply_picking_type_locations()
 
     def _apply_picking_type_locations(self):
-        if self.picking_type_id:
-            self.location_id = self.picking_type_id.default_location_src_id
-            self.location_dest_id = self.picking_type_id.default_location_dest_id
+        if not self.picking_type_id:
+            return
+        loc_vals = self._location_vals_from_picking_type(
+            self.picking_type_id.id,
+            self.warehouse_id.id if self.warehouse_id else None,
+        )
+        if loc_vals.get("location_id"):
+            self.location_id = loc_vals["location_id"]
+        if loc_vals.get("location_dest_id"):
+            self.location_dest_id = loc_vals["location_dest_id"]
+
+    @api.onchange("partner_id")
+    def _onchange_partner_id_supplier_code(self):
+        if self.partner_id:
+            partner = self.partner_id
+            code = partner.ref or partner.vat or partner.company_registry
+            if code:
+                self.partner_ref = code
 
     @api.onchange("purchase_order_id")
     def _onchange_purchase_order_id(self):
@@ -154,7 +225,11 @@ class SmartInboundReceipt(models.Model):
             return
         po = self.purchase_order_id
         self.partner_id = po.partner_id
-        self.partner_ref = po.partner_ref or self.partner_ref
+        if po.partner_ref:
+            self.partner_ref = po.partner_ref
+        elif po.partner_id:
+            partner = po.partner_id
+            self.partner_ref = partner.ref or partner.vat or partner.company_registry or self.partner_ref
         self.origin = po.name
         if po.picking_type_id:
             self.picking_type_id = po.picking_type_id
@@ -205,10 +280,30 @@ class SmartInboundReceipt(models.Model):
                 if warehouse.in_type_id:
                     vals["picking_type_id"] = warehouse.in_type_id.id
             if vals.get("picking_type_id"):
-                picking_type = self.env["stock.picking.type"].browse(vals["picking_type_id"])
-                vals.setdefault("location_id", picking_type.default_location_src_id.id)
-                vals.setdefault("location_dest_id", picking_type.default_location_dest_id.id)
+                loc_vals = self._location_vals_from_picking_type(
+                    vals["picking_type_id"],
+                    vals.get("warehouse_id"),
+                )
+                vals.setdefault("location_id", loc_vals.get("location_id"))
+                vals.setdefault("location_dest_id", loc_vals.get("location_dest_id"))
         return super().create(vals_list)
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"warehouse_id", "picking_type_id"} & set(vals):
+            for receipt in self.filtered(lambda r: r.state == "draft"):
+                loc_vals = receipt._location_vals_from_picking_type(
+                    receipt.picking_type_id.id,
+                    receipt.warehouse_id.id,
+                )
+                patch = {}
+                if not receipt.location_id and loc_vals.get("location_id"):
+                    patch["location_id"] = loc_vals["location_id"]
+                if not receipt.location_dest_id and loc_vals.get("location_dest_id"):
+                    patch["location_dest_id"] = loc_vals["location_dest_id"]
+                if patch:
+                    receipt.write(patch)
+        return res
 
     def _check_can_confirm(self):
         self.ensure_one()
@@ -230,8 +325,7 @@ class SmartInboundReceipt(models.Model):
         if picking_type.code != "incoming":
             raise UserError(_("Operation type must be an incoming receipt."))
 
-        src = self.location_id or picking_type.default_location_src_id
-        dest = self.location_dest_id or picking_type.default_location_dest_id
+        src, dest = self._resolve_picking_locations()
         picking_vals = {
             "picking_type_id": picking_type.id,
             "partner_id": self.partner_id.id,

@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .purchase_order import _supplier_code_from_partner
+
 
 class SmartPurchaseRequest(models.Model):
     _name = "smart.purchase.request"
@@ -50,7 +52,13 @@ class SmartPurchaseRequest(models.Model):
         required=True,
         tracking=True,
     )
-    department = fields.Char(string="Department", tracking=True)
+    department_id = fields.Many2one(
+        "hr.department",
+        string="Department",
+        tracking=True,
+        check_company=True,
+        domain="[('company_id', 'in', [company_id, False])]",
+    )
     company_id = fields.Many2one(
         "res.company",
         string="Company",
@@ -141,6 +149,26 @@ class SmartPurchaseRequest(models.Model):
         for rec in self:
             rec.line_count = len(rec.line_ids)
 
+    def _department_from_user(self, user):
+        if not user:
+            return self.env["hr.department"]
+        employee = self.env["hr.employee"].search([("user_id", "=", user.id)], limit=1)
+        return employee.department_id if employee else self.env["hr.department"]
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        if "department_id" in fields_list and not res.get("department_id"):
+            dept = self._department_from_user(self.env.user)
+            if dept:
+                res["department_id"] = dept.id
+        return res
+
+    @api.onchange("requester_id")
+    def _onchange_requester_id_department(self):
+        if self.requester_id and not self.department_id:
+            self.department_id = self._department_from_user(self.requester_id)
+
     @api.model_create_multi
     def create(self, vals_list):
         seq = self.env["ir.sequence"]
@@ -224,6 +252,9 @@ class SmartPurchaseRequest(models.Model):
             raise UserError(
                 _("Set a suggested vendor on the request, or configure a vendor on the products.")
             )
+
+        partner = self.env["res.partner"].browse(po_vals["partner_id"])
+        po_vals["partner_ref"] = _supplier_code_from_partner(partner)
 
         po = self.env["purchase.order"].create(po_vals)
         POLine = self.env["purchase.order.line"]

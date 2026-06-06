@@ -3,44 +3,42 @@
 
     <t t-name="smart_inventory.Overview">
         <div class="o_action o_smart_inventory_overview">
-            <div class="o_smart_overview_hero">
-                <div class="o_smart_overview_hero_content">
-                    <h1 class="o_smart_overview_title" t-esc="title"/>
-                    <p class="o_smart_overview_subtitle mb-0" t-esc="subtitle"/>
-                </div>
-            </div>
-
-            <div class="o_smart_overview_body container-fluid">
+            <div class="o_smart_overview_body">
                 <t t-if="state.loading">
                     <div class="o_smart_overview_loading text-center py-5">
                         <i class="fa fa-spinner fa-spin fa-2x text-muted"/>
                     </div>
                 </t>
                 <t t-else="">
-                    <section class="o_smart_overview_kpis row g-3 mb-4">
-                        <t t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key">
-                            <div class="col-6 col-lg">
-                                <button
-                                    type="button"
-                                    t-attf-class="o_smart_kpi_card o_smart_kpi_{{ kpi.tone }}"
-                                    t-on-click="() => this.onKpiClick(kpi)"
-                                >
-                                    <div class="o_smart_kpi_icon">
-                                        <i t-attf-class="fa {{ kpi.icon }}"/>
-                                    </div>
-                                    <div class="o_smart_kpi_body">
-                                        <div class="o_smart_kpi_value" t-esc="kpi.value"/>
-                                        <div class="o_smart_kpi_label" t-esc="this.kpiLabel(kpi)"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </t>
+                    <section class="o_smart_overview_section mb-4">
+                        <div class="o_smart_card_grid o_smart_card_grid--kpis">
+                            <t t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key">
+                                <div class="o_smart_card_cell">
+                                    <button
+                                        type="button"
+                                        t-attf-class="o_smart_metric_card o_smart_kpi_card o_smart_kpi_{{ kpi.tone }}"
+                                        t-on-click="() => this.onKpiClick(kpi)"
+                                    >
+                                        <div class="o_smart_metric_icon o_smart_kpi_icon">
+                                            <i t-attf-class="fa {{ kpi.icon }}"/>
+                                        </div>
+                                        <div class="o_smart_metric_body o_smart_kpi_body">
+                                            <div class="o_smart_metric_value o_smart_kpi_value" t-esc="kpi.value"/>
+                                            <div class="o_smart_metric_label o_smart_kpi_label" t-esc="this.kpiLabel(kpi)"/>
+                                            <div class="o_smart_metric_detail o_smart_kpi_detail">
+                                                <t t-esc="this.kpiDetail(kpi) or ' '"/>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
                     </section>
 
-                    <section class="o_smart_overview_quicklinks mb-4">
+                    <section class="o_smart_overview_section o_smart_overview_quicklinks mb-4">
                         <h2 class="o_smart_section_title" t-esc="sectionQuickLinks"/>
-                        <div class="d-flex flex-wrap gap-2">
-                            <t t-foreach="state.data.quick_links" t-as="link" t-key="link.action_xmlid">
+                        <div class="o_smart_quicklink_row">
+                            <t t-foreach="state.data.quick_links" t-as="link" t-key="link.key">
                                 <button
                                     type="button"
                                     class="btn o_smart_quicklink"
@@ -53,19 +51,48 @@
                         </div>
                     </section>
 
+                    <section
+                        class="o_smart_overview_section mb-4"
+                        t-if="state.data.smart_documents.length"
+                    >
+                        <h2 class="o_smart_section_title" t-esc="sectionSmartDocuments"/>
+                        <div class="o_smart_card_grid o_smart_card_grid--docs">
+                            <t t-foreach="state.data.smart_documents" t-as="doc" t-key="doc.key">
+                                <div class="o_smart_card_cell">
+                                    <button
+                                        type="button"
+                                        t-attf-class="o_smart_metric_card o_smart_doc_card o_smart_doc_{{ doc.tone }}"
+                                        t-on-click="() => this.onSmartDocumentClick(doc)"
+                                    >
+                                        <div class="o_smart_metric_icon o_smart_doc_icon">
+                                            <i t-attf-class="fa {{ doc.icon }}"/>
+                                        </div>
+                                        <div class="o_smart_metric_body o_smart_doc_body">
+                                            <div class="o_smart_metric_value o_smart_doc_value" t-esc="doc.value"/>
+                                            <div class="o_smart_metric_label o_smart_doc_label" t-esc="this.smartDocumentLabel(doc)"/>
+                                            <div class="o_smart_metric_detail o_smart_doc_detail">
+                                                <t t-esc="this.smartDocumentDetail(doc) or ' '"/>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
+
                     <t t-if="state.data.operations.length">
-                        <section class="o_smart_overview_operations">
+                        <section class="o_smart_overview_section o_smart_overview_operations">
                             <h2 class="o_smart_section_title" t-esc="sectionOperations"/>
-                            <div class="row g-3">
+                            <div class="o_smart_card_grid o_smart_card_grid--ops">
                                 <t t-foreach="state.data.operations" t-as="op" t-key="op.id">
-                                    <div class="col-md-6 col-xl-4">
+                                    <div class="o_smart_card_cell">
                                         <div t-attf-class="o_smart_op_card o_smart_op_card_{{ op.code }}">
                                             <div class="o_smart_op_header">
                                                 <span
                                                     t-attf-class="o_smart_op_badge o_smart_op_badge_{{ op.code }}"
-                                                    t-esc="operationBadge(op)"
+                                                    t-esc="this.operationBadge(op)"
                                                 />
-                                                <div class="flex-grow-1 min-w-0">
+                                                <div class="o_smart_op_header_text">
                                                     <div class="o_smart_op_name text-truncate" t-esc="this.operationName(op)"/>
                                                     <div
                                                         t-if="op.warehouse"
@@ -75,26 +102,32 @@
                                                 </div>
                                             </div>
                                             <div class="o_smart_op_stats">
-                                                <div class="o_smart_op_stat">
+                                                <div t-att-class="statClass(op.ready)">
                                                     <span class="o_smart_op_stat_value" t-esc="op.ready"/>
-                                                    <span class="o_smart_op_stat_label" t-esc="operationLabel(op)"/>
+                                                    <span class="o_smart_op_stat_label" t-esc="labelReady"/>
                                                 </div>
-                                                <div class="o_smart_op_stat" t-if="op.waiting">
+                                                <div t-att-class="statClass(op.waiting)">
                                                     <span class="o_smart_op_stat_value" t-esc="op.waiting"/>
                                                     <span class="o_smart_op_stat_label" t-esc="labelWaiting"/>
                                                 </div>
-                                                <div class="o_smart_op_stat o_smart_op_stat_late" t-if="op.late">
+                                                <div t-att-class="statClass(op.late, 'late')">
                                                     <span class="o_smart_op_stat_value" t-esc="op.late"/>
                                                     <span class="o_smart_op_stat_label" t-esc="labelLate"/>
                                                 </div>
+                                                <div t-att-class="statClass(op.total_open, 'total')">
+                                                    <span class="o_smart_op_stat_value" t-esc="op.total_open"/>
+                                                    <span class="o_smart_op_stat_label" t-esc="labelTotalOpen"/>
+                                                </div>
                                             </div>
-                                            <button
-                                                type="button"
-                                                class="btn btn-primary btn-sm o_smart_op_open"
-                                                t-on-click="() => this.onOperationClick(op.id)"
-                                            >
-                                                <t t-esc="labelOpen"/>
-                                            </button>
+                                            <div class="o_smart_op_footer">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-primary btn-sm o_smart_op_open"
+                                                    t-on-click="() => this.onOperationClick(op.id)"
+                                                >
+                                                    <t t-esc="labelOpen"/>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </t>

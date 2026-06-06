@@ -13,6 +13,32 @@ class PurchaseOrderLine(models.Model):
         help="Select a Smart Inventory component to purchase. Stock is received via Inbound Receipts.",
     )
 
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        if res.get("display_type"):
+            res.setdefault("product_qty", 0.0)
+        elif "product_qty" in fields_list:
+            res.setdefault("product_qty", 1.0)
+        return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        prepared = []
+        for vals in vals_list:
+            vals = dict(vals)
+            if vals.get("display_type"):
+                vals.setdefault("product_qty", 0.0)
+            elif not vals.get("product_qty"):
+                vals.setdefault("product_qty", 1.0)
+            if vals.get("smart_component_id") and not vals.get("product_id"):
+                component = self.env["smart.component"].browse(vals["smart_component_id"])
+                product = component._ensure_purchase_product()
+                vals["product_id"] = product.id
+                vals.setdefault("name", component.name)
+            prepared.append(vals)
+        return super().create(prepared)
+
     @api.onchange("smart_component_id")
     def _onchange_smart_component_id(self):
         for line in self:
@@ -29,19 +55,6 @@ class PurchaseOrderLine(models.Model):
         for line in self:
             if line.product_id and line.product_id.smart_component_id:
                 line.smart_component_id = line.product_id.smart_component_id
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        prepared = []
-        for vals in vals_list:
-            vals = dict(vals)
-            if vals.get("smart_component_id") and not vals.get("product_id"):
-                component = self.env["smart.component"].browse(vals["smart_component_id"])
-                product = component._ensure_purchase_product()
-                vals["product_id"] = product.id
-                vals.setdefault("name", component.name)
-            prepared.append(vals)
-        return super().create(prepared)
 
     @api.constrains("smart_component_id", "product_id")
     def _check_smart_component_product(self):

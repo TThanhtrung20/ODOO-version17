@@ -158,6 +158,7 @@
                 <field name="origin"/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Partial" name="partial" domain="[('state', '=', 'partial')]"/>
+                <filter string="Open" name="open" domain="[('state', 'in', ('draft', 'partial'))]"/>
                 <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
                 <filter string="My Warehouse" name="my_warehouse"
                         domain="[('matches_user_warehouse', '=', True)]"/>
