@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_users_form_smart_procurement" model="ir.ui.view">
+        <field name="name">res.users.form.smart.procurement</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="inside">
+                <group string="Đề xuất mua hàng (Smart)" colspan="2">
+                    <div colspan="2" class="text-muted mb-2">
+                        <p class="mb-1">
+                            <strong>Khác quyền Purchase / Inventory Odoo chuẩn.</strong>
+                            Bật đúng vai trò bên dưới — mỗi ô tương ứng một nút duyệt trên phiếu đề xuất.
+                        </p>
+                        <p class="mb-0">
+                            Mọi Internal User mặc định <strong>Người đề xuất</strong> (tạo &amp; gửi).
+                            Thiết bị: Trưởng BP → BGĐ → Phòng mua. Vật tư: Trưởng BP → Phòng mua.
+                        </p>
+                    </div>
+                    <group colspan="2">
+                        <group string="Duyệt đề xuất">
+                            <field name="smart_pr_can_dept_approve" widget="boolean_toggle"/>
+                            <field name="smart_pr_can_director_approve" widget="boolean_toggle"/>
+                            <field name="smart_pr_can_purchasing_approve" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Kho Smart">
+                            <field name="smart_pr_warehouse_operator" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

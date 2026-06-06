@@ -211,13 +211,25 @@ class SmartInboundReceipt(models.Model):
         if loc_vals.get("location_dest_id"):
             self.location_dest_id = loc_vals["location_dest_id"]
 
+    @api.onchange("partner_id")
+    def _onchange_partner_id_supplier_code(self):
+        if self.partner_id:
+            partner = self.partner_id
+            code = partner.ref or partner.vat or partner.company_registry
+            if code:
+                self.partner_ref = code
+
     @api.onchange("purchase_order_id")
     def _onchange_purchase_order_id(self):
         if not self.purchase_order_id:
             return
         po = self.purchase_order_id
         self.partner_id = po.partner_id
-        self.partner_ref = po.partner_ref or self.partner_ref
+        if po.partner_ref:
+            self.partner_ref = po.partner_ref
+        elif po.partner_id:
+            partner = po.partner_id
+            self.partner_ref = partner.ref or partner.vat or partner.company_registry or self.partner_ref
         self.origin = po.name
         if po.picking_type_id:
             self.picking_type_id = po.picking_type_id

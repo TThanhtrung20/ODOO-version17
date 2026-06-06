@@ -1023,41 +1023,36 @@ Chi tiết: [§18](#18-quét-mã-vạch-phiếu-nhập).
 
 ## Phụ lục A — Phân quyền
 
-**Settings → Users → Groups**
+**Settings → Users → chọn user → tab Access Rights (Quyền truy cập)**
 
-| Nhóm | Quyền chính |
-|------|-------------|
-| **Requester** | Tạo / gửi đề xuất mua |
-| **Department Manager** | Duyệt cấp bộ phận (**Dept. Approve**) |
-| **Board / Director** | Duyệt đề xuất **thiết bị** (**Director Approve**) |
-| **Purchasing** | Duyệt cuối (**Approve Purchasing**), tạo PO, import NVLSX |
-| **Warehouse Operator** | Thủ kho (kế thừa Stock User) |
+Cuộn xuống khối **Đề xuất mua hàng (Smart)** — bật/tắt từng vai trò bằng toggle (không phụ thuộc Purchase/Inventory Odoo chuẩn):
 
-Mọi **Internal User** mặc định có quyền **Requester**.
+| Toggle trên user | Nút trên phiếu đề xuất | Ghi chú |
+|------------------|------------------------|---------|
+| **Duyệt bộ phận** | **Duyệt bộ phận** (Đã gửi) | Bước 1 mọi loại đề xuất |
+| **Duyệt thiết bị (BGĐ)** | **Duyệt BGĐ** | Chỉ **thiết bị/tài sản**, sau bước BP |
+| **Duyệt mua hàng & tạo PO** | **Duyệt mua hàng**, **Tạo PO** | Bước cuối; độc lập trưởng BP |
+| **Thủ kho Smart** | Phiếu nhập, lấy vật tư SX… | Không liên quan duyệt mua |
 
-**Quan trọng — khác với quyền Odoo (tab Access Rights trên user):**
+Mọi **Internal User** mặc định là **Người đề xuất** (tạo & gửi) — không cần bật thêm.
 
-| Quyền Odoo (tab user) | Có duyệt Smart Purchase Request? |
-|-----------------------|----------------------------------|
-| **Purchase → Administrator** | Có **Dept. Approve** + **Approve (Purchasing)** (từ smart_procurement) |
-| **Purchase → User** | Không — cần thêm nhóm **Purchasing** (Smart Procurement) |
-| **Inventory → Administrator** | Không liên quan duyệt mua |
+**Quyền Odoo chuẩn (Purchase Administrator, Inventory Administrator…):**
 
-Nhóm Smart Procurement nằm ở **Settings → Users → tab Groups** (category **Smart Procurement**), không hiện cùng block INVENTORY/PURCHASE trên form user.
+| Quyền Odoo | Duyệt Smart Request? | Kho Smart? |
+|------------|----------------------|------------|
+| Purchase → Administrator | **Không tự động** — bật toggle Smart | Không |
+| Purchase → User | Không (trừ khi bật toggle Phòng mua) | Không |
+| Inventory → Administrator | Không | **Không tự động** — bật **Thủ kho Smart** |
 
-**Đề xuất thiết bị:** cần thêm **Board / Director** bấm **Director Approve** trước **Approve (Purchasing)**.
+**Workflow nút duyệt (ví dụ thiết bị, trạng thái Đã gửi):**
 
-**Workflow nút duyệt:**
+```
+Đã gửi → [Duyệt bộ phận] → BP đã duyệt → [Duyệt BGĐ] → BGĐ đã duyệt → [Duyệt mua hàng] → Tạo PO
+```
 
-| Trạng thái | Nút hiện | Nhóm cần |
-|------------|----------|----------|
-| Submitted | **Dept. Approve** | Department Manager |
-| Dept Approved (vật tư/dịch vụ) | **Approve (Purchasing)** | Purchasing |
-| Dept Approved (thiết bị) | **Director Approve** | Board / Director |
-| Director Approved (thiết bị) | **Approve (Purchasing)** | Purchasing |
-| Approved | **Create PO** | Purchasing |
+Vật tư/dịch vụ bỏ qua bước **Duyệt BGĐ**.
 
-Sau khi cập nhật module `smart_procurement`: **đăng xuất → đăng nhập lại** (hoặc Ctrl+F5) để session nhận nhóm mới.
+Sau khi đổi quyền: **đăng xuất → đăng nhập lại**.
 
 **Smart Attendance:** cần `hr` + `smart_attendance`; mỗi NV có **Related User** trên `hr.employee`. Nhóm **Attendance Officer** duyệt đơn nghỉ.
 

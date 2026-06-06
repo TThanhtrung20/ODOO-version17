@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .purchase_order import _supplier_code_from_partner
+
 
 class SmartPurchaseRequest(models.Model):
     _name = "smart.purchase.request"
@@ -224,6 +226,9 @@ class SmartPurchaseRequest(models.Model):
             raise UserError(
                 _("Set a suggested vendor on the request, or configure a vendor on the products.")
             )
+
+        partner = self.env["res.partner"].browse(po_vals["partner_id"])
+        po_vals["partner_ref"] = _supplier_code_from_partner(partner)
 
         po = self.env["purchase.order"].create(po_vals)
         POLine = self.env["purchase.order.line"]
