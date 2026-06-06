@@ -214,7 +214,7 @@ flowchart LR
     F --> U[Component Usage: ai lấy, lúc nào, SL]
 ```
 
-Hướng dẫn từng bước: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#7b-lịch-sản-xuất--lấy-vật-tư--checklist-uc-kho-02).
+Hướng dẫn từng bước: [HUONG_DAN_SU_DUNG.md §7b](./HUONG_DAN_SU_DUNG.md#sec-7b).
 
 ---
 
@@ -409,7 +409,7 @@ Tạo Component → (tuỳ chọn) Track by Unit → Nhập tồn
 | Officer | Quản lý NV có Attendance Manager = user này |
 | Administrator | Toàn quyền + cấu hình |
 
-Chi tiết gán quyền: [HUONG_DAN_SU_DUNG.md — Phụ lục A](./HUONG_DAN_SU_DUNG.md#phụ-lục-a-phân-quyền).
+Chi tiết gán quyền: [HUONG_DAN_SU_DUNG.md — Phụ lục A](./HUONG_DAN_SU_DUNG.md#phu-luc-a).
 
 ---
 
