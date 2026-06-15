@@ -16,7 +16,7 @@ class SmartComponentBarcodeWizard(models.TransientModel):
         string="Component Receipt",
         readonly=True,
     )
-    barcode = fields.Char(string="Barcode / Serial", required=True)
+    barcode = fields.Char(string="Barcode / Serial")
     last_message = fields.Text(string="Last result", readonly=True)
 
     def _resolve_scan(self, barcode):

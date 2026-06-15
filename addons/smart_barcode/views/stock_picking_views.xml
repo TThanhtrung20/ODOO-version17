@@ -18,6 +18,11 @@
                 <field name="smart_last_scan_message"
                        readonly="1"
                        invisible="not smart_last_scan_message"/>
+                <field name="scanned_document"
+                       filename="scanned_fname"
+                       widget="scan_uploader"
+                       string="Scanned Document"/>
+                <field name="scanned_fname" readonly="1"/>
             </xpath>
         </field>
     </record>

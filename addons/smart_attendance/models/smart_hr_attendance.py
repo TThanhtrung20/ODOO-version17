@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -44,12 +44,28 @@ class SmartHrAttendance(models.Model):
         tracking=True,
     )
     check_out = fields.Datetime(string="Check Out", tracking=True)
+    actual_hours = fields.Float(
+        string="Actual Hours",
+        compute="_compute_worked_hours",
+        store=True,
+        readonly=True,
+        help="Actual shift duration after configured break deduction.",
+    )
     worked_hours = fields.Float(
         string="Worked Hours",
         compute="_compute_worked_hours",
         store=True,
         readonly=True,
+        help="Paid regular hours. Standard staff are capped at the configured daily hours.",
     )
+    overtime_hours = fields.Float(
+        string="Overtime Hours",
+        compute="_compute_worked_hours",
+        store=True,
+        readonly=True,
+        help="Actual hours beyond paid regular hours. Add a note when overtime is approved.",
+    )
+    overtime_note = fields.Char(string="Overtime note", tracking=True)
     expected_hours = fields.Float(
         string="Expected hours",
         compute="_compute_schedule_info",
@@ -159,14 +175,14 @@ class SmartHrAttendance(models.Model):
             attendance.can_edit_times = attendance._can_user_edit_times()
 
     def _can_user_edit_times(self):
-        """Own shifts: systray only. HR may correct other employees' records."""
+        """Only users with the Founder/ON permission may correct all records."""
         self.ensure_one()
         user = self.env.user
         employee = self.employee_id
+        if user.has_group("smart_attendance.group_smart_attendance_founder"):
+            return True
         if employee.user_id == user:
             return False
-        if user.has_group("smart_attendance.group_smart_attendance_manager"):
-            return True
         if user.has_group("smart_attendance.group_smart_attendance_officer"):
             return employee.attendance_manager_id == user
         return False
@@ -191,6 +207,9 @@ class SmartHrAttendance(models.Model):
             work_line = config.get_work_day_line(weekday)
             holiday = config.is_public_holiday(check_date)
             attendance.is_public_holiday = bool(holiday)
+            if attendance.employee_id.attendance_shift_policy == "guard_24h":
+                attendance.expected_hours = 24.0
+                continue
             attendance.expected_hours = config.expected_hours_on_date(check_date, weekday)
             if holiday or not work_line or not work_line.is_work_day:
                 attendance.is_rest_day = not holiday
@@ -214,14 +233,98 @@ class SmartHrAttendance(models.Model):
                     )
                     attendance.is_early_leave = out_minutes < end_minutes - config.early_leave_tolerance_minutes - extra_early
 
-    @api.depends("check_in", "check_out")
+    @api.depends(
+        "check_in",
+        "check_out",
+        "employee_id",
+        "employee_id.company_id",
+        "employee_id.attendance_shift_policy",
+    )
     def _compute_worked_hours(self):
         for attendance in self:
+            attendance.actual_hours = 0.0
+            attendance.worked_hours = 0.0
+            attendance.overtime_hours = 0.0
             if attendance.check_out and attendance.check_in:
-                delta = attendance.check_out - attendance.check_in
-                attendance.worked_hours = delta.total_seconds() / 3600.0
-            else:
-                attendance.worked_hours = 0.0
+                if attendance.employee_id.attendance_shift_policy == "guard_24h":
+                    actual_hours = attendance._raw_shift_hours(
+                        attendance.check_in,
+                        attendance.check_out,
+                    )
+                else:
+                    actual_hours = attendance._worked_hours_excluding_break(
+                        attendance.check_in,
+                        attendance.check_out,
+                    )
+                regular_hours = attendance._regular_hours_from_actual(actual_hours)
+                attendance.actual_hours = actual_hours
+                attendance.worked_hours = regular_hours
+                attendance.overtime_hours = max(0.0, actual_hours - regular_hours)
+
+    def _raw_shift_hours(self, check_in, check_out):
+        if not check_in or not check_out or check_out <= check_in:
+            return 0.0
+        return (check_out - check_in).total_seconds() / 3600.0
+
+    def _regular_hours_from_actual(self, actual_hours):
+        self.ensure_one()
+        if self.employee_id.attendance_shift_policy == "guard_24h":
+            return actual_hours
+        config = self.employee_id.company_id.smart_attendance_config()
+        regular_limit = config.work_hours_per_day or 8.0
+        return min(actual_hours, regular_limit)
+
+    def _worked_hours_excluding_break(self, check_in, check_out):
+        self.ensure_one()
+        if not check_in or not check_out or check_out <= check_in:
+            return 0.0
+        employee = self.employee_id
+        config = employee.company_id.smart_attendance_config()
+        tz_name = employee.tz or self.env.user.tz or "UTC"
+        tz = config._local_dt(check_in, tz_name).tzinfo
+        start_local = config._local_dt(check_in, tz_name)
+        end_local = config._local_dt(check_out, tz_name)
+        if not start_local or not end_local:
+            return 0.0
+
+        total_seconds = 0.0
+        current_date = start_local.date()
+        last_date = end_local.date()
+        while current_date <= last_date:
+            day_start = tz.localize(datetime.combine(current_date, time.min))
+            day_end = tz.localize(datetime.combine(current_date + timedelta(days=1), time.min))
+            overlap_start = max(start_local, day_start)
+            overlap_end = min(end_local, day_end)
+            if overlap_end > overlap_start:
+                seconds = (overlap_end - overlap_start).total_seconds()
+                seconds -= self._break_overlap_seconds(
+                    config, current_date, overlap_start, overlap_end, tz
+                )
+                total_seconds += max(0.0, seconds)
+            current_date += timedelta(days=1)
+        return total_seconds / 3600.0
+
+    def _break_overlap_seconds(self, config, check_date, start_local, end_local, tz):
+        weekday = check_date.weekday()
+        work_line = config.get_work_day_line(weekday)
+        if (
+            not work_line
+            or not work_line.is_work_day
+            or not work_line.break_minutes
+            or config.is_public_holiday(check_date)
+        ):
+            return 0.0
+        break_start = tz.localize(
+            datetime.combine(check_date, config._float_to_time(work_line.break_hour_from))
+        )
+        break_end = tz.localize(
+            datetime.combine(check_date, config._float_to_time(work_line.break_hour_to))
+        )
+        overlap_start = max(start_local, break_start)
+        overlap_end = min(end_local, break_end)
+        if overlap_end <= overlap_start:
+            return 0.0
+        return (overlap_end - overlap_start).total_seconds()
 
     def _compute_color(self):
         for attendance in self:
@@ -313,6 +416,24 @@ class SmartHrAttendance(models.Model):
                 "or ask HR to correct this record."
             )
         )
+
+    def action_open_edit_times_wizard(self):
+        self.ensure_one()
+        if not self._can_user_edit_times():
+            self._raise_cannot_edit_times()
+        wizard = self.env["smart.attendance.edit.times.wizard"].create({
+            "attendance_id": self.id,
+            "check_in": self.check_in,
+            "check_out": self.check_out,
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Edit attendance times"),
+            "res_model": "smart.attendance.edit.times.wizard",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     @api.model_create_multi
     def create(self, vals_list):

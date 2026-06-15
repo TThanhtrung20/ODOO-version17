@@ -8,7 +8,6 @@
     "depends": ["purchase", "purchase_stock", "smart_inventory"],
     "data": [
         "security/smart_procurement_security.xml",
-        "views/res_users_views.xml",
         "views/menu_views.xml",
     ],
     "installable": True,

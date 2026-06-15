@@ -30,6 +30,9 @@
                 <header>
                     <button name="action_receive" type="object" string="Confirm Receipt"
                             class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_run_ocr" type="object" string="Run OCR"
+                        class="btn-secondary" icon="fa fa-file-image-o"
+                        invisible="not scanned_document"/>
                     <button name="action_reverse" type="object" string="Reverse"
                             class="btn-warning"
                             invisible="state != 'done'"
@@ -48,6 +51,8 @@
                             <field name="warehouse_id" readonly="state == 'done'"/>
                             <field name="date" readonly="state == 'done'"/>
                             <field name="origin" readonly="state == 'done'"/>
+                            <field name="scanned_document" filename="scanned_fname" widget="scan_uploader"/>
+                            <field name="scanned_fname" readonly="1"/>
                         </group>
                         <group>
                             <field name="use_unit_tracking" invisible="1"/>
@@ -64,6 +69,12 @@
                     </group>
                     <group>
                         <field name="note" readonly="state == 'done'"/>
+                        <field name="ocr_text" readonly="1" colspan="4"/>
+                        <group>
+                            <field name="ocr_vendor" readonly="1"/>
+                            <field name="ocr_date" readonly="1"/>
+                            <field name="ocr_total" readonly="1"/>
+                        </group>
                     </group>
                     <group string="Reversal (stock manager)" invisible="state != 'done'">
                         <field name="reverse_reason"

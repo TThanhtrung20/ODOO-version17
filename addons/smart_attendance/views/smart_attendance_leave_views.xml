@@ -48,8 +48,10 @@
                             <field name="expected_arrival" widget="float_time" invisible="request_type != 'late'" readonly="state != 'draft'"/>
                             <field name="early_leave_minutes" invisible="request_type != 'early_leave'" readonly="state != 'draft'"/>
                             <field name="expected_departure" widget="float_time" invisible="request_type != 'early_leave'" readonly="state != 'draft'"/>
-                            <field name="approver_id"/>
-                            <field name="approval_date"/>
+                        </group>
+                        <group string="Approval" invisible="not approver_id">
+                            <field name="approver_id" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
                         </group>
                     </group>
                     <group string="Reason">
@@ -98,7 +100,7 @@
         <field name="res_model">smart.attendance.leave.request</field>
         <field name="view_mode">tree,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
-        <field name="context">{'default_employee_id': False, 'search_default_my_requests': 1}</field>
+        <field name="context">{'search_default_my_requests': 1}</field>
     </record>
 
 </odoo>

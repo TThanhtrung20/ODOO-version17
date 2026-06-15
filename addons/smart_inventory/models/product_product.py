@@ -22,9 +22,8 @@ class ProductProduct(models.Model):
     smart_is_critical = fields.Boolean(string="Critical Item", default=False)
     smart_warehouse_id = fields.Many2one(
         "stock.warehouse",
-        string="Warehouse",
+        string="Smart Warehouse",
         default=lambda self: self._default_smart_warehouse_id(),
-        check_company=True,
     )
     smart_is_storable_compat = fields.Boolean(
         string="Storable (compat)",
@@ -68,7 +67,7 @@ class ProductProduct(models.Model):
     smart_component_line_ids = fields.One2many(
         "smart.product.component.line",
         "product_id",
-        string="Variant Components",
+        string="Product Components",
     )
     smart_component_usage_count = fields.Integer(compute="_compute_smart_component_usage_count")
     smart_planned_component_count = fields.Integer(compute="_compute_smart_planned_component_count")

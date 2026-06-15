@@ -44,6 +44,16 @@
                     </div>
                 </button>
             </xpath>
+            <xpath expr="//page[@name='general_information']//field[@name='uom_id']" position="attributes">
+                <attribute name="groups"/>
+                <attribute name="string">Đơn vị tồn kho</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
+            <xpath expr="//page[@name='general_information']//field[@name='uom_po_id']" position="attributes">
+                <attribute name="groups"/>
+                <attribute name="string">Đơn vị mua</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
             <xpath expr="//page[@name='inventory']" position="inside">
                 <group string="Smart Inventory">
                     <group>

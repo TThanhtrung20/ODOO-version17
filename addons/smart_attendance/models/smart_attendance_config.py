@@ -37,14 +37,21 @@ class SmartAttendanceWorkDay(models.Model):
     hour_from = fields.Float(string="Work from", default=8.0)
     hour_to = fields.Float(string="Work to", default=17.0)
     break_minutes = fields.Integer(string="Break (minutes)", default=60)
+    break_hour_from = fields.Float(string="Break from", default=12.0)
+    break_hour_to = fields.Float(string="Break to", default=13.0)
 
-    @api.constrains("hour_from", "hour_to", "is_work_day")
+    @api.constrains("hour_from", "hour_to", "is_work_day", "break_hour_from", "break_hour_to", "break_minutes")
     def _check_hours(self):
         for line in self:
             if line.is_work_day and line.hour_to <= line.hour_from:
                 raise ValidationError(
                     _("Work end must be after work start on %(day)s.", day=dict(line._fields["dayofweek"].selection)[line.dayofweek])
                 )
+            if line.is_work_day and line.break_minutes:
+                if line.break_hour_to <= line.break_hour_from:
+                    raise ValidationError(_("Break end must be after break start."))
+                if line.break_hour_from < line.hour_from or line.break_hour_to > line.hour_to:
+                    raise ValidationError(_("Break time must be inside the working hours."))
 
 
 class SmartAttendanceHoliday(models.Model):
@@ -182,6 +189,8 @@ class SmartAttendanceConfig(models.Model):
                 "hour_from": start,
                 "hour_to": end,
                 "break_minutes": 60 if is_work else 0,
+                "break_hour_from": 12.0,
+                "break_hour_to": 13.0,
             }))
         return defaults
 
@@ -363,5 +372,7 @@ class SmartAttendanceConfig(models.Model):
         if not line or not line.is_work_day or self.is_public_holiday(check_date):
             return 0.0
         gross = line.hour_to - line.hour_from
-        break_h = (line.break_minutes or 0) / 60.0
+        break_h = 0.0
+        if line.break_minutes:
+            break_h = max(0.0, line.break_hour_to - line.break_hour_from)
         return max(0.0, min(self.work_hours_per_day, gross - break_h))

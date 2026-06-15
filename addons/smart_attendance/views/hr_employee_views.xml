@@ -74,6 +74,7 @@
                     </group>
                     <group groups="smart_attendance.group_smart_attendance_officer">
                         <group string="Management">
+                            <field name="attendance_shift_policy"/>
                             <label for="attendance_manager_id" string="Attendance Manager"/>
                             <div class="o_row">
                                 <field name="attendance_manager_id" class="oe_inline"/>
@@ -95,6 +96,9 @@
                             <field name="check_in"/>
                             <field name="check_out"/>
                             <field name="worked_hours" widget="float_time"/>
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="overtime_note"/>
                         </tree>
                     </field>
                 </page>

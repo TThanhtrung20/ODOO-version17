@@ -79,7 +79,7 @@ class SmartInboundReceipt(models.Model):
         check_company=True,
     )
     picking_name = fields.Char(
-        string="Stock Receipt",
+        string="Stock Receipt No.",
         related="picking_id.name",
         readonly=True,
     )
@@ -104,7 +104,7 @@ class SmartInboundReceipt(models.Model):
     )
     picking_id = fields.Many2one(
         "stock.picking",
-        string="Stock Receipt",
+        string="Linked Stock Receipt",
         readonly=True,
         copy=False,
     )

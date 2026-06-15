@@ -43,8 +43,16 @@ class SmartAttendanceLeaveRequest(models.Model):
         default="monthly_paid",
         tracking=True,
     )
-    date_from = fields.Date(required=True, tracking=True)
-    date_to = fields.Date(required=True, tracking=True)
+    date_from = fields.Date(
+        required=True,
+        tracking=True,
+        default=lambda self: fields.Date.context_today(self),
+    )
+    date_to = fields.Date(
+        required=True,
+        tracking=True,
+        default=lambda self: fields.Date.context_today(self),
+    )
     days_count = fields.Float(
         string="Days",
         compute="_compute_days_count",
@@ -117,7 +125,7 @@ class SmartAttendanceLeaveRequest(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.user.has_group("smart_attendance.group_smart_attendance_officer"):
+        if not self.env.su and not self.env.user.has_group("smart_attendance.group_smart_attendance_officer"):
             for request in self:
                 if request.employee_id.user_id != self.env.user:
                     raise UserError(_("You can only manage your own requests."))
@@ -126,14 +134,15 @@ class SmartAttendanceLeaveRequest(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        for request in self:
-            if request.state != "draft":
-                raise UserError(_("Only draft requests can be deleted."))
-            if (
-                request.employee_id.user_id != self.env.user
-                and not self.env.user.has_group("smart_attendance.group_smart_attendance_officer")
-            ):
-                raise UserError(_("You can only delete your own requests."))
+        if not self.env.su:
+            for request in self:
+                if request.state != "draft":
+                    raise UserError(_("Only draft requests can be deleted."))
+                if (
+                    request.employee_id.user_id != self.env.user
+                    and not self.env.user.has_group("smart_attendance.group_smart_attendance_officer")
+                ):
+                    raise UserError(_("You can only delete your own requests."))
         return super().unlink()
 
     def _check_can_edit_own(self):

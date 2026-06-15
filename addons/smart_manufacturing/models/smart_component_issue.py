@@ -60,12 +60,14 @@ class SmartComponentIssue(models.Model):
 
     def action_confirm_picked_lines(self):
         res = super().action_confirm_picked_lines()
-        self.filtered("production_id")._notify_production_pick()
+        for issue in self.filtered("production_id"):
+            issue._notify_production_pick()
         return res
 
     def action_confirm(self):
         res = super().action_confirm()
-        self.filtered("production_id")._notify_production_pick()
+        for issue in self.filtered("production_id"):
+            issue._notify_production_pick()
         return res
 
     def _notify_production_pick(self):

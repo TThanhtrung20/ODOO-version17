@@ -128,11 +128,12 @@ class SmartNvlsxImporter(models.AbstractModel):
         for data in rows:
             key = f"NVLSX|{sheet_name}|{data['row']}"
             try:
-                if skip_existing and Request.search([("nvlsx_import_key", "=", key)], limit=1):
-                    stats["skipped"] += 1
-                    continue
-                self._create_from_row(data, sheet_name, key)
-                stats["created"] += 1
+                with self.env.cr.savepoint():
+                    if skip_existing and Request.search([("nvlsx_import_key", "=", key)], limit=1):
+                        stats["skipped"] += 1
+                        continue
+                    self._create_from_row(data, sheet_name, key)
+                    stats["created"] += 1
                 if stats["created"] % 100 == 0:
                     self.env.cr.commit()
             except Exception as exc:
@@ -269,13 +270,13 @@ class SmartNvlsxImporter(models.AbstractModel):
         vals = {
             "name": name,
             "default_code": code,
-            "type": "consu",
             "purchase_ok": True,
             **product_storable_vals(self.env, storable=True),
             "uom_id": uom.id,
             "uom_po_id": uom.id,
             "standard_price": data["unit_price"] or 0.0,
         }
+        vals["type"] = "consu" if "is_storable" in Product._fields else "product"
         if warehouse:
             vals["company_id"] = warehouse.company_id.id
             vals["smart_warehouse_id"] = warehouse.id

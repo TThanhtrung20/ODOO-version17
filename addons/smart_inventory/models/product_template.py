@@ -10,6 +10,36 @@ from .product_compat import (
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
+    @api.model
+    def _smart_length_uom(self):
+        return self.env.ref("uom.product_uom_meter", raise_if_not_found=False)
+
+    @api.model
+    def _smart_unit_uom(self):
+        return self.env.ref("uom.product_uom_unit", raise_if_not_found=False)
+
+    @api.model
+    def _smart_name_suggests_length_uom(self, name):
+        text = (name or "").casefold()
+        return any(keyword in text for keyword in ("day ", "day dien", "day cap", "dây", "cáp", "cable", "wire"))
+
+    @api.model
+    def _smart_apply_length_uom_defaults(self, vals):
+        if not self._smart_name_suggests_length_uom(vals.get("name")):
+            return vals
+        meter = self._smart_length_uom()
+        unit = self._smart_unit_uom()
+        if not meter:
+            return vals
+        vals = dict(vals)
+        current_uom_id = vals.get("uom_id")
+        current_po_uom_id = vals.get("uom_po_id")
+        if not current_uom_id or (unit and current_uom_id == unit.id):
+            vals["uom_id"] = meter.id
+        if not current_po_uom_id or (unit and current_po_uom_id == unit.id):
+            vals["uom_po_id"] = vals.get("uom_id", meter.id)
+        return vals
+
     smart_is_storable_compat = fields.Boolean(
         string="Storable (compat)",
         compute="_compute_smart_is_storable_compat",
@@ -44,9 +74,8 @@ class ProductTemplate(models.Model):
     )
     smart_warehouse_id = fields.Many2one(
         "stock.warehouse",
-        string="Warehouse",
+        string="Smart Warehouse",
         default=lambda self: self._default_smart_warehouse_id(),
-        check_company=True,
         help="Stock status and on-hand quantity are calculated for this warehouse.",
     )
     smart_qty_available = fields.Float(
@@ -105,7 +134,7 @@ class ProductTemplate(models.Model):
         users = self.env["res.users"]
         prepared = []
         for vals in vals_list:
-            vals = dict(vals)
+            vals = self._smart_apply_length_uom_defaults(vals)
             company_id = vals.get("company_id", self.env.company.id)
             wh_id = vals.get("smart_warehouse_id")
             if wh_id:
@@ -120,6 +149,10 @@ class ProductTemplate(models.Model):
         return super().create(prepared)
 
     def write(self, vals):
+        if vals.get("name") and "uom_id" not in vals and "uom_po_id" not in vals:
+            unit = self._smart_unit_uom()
+            if unit and all(product.uom_id.id == unit.id for product in self):
+                vals = self._smart_apply_length_uom_defaults(vals)
         if "smart_warehouse_id" in vals and vals["smart_warehouse_id"]:
             company_id = vals.get("company_id")
             if company_id is None and len(self) == 1:

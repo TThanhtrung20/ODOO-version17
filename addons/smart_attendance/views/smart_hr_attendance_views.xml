@@ -7,10 +7,20 @@
         <field name="arch" type="xml">
             <tree string="Attendances" decoration-success="color == 10" decoration-danger="color == 1" duplicate="false">
                 <field name="can_edit_times" column_invisible="1"/>
+                <button
+                    name="action_open_edit_times_wizard"
+                    type="object"
+                    icon="fa-pencil"
+                    title="Edit times"
+                    invisible="not can_edit_times"
+                />
                 <field name="employee_id" readonly="not can_edit_times"/>
                 <field name="check_in" readonly="not can_edit_times"/>
                 <field name="check_out" readonly="not can_edit_times"/>
                 <field name="worked_hours" widget="float_time"/>
+                <field name="actual_hours" widget="float_time" optional="show"/>
+                <field name="overtime_hours" widget="float_time" optional="show"/>
+                <field name="overtime_note" optional="show"/>
                 <field name="expected_hours" widget="float_time" optional="show"/>
                 <field name="is_late" optional="show"/>
                 <field name="is_early_leave" optional="show"/>
@@ -27,8 +37,24 @@
         <field name="model">smart.hr.attendance</field>
         <field name="arch" type="xml">
             <form string="Attendance" duplicate="false">
+                <header>
+                    <button
+                        name="action_open_edit_times_wizard"
+                        string="Edit times"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="not can_edit_times"
+                    />
+                </header>
                 <sheet>
                     <field name="can_edit_times" invisible="1"/>
+                    <button
+                        name="action_open_edit_times_wizard"
+                        string="Edit times"
+                        type="object"
+                        class="btn-primary mb-3"
+                        invisible="not can_edit_times"
+                    />
                     <group>
                         <group>
                             <field name="employee_id" readonly="not can_edit_times"/>
@@ -38,6 +64,9 @@
                         </group>
                         <group>
                             <field name="worked_hours" widget="float_time"/>
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="overtime_note"/>
                             <field name="expected_hours" widget="float_time"/>
                             <field name="is_late"/>
                             <field name="is_early_leave"/>
@@ -106,6 +135,7 @@
                 <field name="employee_id" type="row"/>
                 <field name="check_in" interval="week" type="col"/>
                 <field name="worked_hours" type="measure" widget="float_time"/>
+                <field name="overtime_hours" type="measure" widget="float_time"/>
             </graph>
         </field>
     </record>
@@ -118,6 +148,7 @@
                 <field name="employee_id" type="row"/>
                 <field name="check_in" type="col" interval="month"/>
                 <field name="worked_hours" type="measure" widget="float_time"/>
+                <field name="overtime_hours" type="measure" widget="float_time"/>
             </pivot>
         </field>
     </record>

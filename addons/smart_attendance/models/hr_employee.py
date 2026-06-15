@@ -17,6 +17,17 @@ class HrEmployee(models.Model):
         help="User who can correct this employee's check-in/out on the attendance form.",
         tracking=True,
     )
+    attendance_shift_policy = fields.Selection(
+        selection=[
+            ("standard", "Standard 8h/day"),
+            ("guard_24h", "Security 24h"),
+        ],
+        string="Attendance policy",
+        default="standard",
+        required=True,
+        tracking=True,
+        help="Standard staff are paid up to the configured daily hours; extra time is tracked as overtime. Security 24h staff are paid by their full shift duration.",
+    )
     attendance_admin_user = fields.Boolean(
         string="Attendance administrator",
         compute="_compute_attendance_admin_user",
@@ -217,7 +228,9 @@ class HrEmployee(models.Model):
             if not user.has_group("smart_attendance.group_smart_attendance_officer"):
                 raise UserError(_("You cannot change attendance for this employee."))
 
-        action_date = fields.Datetime.now()
+        action_date = fields.Datetime.to_datetime(
+            self.env.context.get("smart_attendance_action_date")
+        ) or fields.Datetime.now()
         config = self.company_id.smart_attendance_config()
         schedule_warning = False
         Attendance = self.env["smart.hr.attendance"].sudo()

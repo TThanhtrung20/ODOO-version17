@@ -43,6 +43,8 @@
                                     <field name="is_work_day"/>
                                     <field name="hour_from" widget="float_time"/>
                                     <field name="hour_to" widget="float_time"/>
+                                    <field name="break_hour_from" widget="float_time"/>
+                                    <field name="break_hour_to" widget="float_time"/>
                                     <field name="break_minutes"/>
                                 </tree>
                             </field>

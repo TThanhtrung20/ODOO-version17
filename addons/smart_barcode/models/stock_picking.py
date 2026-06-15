@@ -12,6 +12,15 @@ class StockPicking(models.Model):
         readonly=True,
         copy=False,
     )
+    scanned_document = fields.Binary(
+        string="Scanned Document",
+        attachment=True,
+        copy=False,
+    )
+    scanned_fname = fields.Char(
+        string="Document Filename",
+        copy=False,
+    )
 
     def action_smart_barcode_scan_wizard(self):
         self.ensure_one()
@@ -45,6 +54,12 @@ class StockPicking(models.Model):
         product = Product.search([("barcode", "=", barcode)], limit=1)
         if not product:
             product = Product.search([("default_code", "=", barcode)], limit=1)
+        if not product:
+            product = Product.search([("name", "=", barcode)], limit=1)
+        if not product:
+            products = Product.search([("name", "ilike", barcode)], limit=2)
+            if len(products) == 1:
+                product = products
         if product:
             return "product", product
 
@@ -96,7 +111,7 @@ class StockPicking(models.Model):
             "total": total,
         }
 
-    def smart_process_barcode(self, barcode):
+    def smart_process_barcode(self, barcode, qty=1.0):
         """Process one scan; returns user message."""
         self.ensure_one()
         if self.state in ("done", "cancel"):
@@ -104,7 +119,7 @@ class StockPicking(models.Model):
 
         kind, record = self._smart_resolve_barcode(barcode)
         if kind == "product":
-            return self._smart_add_product_move(record)
+            return self._smart_add_product_move(record, qty=qty)
         unit = record
         state_label = dict(unit._fields["state"].selection).get(unit.state, unit.state)
         return _(

@@ -10,6 +10,7 @@
                     <field name="inbound_receipt_id" invisible="not inbound_receipt_id"/>
                     <field name="component_receipt_id" invisible="not component_receipt_id"/>
                     <field name="barcode"
+                           widget="barcode_camera"
                            placeholder="Component code, name, or unit serial — then Add"/>
                 </group>
                 <group invisible="not last_message">

@@ -1,8 +1,6 @@
 /** @odoo-module */
 
 import { Component, useState } from "@odoo/owl";
-import { Dropdown } from "@web/core/dropdown/dropdown";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -13,7 +11,6 @@ import { _t } from "@web/core/l10n/translation";
 const { DateTime } = luxon;
 
 export class SmartAttendanceMenu extends Component {
-    static components = { Dropdown, DropdownItem };
     static props = [];
     static template = "smart_attendance.AttendanceMenu";
 
@@ -34,6 +31,8 @@ export class SmartAttendanceMenu extends Component {
             totalToday: _t("Total today"),
             checkIn: _t("Check in"),
             checkOut: _t("Check out"),
+            checkInSuccess: _t("Check in thành công"),
+            checkOutSuccess: _t("Check out thành công"),
             setupHint: _t(
                 "Your login is not linked to any employee. Open an employee form and set the User field, or use Link my login."
             ),
@@ -78,13 +77,20 @@ export class SmartAttendanceMenu extends Component {
         this.action.doAction("hr.open_view_employee_list_my");
     }
 
-    async checking(latitude = false, longitude = false) {
+    async checking(latitude = false, longitude = false, wasCheckedIn = this.state.checkedIn) {
         try {
             await this.rpc("/smart_attendance/systray_check_in_out", {
                 latitude,
                 longitude,
             });
             await this.searchReadEmployee();
+            this.notification.add(
+                wasCheckedIn ? this.labels.checkOutSuccess : this.labels.checkInSuccess,
+                {
+                    title: this.labels.attendance,
+                    type: "success",
+                }
+            );
         } catch (error) {
             if (error instanceof ConnectionLostError) {
                 this.notification.add(
@@ -103,23 +109,23 @@ export class SmartAttendanceMenu extends Component {
     }
 
     async signInOut() {
-        document.body.click();
         if (this._attendanceInProgress) {
             return;
         }
         this._attendanceInProgress = true;
+        const wasCheckedIn = this.state.checkedIn;
         if (!isIosApp() && navigator.onLine && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 async ({ coords: { latitude, longitude } }) => {
-                    await this.checking(latitude, longitude);
+                    await this.checking(latitude, longitude, wasCheckedIn);
                 },
                 async () => {
-                    await this.checking();
+                    await this.checking(false, false, wasCheckedIn);
                 },
                 { enableHighAccuracy: true, timeout: 10000 }
             );
         } else {
-            await this.checking();
+            await this.checking(false, false, wasCheckedIn);
         }
     }
 }

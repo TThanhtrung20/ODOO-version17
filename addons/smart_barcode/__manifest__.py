@@ -1,6 +1,6 @@
 {
     "name": "Smart Barcode",
-    "version": "1.0.2",
+    "version": "1.0.5",
     "author": "LongDevLor",
     "category": "Inventory/Inventory",
     "summary": "Free barcode scanning for transfers (Community)",

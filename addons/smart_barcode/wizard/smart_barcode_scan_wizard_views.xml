@@ -8,13 +8,19 @@
             <form string="Scan Barcode">
                 <group>
                     <field name="picking_id"/>
-                    <field name="barcode" placeholder="Scan with USB scanner or type code, then click Add"/>
+                    <field name="quantity"/>
+                    <field name="barcode"
+                           widget="barcode_camera"
+                           placeholder="Scan barcode or type product code"/>
+                    <field name="product_id"
+                           placeholder="Or search product manually"/>
+                    <field name="product_uom_id" invisible="not product_id"/>
                 </group>
                 <group invisible="not last_message">
                     <field name="last_message" nolabel="1" colspan="2"/>
                 </group>
                 <footer>
-                    <button name="action_scan" type="object" string="Add" class="btn-primary"/>
+                    <button name="action_scan" type="object" string="Add &amp; Scan Next" class="btn-primary"/>
                     <button name="action_done" type="object" string="Close" class="btn-secondary"/>
                 </footer>
             </form>

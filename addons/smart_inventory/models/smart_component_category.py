@@ -10,7 +10,7 @@ class SmartComponentCategory(models.Model):
     _rec_name = "complete_name"
 
     name = fields.Char(string="Category Name", required=True, translate=True)
-    complete_name = fields.Char(compute="_compute_complete_name", store=True)
+    complete_name = fields.Char(compute="_compute_complete_name", store=True, recursive=True)
     code = fields.Char(
         string="Category Code",
         help="Short code for filtering, e.g. VS, ELEC",

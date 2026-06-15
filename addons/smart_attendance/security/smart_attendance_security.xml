@@ -30,6 +30,14 @@
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
+    <record id="group_smart_attendance_founder" model="res.groups">
+        <field name="name">Founder: Edit attendance times</field>
+        <field name="category_id" ref="module_category_smart_attendance"/>
+        <field name="comment">ON permission: can correct check-in/out times, including own attendance records.</field>
+        <field name="implied_ids" eval="[(4, ref('group_smart_attendance_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
     <record id="base.default_user" model="res.users">
         <field name="groups_id" eval="[(4, ref('group_smart_attendance_manager'))]"/>
     </record>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Manufacturing Order Form View - Enhanced Components Tab -->
+    <record id="mrp_production_form_view_enhanced" model="ir.ui.view">
+        <field name="name">mrp.production.form.enhanced</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            
+            <!-- Thêm helper text phía trên notebook để hướng dẫn user -->
+            <xpath expr="//notebook" position="before">
+                <div class="alert alert-info" role="alert" 
+                     invisible="state != 'draft' or move_raw_ids">
+                    <strong>💡 Mẹo:</strong> Danh sách linh kiện sẽ tự động hiển thị trong tab <strong>"Components"</strong> 
+                    bên dưới khi bạn chọn sản phẩm và BOM. Nếu chưa thấy, hãy kiểm tra lại BOM của sản phẩm.
+                </div>
+            </xpath>
+            
+            <!-- Làm nổi bật tab Components -->
+            <xpath expr="//page[@name='components']" position="attributes">
+                <attribute name="string">📦 Components (Linh kiện)</attribute>
+            </xpath>
+            
+            <!-- Thêm thông tin tổng quan về components -->
+            <xpath expr="//page[@name='components']" position="inside">
+                <div class="alert alert-success" role="alert" 
+                     invisible="not move_raw_ids">
+                    <strong>✅ Đã load được <field name="move_raw_ids" readonly="1" 
+                        widget="statinfo" string="linh kiện"/> từ BOM</strong>
+                </div>
+            </xpath>
+            
+        </field>
+    </record>
+
+    <!-- Manufacturing Order Tree View - Thêm smart indicator -->
+    <record id="mrp_production_tree_view_enhanced" model="ir.ui.view">
+        <field name="name">mrp.production.tree.enhanced</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            
+            <!-- Thêm cột số lượng components -->
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="move_raw_ids" string="Số linh kiện" optional="show" 
+                       widget="badge" decoration-success="move_raw_ids"/>
+            </xpath>
+            
+        </field>
+    </record>
+
+</odoo>
