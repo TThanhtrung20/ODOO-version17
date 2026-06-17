@@ -106,6 +106,14 @@ class SmartComponentIssue(models.Model):
         copy=False,
     )
     usage_count = fields.Integer(compute="_compute_usage_count")
+    component_picker = fields.Char(
+        string="Component Picker",
+        compute="_compute_component_picker",
+    )
+
+    def _compute_component_picker(self):
+        for issue in self:
+            issue.component_picker = ""
 
     @api.depends("line_ids")
     def _compute_line_count(self):
@@ -273,6 +281,58 @@ class SmartComponentIssue(models.Model):
             "view_mode": "tree",
             "domain": [("issue_id", "=", self.id)],
         }
+
+    def action_open_component_picker(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "smart_component_issue_picker",
+            "name": _("Pick Components"),
+            "params": {"issue_id": self.id},
+        }
+
+    def action_picker_add_component(self, component_id):
+        self.ensure_one()
+        if self.state not in ("draft", "partial"):
+            raise UserError(_("You can only add components on draft or partially picked issues."))
+        component = self.env["smart.component"].browse(component_id).exists()
+        if not component:
+            raise UserError(_("Select a component to add."))
+        if self.warehouse_id and component.warehouse_id and component.warehouse_id != self.warehouse_id:
+            raise UserError(_("This component belongs to another warehouse."))
+
+        line_vals = {
+            "issue_id": self.id,
+            "component_id": component.id,
+            "product_tmpl_id": self.product_tmpl_id.id if self.product_tmpl_id else False,
+            "product_id": self.product_id.id if self.product_id else False,
+        }
+        if component.use_unit_tracking:
+            used_codes = set()
+            for line in self.line_ids.filtered(lambda ln: ln.component_id == component):
+                used_codes.update(line._parse_unit_codes(strict=False))
+            unit = component.unit_ids.filtered(
+                lambda item: item.state == "in_stock" and item.unit_code not in used_codes
+            )[:1]
+            if not unit:
+                raise UserError(_("No available unit code for %s.") % component.display_name)
+            line_vals.update(
+                {
+                    "quantity": 1.0,
+                    "unit_codes_text": unit.unit_code,
+                }
+            )
+        else:
+            existing = self.line_ids.filtered(
+                lambda ln: ln.component_id == component and not ln.usage_id
+            )[:1]
+            if existing:
+                existing.quantity += 1.0
+                return True
+            line_vals["quantity"] = 1.0
+
+        self.env["smart.component.issue.line"].create(line_vals)
+        return True
 
     @api.model
     def _prepare_from_product_component_lines(self, component_lines, warehouse=None):
@@ -549,6 +609,13 @@ class SmartComponentIssueLine(models.Model):
 
         picker = self.picked_by_id or self.env.user
         picked_at = self.picked_at or fields.Datetime.now()
+        pick_vals = {}
+        if not self.picked_by_id:
+            pick_vals["picked_by_id"] = picker.id
+        if not self.picked_at:
+            pick_vals["picked_at"] = picked_at
+        if pick_vals:
+            self.write(pick_vals)
 
         if self.component_id.use_unit_tracking:
             units = self._resolve_unit_ids()

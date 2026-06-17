@@ -5,6 +5,7 @@ from . import ir_actions_act_window
 from . import stock_picking
 from . import stock_picking_type
 from . import res_users
+from . import product_category
 from . import smart_component_category
 from . import smart_component_unit
 from . import smart_component

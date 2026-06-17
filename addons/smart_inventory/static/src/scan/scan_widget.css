@@ -1,0 +1,37 @@
+.o_smart_scan_uploader {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.o_smart_scan_uploader > .o_field_binary {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.o_smart_capture_button {
+    flex: 0 0 auto;
+}
+
+.o_smart_capture_dialog {
+    min-height: 16rem;
+}
+
+.o_smart_capture_video {
+    background: #111827;
+    border-radius: 0.25rem;
+    display: block;
+    max-height: 68vh;
+    object-fit: contain;
+    width: 100%;
+}
+
+.o_smart_barcode_camera_field {
+    max-width: 100%;
+}
+
+.o_smart_barcode_camera_field .o_field_widget,
+.o_smart_barcode_camera_field .o_input {
+    min-width: 0;
+}

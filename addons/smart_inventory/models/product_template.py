@@ -40,6 +40,19 @@ class ProductTemplate(models.Model):
             vals["uom_po_id"] = vals.get("uom_id", meter.id)
         return vals
 
+    @api.model
+    def _smart_apply_category_threshold_defaults(self, vals):
+        category_id = vals.get("categ_id")
+        if not category_id:
+            return vals
+        category = self.env["product.category"].browse(category_id).exists()
+        if not category:
+            return vals
+        vals = dict(vals)
+        for field_name, value in category._smart_prepare_product_threshold_vals().items():
+            vals.setdefault(field_name, value)
+        return vals
+
     smart_is_storable_compat = fields.Boolean(
         string="Storable (compat)",
         compute="_compute_smart_is_storable_compat",
@@ -135,6 +148,7 @@ class ProductTemplate(models.Model):
         prepared = []
         for vals in vals_list:
             vals = self._smart_apply_length_uom_defaults(vals)
+            vals = self._smart_apply_category_threshold_defaults(vals)
             company_id = vals.get("company_id", self.env.company.id)
             wh_id = vals.get("smart_warehouse_id")
             if wh_id:
@@ -273,6 +287,24 @@ class ProductTemplate(models.Model):
             "view_mode": "tree,form",
             "domain": [("product_tmpl_id", "=", self.id)],
             "context": {"default_product_tmpl_id": self.id},
+        }
+
+    def action_open_component_builder(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "smart_component_builder",
+            "target": "current",
+            "context": {
+                "active_model": "product.template",
+                "active_id": self.id,
+                "smart_product_tmpl_id": self.id,
+                "smart_product_id": False,
+            },
+            "params": {
+                "product_tmpl_id": self.id,
+                "product_id": False,
+            },
         }
 
     def _get_smart_qty_available(self):

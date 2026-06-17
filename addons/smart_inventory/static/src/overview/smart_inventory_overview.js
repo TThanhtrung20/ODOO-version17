@@ -12,6 +12,8 @@ const KPI_LABELS = {
     waiting: _t("Waiting"),
     late: _t("Late"),
     alerts: _t("Stock Alerts"),
+    forecast: _t("Forecast Cover"),
+    reorder: _t("Reorder Qty"),
 };
 
 const QUICK_LINK_LABELS = {
@@ -45,6 +47,9 @@ const BREAKDOWN_LABELS = {
     draft: _t("Draft"),
     partial: _t("Partial"),
     open: _t("Open"),
+    risk: _t("At risk"),
+    days: _t("Days cover"),
+    reorder: _t("Units to reorder"),
 };
 
 export class SmartInventoryOverview extends Component {

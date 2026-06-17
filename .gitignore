@@ -27,3 +27,6 @@ build/
 # Scripts kiểm tra tạm
 check_*.py
 verify_*.py
+
+# Database backups
+backups/*.sql

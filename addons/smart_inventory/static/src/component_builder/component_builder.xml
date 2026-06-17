@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="smart_inventory.ComponentBuilder">
+        <div class="o_smart_component_builder">
+            <header class="o_smart_builder_header">
+                <div>
+                    <div class="o_smart_builder_kicker">Component Builder</div>
+                    <h1 t-esc="state.data.target.name || 'Product'"/>
+                </div>
+                <div class="o_smart_builder_summary">
+                    <span><t t-esc="lineCount"/> lines</span>
+                    <span><t t-esc="totalQuantity"/> qty</span>
+                </div>
+            </header>
+
+            <div class="o_smart_builder_body" t-if="!state.loading">
+                <section class="o_smart_builder_catalog">
+                    <div class="o_smart_builder_toolbar">
+                        <div class="o_smart_builder_search">
+                            <i class="fa fa-search"/>
+                            <input type="search"
+                                   placeholder="Search components"
+                                   t-att-value="state.search"
+                                   t-on-input="onSearchInput"
+                                   t-on-keydown="onSearchKeydown"/>
+                        </div>
+                        <button class="btn btn-secondary" t-on-click="loadData">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                    <select class="form-select o_smart_builder_category"
+                            t-att-value="state.categoryId"
+                            t-on-change="onCategoryChange">
+                        <option value="">All categories</option>
+                        <t t-foreach="state.data.categories" t-as="category" t-key="category.id">
+                            <option t-att-value="category.id" t-esc="category.name"/>
+                        </t>
+                    </select>
+
+                    <div class="o_smart_component_catalog_list">
+                        <t t-foreach="state.data.components" t-as="component" t-key="component.id">
+                            <article class="o_smart_component_card"
+                                     draggable="true"
+                                     t-on-dragstart="(ev) => this.onDragStart(ev, component)">
+                                <button class="o_smart_component_add"
+                                        title="Add"
+                                        t-on-click="() => this.addComponent(component.id)">
+                                    <i class="fa fa-plus"/>
+                                </button>
+                                <div class="o_smart_component_title">
+                                    <span t-esc="component.name"/>
+                                </div>
+                                <div class="o_smart_component_meta">
+                                    <span t-if="component.code" t-esc="component.code"/>
+                                    <span t-if="component.category" t-esc="component.category"/>
+                                </div>
+                                <div class="o_smart_component_stock">
+                                    <span>On hand</span>
+                                    <strong><t t-esc="component.available"/> <t t-esc="component.uom"/></strong>
+                                </div>
+                            </article>
+                        </t>
+                    </div>
+                </section>
+
+                <section class="o_smart_builder_bom"
+                         t-on-dragover="onDragOver"
+                         t-on-drop="onDrop">
+                    <div class="o_smart_builder_panel_title">
+                        <h2>Product components</h2>
+                        <span>Drop here</span>
+                    </div>
+                    <div class="o_smart_bom_lines" t-if="state.data.lines.length">
+                        <t t-foreach="state.data.lines" t-as="line" t-key="line.id">
+                            <article t-att-class="'o_smart_bom_line' + (line.locked ? ' o_smart_bom_line_locked' : '')">
+                                <div class="o_smart_bom_line_main">
+                                    <div>
+                                        <strong t-esc="line.component_name"/>
+                                        <div class="o_smart_component_meta">
+                                            <span t-if="line.component_code" t-esc="line.component_code"/>
+                                            <span t-if="line.category" t-esc="line.category"/>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-link text-danger"
+                                            title="Remove"
+                                            t-on-click="() => this.removeLine(line)">
+                                        <i class="fa fa-trash"/>
+                                    </button>
+                                </div>
+                                <div class="o_smart_bom_line_controls">
+                                    <label>Qty</label>
+                                    <input type="number"
+                                           min="0.01"
+                                           step="0.01"
+                                           t-att-value="line.quantity"
+                                           t-att-disabled="line.locked"
+                                           t-on-change="(ev) => this.updateQuantity(line, ev)"/>
+                                    <span t-esc="line.uom"/>
+                                    <span class="o_smart_bom_stock">Stock: <t t-esc="line.available"/></span>
+                                </div>
+                                <div class="o_smart_bom_lock" t-if="line.locked">
+                                    <i class="fa fa-lock"/>
+                                    <span t-esc="line.issue_name || 'Issued'"/>
+                                </div>
+                            </article>
+                        </t>
+                    </div>
+                    <div class="o_smart_bom_empty" t-if="!state.data.lines.length">
+                        <i class="fa fa-arrow-left"/>
+                        <span>No components selected</span>
+                    </div>
+                </section>
+            </div>
+
+            <div class="o_smart_builder_loading" t-if="state.loading">
+                <i class="fa fa-spinner fa-spin"/>
+            </div>
+        </div>
+    </t>
+</templates>

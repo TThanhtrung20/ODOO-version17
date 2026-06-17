@@ -83,10 +83,14 @@
 
                     <group string="Components" invisible="product_variant_count &gt; 1">
                         <group>
+                            <button name="action_open_component_builder"
+                                    type="object"
+                                    string="Component Builder"
+                                    class="btn-primary"/>
                             <button name="action_create_component_issue"
                                     type="object"
                                     string="Create Component Issue"
-                                    class="btn-primary"
+                                    class="btn-secondary"
                                     invisible="smart_planned_component_count == 0"
                                     groups="stock.group_stock_user"/>
                             <button type="action"
@@ -117,10 +121,14 @@
                             Select a variant for each component line. Configure attributes on the tab above to create variants.
                         </p>
                         <group>
+                            <button name="action_open_component_builder"
+                                    type="object"
+                                    string="Component Builder"
+                                    class="btn-primary"/>
                             <button name="action_create_component_issue"
                                     type="object"
                                     string="Create Component Issue"
-                                    class="btn-primary"
+                                    class="btn-secondary"
                                     invisible="smart_planned_component_count == 0"
                                     groups="stock.group_stock_user"/>
                             <button type="action"
@@ -201,10 +209,14 @@
                         <field name="product_tmpl_id" readonly="1" nolabel="1"/>
                     </group>
                     <group>
+                        <button name="action_open_component_builder"
+                                type="object"
+                                string="Component Builder"
+                                class="btn-primary"/>
                         <button name="action_create_component_issue"
                                 type="object"
                                 string="Create Component Issue"
-                                class="btn-primary"
+                                class="btn-secondary"
                                 invisible="smart_planned_component_count == 0"
                                 groups="stock.group_stock_user"/>
                         <button name="action_view_component_issues"

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="smart_inventory.SmartComponentIssuePicker" owl="1">
+        <div class="o_smart_issue_picker_action">
+            <header class="o_smart_issue_picker_header">
+                <div>
+                    <div class="o_smart_issue_picker_kicker">Phiếu lấy vật tư sản xuất</div>
+                    <h1 t-esc="state.issue.name || 'Pick Components'"/>
+                </div>
+                <button type="button" class="btn btn-secondary" t-on-click="openIssue">
+                    <i class="fa fa-arrow-left"/>
+                    <span>Quay lại phiếu</span>
+                </button>
+            </header>
+
+            <div class="o_smart_issue_picker">
+                <section class="o_smart_issue_picker_catalog">
+                    <div class="o_smart_issue_picker_toolbar">
+                        <div class="o_smart_issue_picker_search">
+                            <i class="fa fa-search"/>
+                            <input type="search"
+                                   placeholder="Tìm vật tư"
+                                   t-att-value="state.search"
+                                   t-on-input="onSearchInput"
+                                   t-on-keydown="onSearchKeydown"/>
+                        </div>
+                        <button type="button" class="btn btn-secondary" t-on-click="loadComponents">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                    <div class="o_smart_issue_picker_list" t-if="!state.loading">
+                        <article t-foreach="state.components"
+                                 t-as="component"
+                                 t-key="component.id"
+                                 class="o_smart_issue_picker_card"
+                                 draggable="true"
+                                 t-on-dragstart="(ev) => this.onDragStart(ev, component)"
+                                 t-on-dblclick="() => this.addComponent(component.id)">
+                            <div class="o_smart_issue_picker_name" t-esc="component.display_name"/>
+                            <div class="o_smart_issue_picker_meta">
+                                <span t-if="component.code" t-esc="component.code"/>
+                                <span t-if="component.category_complete_name"
+                                      t-esc="component.category_complete_name"/>
+                            </div>
+                            <div class="o_smart_issue_picker_stock">
+                                <span>Tồn</span>
+                                <strong>
+                                    <t t-esc="component.qty_available"/>
+                                    <t t-esc="component.use_unit_tracking ? 'units' : component.uom"/>
+                                </strong>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="o_smart_issue_picker_loading" t-if="state.loading">
+                        <i class="fa fa-spinner fa-spin"/>
+                    </div>
+                </section>
+
+                <section class="o_smart_issue_picker_dropzone"
+                         t-att-class="{ 'o_smart_issue_picker_saving': state.saving }"
+                         t-on-dragover="onDragOver"
+                         t-on-drop="onDrop">
+                    <div>
+                        <i class="fa fa-arrow-right"/>
+                        <strong>Kéo vật tư vào đây</strong>
+                    </div>
+                    <div class="o_smart_issue_picker_lines">
+                        <article t-foreach="state.lines" t-as="line" t-key="line.id">
+                            <strong t-esc="line.component_id[1]"/>
+                            <span><t t-esc="line.quantity"/> qty</span>
+                            <span t-if="line.unit_codes_text" t-esc="line.unit_codes_text"/>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -80,8 +80,8 @@ class SmartComponentUnit(models.Model):
     @api.constrains("state", "product_tmpl_id", "product_id")
     def _check_used_assignment(self):
         for unit in self:
-            if unit.state == "used" and not unit.product_tmpl_id:
-                raise ValidationError(_("A unit in use must be linked to a product."))
+            if unit.state == "used" and unit.component_line_id and not unit.product_tmpl_id:
+                raise ValidationError(_("A unit installed on a product must be linked to that product."))
 
     def _assign_to_product(self, product_tmpl, product, line):
         self.ensure_one()
@@ -90,6 +90,10 @@ class SmartComponentUnit(models.Model):
                 _("Unit %(code)s is not available (status: %(state)s).")
                 % {"code": self.unit_code, "state": dict(self._fields["state"].selection).get(self.state)}
             )
+        if line and not product_tmpl:
+            product_tmpl = line.product_tmpl_id
+        if line and not product:
+            product = line.product_id
         self.write(
             {
                 "state": "used",

@@ -2,12 +2,12 @@
 <odoo>
 
     <record id="action_report_smart_component_issue" model="ir.actions.report">
-        <field name="name">Component Issue</field>
+        <field name="name">Warehouse Issue Request</field>
         <field name="model">smart.component.issue</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">smart_inventory.report_smart_component_issue_document</field>
         <field name="report_file">smart_inventory.report_smart_component_issue_document</field>
-        <field name="print_report_name">'Component Issue - %s' % (object.name)</field>
+        <field name="print_report_name">'Warehouse Issue Request - %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_smart_component_issue"/>
         <field name="binding_type">report</field>
     </record>
@@ -18,7 +18,7 @@
                 <t t-call="web.external_layout">
                     <div class="page">
                         <h2 class="mb-3">
-                            <span>Component Issue / Phiếu xuất linh kiện</span>
+                            <span>Warehouse Issue Request / Phiếu yêu cầu xuất kho</span>
                             <span class="text-muted" t-field="doc.name"/>
                         </h2>
 

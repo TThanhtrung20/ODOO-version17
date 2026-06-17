@@ -205,3 +205,160 @@ class SmartProductComponentLine(models.Model):
             ("is_consumed", "=", False),
             ("issue_line_id", "=", False),
         ]
+
+    @api.model
+    def _builder_target(self, product_tmpl_id, product_id=False):
+        product_tmpl = self.env["product.template"].browse(product_tmpl_id).exists()
+        if not product_tmpl:
+            raise UserError(_("Select a product before opening the component builder."))
+        product = self.env["product.product"]
+        if product_id:
+            product = self.env["product.product"].browse(product_id).exists()
+            if not product or product.product_tmpl_id != product_tmpl:
+                raise UserError(_("The selected variant does not belong to this product."))
+        return product_tmpl, product
+
+    @api.model
+    def _builder_line_domain(self, product_tmpl_id, product_id=False):
+        domain = [("product_tmpl_id", "=", product_tmpl_id)]
+        if product_id:
+            domain.append(("product_id", "=", product_id))
+        else:
+            domain.append(("product_id", "=", False))
+        return domain
+
+    @api.model
+    def get_component_builder_data(
+        self,
+        product_tmpl_id,
+        product_id=False,
+        search="",
+        category_id=False,
+        limit=80,
+    ):
+        product_tmpl, product = self._builder_target(product_tmpl_id, product_id)
+
+        component_domain = [("active", "=", True)]
+        if search:
+            component_domain += [
+                "|",
+                "|",
+                ("name", "ilike", search),
+                ("code", "ilike", search),
+                ("category_complete_name", "ilike", search),
+            ]
+        if category_id:
+            component_domain.append(("category_id", "child_of", int(category_id)))
+
+        components = self.env["smart.component"].search(
+            component_domain,
+            order="category_id, name",
+            limit=min(int(limit or 80), 200),
+        )
+        lines = self.search(
+            self._builder_line_domain(product_tmpl.id, product.id if product else False),
+            order="id",
+        )
+        categories = self.env["smart.component.category"].search([], order="complete_name, name")
+
+        return {
+            "target": {
+                "product_tmpl_id": product_tmpl.id,
+                "product_id": product.id if product else False,
+                "name": product.display_name if product else product_tmpl.display_name,
+                "mode": "variant" if product else "template",
+            },
+            "categories": [
+                {
+                    "id": category.id,
+                    "name": category.complete_name or category.name,
+                }
+                for category in categories
+            ],
+            "components": [self._builder_component_vals(component) for component in components],
+            "lines": [self._builder_line_vals(line) for line in lines],
+        }
+
+    @api.model
+    def _builder_component_vals(self, component):
+        available = component._available_qty()
+        return {
+            "id": component.id,
+            "name": component.display_name,
+            "code": component.code or "",
+            "category": component.category_id.complete_name or component.category_id.name or "",
+            "use_unit_tracking": component.use_unit_tracking,
+            "available": available,
+            "uom": "units" if component.use_unit_tracking else (component.uom or ""),
+            "standard_price": component.standard_price,
+            "inventory_value": component.inventory_value,
+        }
+
+    @api.model
+    def _builder_line_vals(self, line):
+        return {
+            "id": line.id,
+            "component_id": line.component_id.id,
+            "component_name": line.component_id.display_name,
+            "component_code": line.component_id.code or "",
+            "category": line.component_id.category_id.complete_name or line.component_id.category_id.name or "",
+            "quantity": line.quantity,
+            "available": line.component_qty_on_hand,
+            "uom": "units" if line.component_use_unit_tracking else (line.component_id.uom or ""),
+            "use_unit_tracking": line.component_use_unit_tracking,
+            "is_consumed": line.is_consumed,
+            "issue_name": line.issue_line_id.issue_id.name if line.issue_line_id else "",
+            "locked": bool(line.is_consumed or line.issue_line_id),
+        }
+
+    @api.model
+    def component_builder_add(self, product_tmpl_id, product_id, component_id, quantity=1.0):
+        product_tmpl, product = self._builder_target(product_tmpl_id, product_id)
+        component = self.env["smart.component"].browse(component_id).exists()
+        if not component:
+            raise UserError(_("Select a component to add."))
+        quantity = float(quantity or 1.0)
+        if quantity <= 0:
+            quantity = 1.0
+        existing = self.search(
+            self._builder_line_domain(product_tmpl.id, product.id if product else False)
+            + [
+                ("component_id", "=", component.id),
+                ("is_consumed", "=", False),
+                ("issue_line_id", "=", False),
+            ],
+            limit=1,
+        )
+        if existing and not component.use_unit_tracking:
+            existing.quantity += quantity
+            return self._builder_line_vals(existing)
+        line = self.create(
+            {
+                "product_tmpl_id": product_tmpl.id,
+                "product_id": product.id if product else False,
+                "component_id": component.id,
+                "quantity": quantity,
+            }
+        )
+        return self._builder_line_vals(line)
+
+    @api.model
+    def component_builder_update_quantity(self, line_id, quantity):
+        line = self.browse(line_id).exists()
+        if not line:
+            raise UserError(_("Component line no longer exists."))
+        if line.is_consumed or line.issue_line_id:
+            raise UserError(_("This line is locked."))
+        quantity = float(quantity or 0.0)
+        if quantity <= 0:
+            raise UserError(_("Quantity must be greater than zero."))
+        line.write({"quantity": quantity})
+        return self._builder_line_vals(line)
+
+    @api.model
+    def component_builder_remove(self, line_id):
+        line = self.browse(line_id).exists()
+        if not line:
+            return True
+        line.unlink()
+        return True

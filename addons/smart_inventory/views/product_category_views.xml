@@ -1,0 +1,45 @@
+<odoo>
+
+    <record id="product_category_form_smart_inventory" model="ir.ui.view">
+        <field name="name">product.category.form.smart.inventory</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='first']" position="after">
+                <group string="Smart Inventory Defaults" groups="stock.group_stock_manager">
+                    <group>
+                        <field name="smart_default_is_critical"/>
+                        <field name="smart_default_min_qty"/>
+                        <field name="smart_default_max_qty"/>
+                    </group>
+                    <group>
+                        <field name="smart_threshold_product_count" readonly="1"/>
+                        <button name="action_smart_apply_thresholds"
+                                type="object"
+                                string="Apply to Products"
+                                class="btn-primary"
+                                confirm="Apply these Smart Inventory thresholds to products in this category and its child categories?"/>
+                    </group>
+                    <field name="smart_default_note"
+                           colspan="2"
+                           placeholder="Notes for warehouse team..."/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_category_list_smart_inventory" model="ir.ui.view">
+        <field name="name">product.category.list.smart.inventory</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='display_name']" position="after">
+                <field name="smart_default_is_critical" optional="hide"/>
+                <field name="smart_default_min_qty" optional="show"/>
+                <field name="smart_default_max_qty" optional="show"/>
+                <field name="smart_threshold_product_count" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

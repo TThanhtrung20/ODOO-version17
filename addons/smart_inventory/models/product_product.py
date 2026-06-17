@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 
 from .product_compat import (
@@ -125,6 +127,57 @@ class ProductProduct(models.Model):
         return self.get_smart_stock_alert_breakdown()["total"]
 
     @api.model
+    def get_smart_forecast_summary(self):
+        """Return a simple forecast summary for the admin dashboard."""
+        products = self.search(self._smart_stock_alert_base_domain())
+        risk_count = 0
+        days_values = []
+        reorder_qty = 0.0
+        window_days = 30
+        since = fields.Datetime.now() - timedelta(days=window_days)
+
+        for product in products:
+            qty = product._get_smart_qty_available()
+            if qty < (product.smart_min_qty or 0) or qty <= 0:
+                risk_count += 1
+            reorder = max(0.0, (product.smart_min_qty or 0.0) - qty)
+            reorder_qty += reorder
+
+            moves = self.env["stock.move"].search(
+                [
+                    ("product_id", "=", product.id),
+                    ("state", "=", "done"),
+                    ("date", ">=", since),
+                ],
+                order="date asc",
+                limit=1000,
+            )
+            outgoing_qty = sum(
+                move.product_qty
+                for move in moves
+                if move.location_id.usage == "internal"
+                and move.location_dest_id.usage != "internal"
+            )
+            incoming_qty = sum(
+                move.product_qty
+                for move in moves
+                if move.location_id.usage != "internal"
+                and move.location_dest_id.usage == "internal"
+            )
+            net_usage = max(0.0, outgoing_qty - incoming_qty) / float(window_days)
+            days_cover = qty / net_usage if net_usage > 0 else 999.0
+            if qty > 0:
+                days_values.append(days_cover)
+
+        avg_days = round(sum(days_values) / len(days_values), 1) if days_values else 0.0
+        return {
+            "at_risk": risk_count,
+            "avg_days": avg_days,
+            "reorder_qty": round(reorder_qty, 2),
+            "window_days": window_days,
+        }
+
+    @api.model
     def get_smart_stock_alert_breakdown(self):
         """Return alert counts by status for the overview dashboard."""
         products = self.search(self._smart_stock_alert_base_domain())
@@ -248,5 +301,23 @@ class ProductProduct(models.Model):
             "context": {
                 "default_product_tmpl_id": self.product_tmpl_id.id,
                 "default_product_id": self.id,
+            },
+        }
+
+    def action_open_component_builder(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "smart_component_builder",
+            "target": "current",
+            "context": {
+                "active_model": "product.product",
+                "active_id": self.id,
+                "smart_product_tmpl_id": self.product_tmpl_id.id,
+                "smart_product_id": self.id,
+            },
+            "params": {
+                "product_tmpl_id": self.product_tmpl_id.id,
+                "product_id": self.id,
             },
         }

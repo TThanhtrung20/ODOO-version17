@@ -73,6 +73,11 @@ class StockPickingType(models.Model):
             if hasattr(Product, "get_smart_stock_alert_breakdown")
             else {"out": 0, "low": 0, "over": 0, "total": 0}
         )
+        forecast_summary = (
+            Product.get_smart_forecast_summary()
+            if hasattr(Product, "get_smart_forecast_summary")
+            else {"at_risk": 0, "avg_days": 0.0, "reorder_qty": 0.0}
+        )
 
         operations = []
         for picking_type in types:
@@ -157,6 +162,27 @@ class StockPickingType(models.Model):
                         {"key": "out", "value": alert_breakdown["out"]},
                         {"key": "low", "value": alert_breakdown["low"]},
                         {"key": "over", "value": alert_breakdown["over"]},
+                    ],
+                },
+                {
+                    "key": "forecast",
+                    "value": f"{forecast_summary['avg_days']}d",
+                    "icon": "fa-line-chart",
+                    "tone": "waiting",
+                    "action_xmlid": "stock.action_product_stock_view",
+                    "breakdown": [
+                        {"key": "risk", "value": forecast_summary["at_risk"]},
+                        {"key": "days", "value": forecast_summary["avg_days"]},
+                    ],
+                },
+                {
+                    "key": "reorder",
+                    "value": forecast_summary["reorder_qty"],
+                    "icon": "fa-shopping-cart",
+                    "tone": "receive",
+                    "action_xmlid": "stock.action_replenishment",
+                    "breakdown": [
+                        {"key": "reorder", "value": forecast_summary["reorder_qty"]},
                     ],
                 },
             ],

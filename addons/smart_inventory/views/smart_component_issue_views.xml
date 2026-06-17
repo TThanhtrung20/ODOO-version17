@@ -48,6 +48,11 @@
                             invisible="state not in ('draft', 'partial')"/>
                     <button name="action_print" type="object" string="Print"
                             invisible="state == 'cancel'"/>
+                    <button name="action_open_component_picker" type="object"
+                            string="Danh sách vật tư kéo thả"
+                            class="btn-secondary"
+                            invisible="state not in ('draft', 'partial') or name == 'New'"
+                            groups="stock.group_stock_user"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,partial,done"/>
                 </header>
@@ -58,6 +63,21 @@
                                 invisible="usage_count == 0">
                             <field name="usage_count" widget="statinfo" string="Usage"/>
                         </button>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mb-3 p-3 border rounded bg-light">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="/smart_inventory/static/src/img/mobile_oasis_outlast_logo.svg"
+                                 alt="OUTLAST"
+                                 style="height: 56px; max-width: 190px; object-fit: contain;"/>
+                            <div>
+                                <div class="fw-bold text-uppercase" style="font-size: 18px;">
+                                    CÔNG TY TNHH MOBILE OASIS
+                                </div>
+                                <div class="text-muted">
+                                    Phiếu yêu cầu xuất kho
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
